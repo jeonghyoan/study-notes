@@ -1351,7 +1351,7 @@ var RECIPE = [
   var byKey = {}; SUBJ.forEach(function (s, i) { s.i = i; byKey[s.key] = s; });
   var $ = function (id) { return document.getElementById(id); };
   var rail = $('rail'), reader = $('reader'), out = $('out'), app = $('app'), crumb = $('crumb');
-  var cur = null, secEls = [], curSec = -1;
+  var cur = null, curRcp = null, secEls = [], curSec = -1;
   /* index.html과 같은 커밋에서 갱신 — tpl/·search-index.json 캐시 무효화용 */
   var V = 'v6-20261130';
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -1431,6 +1431,24 @@ var RECIPE = [
     var ni = newIndex(), tot = newEntries().length;
     var h = '<div class="sn-rtools" role="group" aria-label="목차 펼침 단계"><button type="button" data-rt="g">분야</button><button type="button" data-rt="s">과목</button></div>';
     if (tot || NW.only) h += '<label class="sn-only"><input type="checkbox" id="onlyNew"' + (NW.only ? ' checked' : '') + '> NEW만 보기 <b>' + tot + '</b></label>';
+    var rOpen = !ST.g['__rcp'];
+    h += '<button type="button" class="sn-gh" data-tg="g:__rcp" aria-expanded="' + rOpen + '"><span class="sn-chev"></span>실전 암기 레시피</button>';
+    if (rOpen) {
+      var rAllOn = curRcp === '';
+      var rSubOpen = !!ST.s['__rcp'];
+      h += '<ul><li><div class="sn-sr"><button type="button" class="sn-chev" data-tg="s:__rcp" aria-expanded="' + rSubOpen + '" aria-label="과목별 레시피 ' + (rSubOpen ? '접기' : '펼치기') + '"></button>' +
+           '<button type="button" class="sn-subj' + (rAllOn ? ' on' : '') + '" data-rcp=""><span class="nm">전체 레시피</span><span>' + rcpTotal() + '단계</span></button></div>';
+      if (rSubOpen) {
+        h += '<ul class="sn-secs">';
+        RECIPE.forEach(function (rs, ri) {
+          var lb = byKey[rs.key] ? byKey[rs.key].label : rs.key;
+          var isOn = curRcp === rs.key;
+          h += '<li><a href="#recipe/' + rs.key + '" data-rcp="' + rs.key + '"' + (isOn ? ' class="on"' : '') + '><i>' + (ri + 1) + '</i><span>' + esc(lb) + ' (' + rcpN(rs) + ')</span></a></li>';
+        });
+        h += '</ul>';
+      }
+      h += '</li></ul>';
+    }
     GROUPS.forEach(function (g) {
       var subs = SUBJ.filter(function (s) { return s.group === g && (!NW.only || ni[s.key]); });
       if (NW.only && !subs.length) return;
@@ -1475,7 +1493,7 @@ var RECIPE = [
       '<label class="sn-seen"><input type="checkbox" data-seen="' + i + '"' + (NW.seen.indexOf(eid(e)) >= 0 ? ' checked' : '') + '> 확인</label></li>';
   }
   function showLog() {
-    cur = null; app.classList.add('is-home'); out.innerHTML = ''; secEls = [];
+    cur = null; curRcp = null; app.classList.add('is-home'); out.innerHTML = ''; secEls = [];
     crumb.innerHTML = '<b>업데이트 기록</b>'; document.title = '업데이트 기록 — IT 인프라 통합 학습노트';
     var subs = {}; LOG.forEach(function (e) { subs[e.k] = 1; });
     var list = LOG.map(function (e, i) { return [e, i]; }).filter(function (x) {
@@ -1512,7 +1530,7 @@ var RECIPE = [
   function toggleRail(k) {
     var i = k.indexOf(':'), kind = k.slice(0, i), id = k.slice(i + 1);
     if (kind === 'g') ST.g[id] = !ST.g[id];
-    else if (kind === 's') ST.s[id] = !subjOpen(byKey[id]);
+    else if (kind === 's') ST.s[id] = id === '__rcp' ? !ST.s['__rcp'] : !subjOpen(byKey[id]);
     else if (kind === 'p') ST.p[id] = !ST.p[id];
     saveST(); redraw();
   }
@@ -1526,7 +1544,7 @@ var RECIPE = [
 
   /* ---------- 화면 전환 ---------- */
   function showHome() {
-    cur = null; app.classList.add('is-home'); crumb.innerHTML = ''; out.innerHTML = '';
+    cur = null; curRcp = null; app.classList.add('is-home'); crumb.innerHTML = ''; out.innerHTML = '';
     var last = null; try { last = byKey[localStorage.getItem('sn-last')]; } catch (e) {}
     var h = '<div class="sn-home"><h1>IT 인프라 통합 학습노트</h1><p class="lead">운영체제부터 클라우드까지, 위로 갈수록 그 아래 층 위에서 동작합니다. 과목을 고르거나 위 검색창에서 바로 찾으세요.</p>';
     if (last) h += '<div class="sn-resume"><button type="button" class="sn-btn" data-subj="' + last.key + '">이어서 보기: ' + esc(last.label) + '</button></div>';
@@ -1699,7 +1717,7 @@ var RECIPE = [
   }
   function showRecipe(key) {
     if (key && !RCP[key]) key = '';
-    cur = null; curSec = -1; app.classList.add('is-home'); out.innerHTML = ''; secEls = [];
+    cur = null; curRcp = key || ''; curSec = -1; app.classList.add('is-home'); out.innerHTML = ''; secEls = [];
     crumb.innerHTML = '레시피' + (key ? ' / <b>' + esc(byKey[key].label) + '</b>' : '');
     document.title = (key ? byKey[key].label + ' ' : '') + '암기 레시피 — IT 인프라 통합 학습노트';
     var h = '<div class="sn-home sn-recipe"><h1>' + (key ? esc(byKey[key].label) + ' 암기 레시피' : '실전 암기 레시피') + '</h1>' +
