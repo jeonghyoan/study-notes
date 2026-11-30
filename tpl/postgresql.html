@@ -77,13 +77,14 @@ dnf install postgresql</code></pre><button class="copy" type="button" aria-label
     <h3 id="s-postgresql-px-install-h6">모듈 스트림으로 버전 맞추기</h3>
 <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
 <span class="c"># 설치 가능한 스트림 목록 — 15·16·18, 17은 없고 [d]가 기본(13)</span>
-dnf module list postgresql
+dnf module list postgresql          <span class="c"># 설치 가능한 버전 목록 확인 ([d]가 기본 13)</span>
 <span class="c"># 설치 대상 스트림을 16으로 변경 (설치가 아니라 설치 환경 변경, 확인 질문에 y)</span>
-dnf module enable postgresql:16
+dnf module enable postgresql:16     <span class="c"># 설치할 버전을 16으로 고정 (설치가 아닌 스트림 전환)</span>
 <span class="c"># 바뀐 스트림 기준으로 설치 → 16.x</span>
-dnf install postgresql
+dnf install postgresql              <span class="c"># 클라이언트(psql 접속 도구) 설치</span>
+dnf install postgresql-server       <span class="c"># DB 서버 본체 설치 (initdb 후 start)</span>
 <span class="c"># 모듈 설정 초기화 — 확인 질문에 y, 이후 install하면 다시 13</span>
-dnf module reset postgresql</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+dnf module reset postgresql         <span class="c"># 초기화 — 이후 install하면 다시 13</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
     <div class="table-wrap"><table>
     <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
     <tr><td class="nowrap"><code>enable</code>의 의미</td><td>설치가 아니라 설치 환경(스트림)이 바뀌는 동작</td><td>enable만 하고 install을 하지 않으면 패키지는 그대로</td></tr>
