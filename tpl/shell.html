@@ -1,0 +1,935 @@
+
+
+  <header>
+    <h1>Shell 스크립트 통합 학습노트</h1>
+    <div class="core3"><div class="cs cs-flow"><p class="cs-h">핵심 흐름</p><ol><li><b>스크립트 작성</b> 1번 줄 <code class="n">#!/bin/bash</code> → <code class="n">chmod 700</code> → <code class="n">./파일.sh</code> <a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a></li><li><b>조건·입력</b> <code class="n">if [ ]; then … fi</code>, <code class="n">read</code> <a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a></li><li><b>반복·배열</b> <code class="n">for</code>·<code class="n">while</code>·<code class="n">until</code>, 배열 순회, <code class="n">break</code> <a href="#" class="xref" data-go="s-shell-sec-shellloop">3장</a></li><li><b>함수·선택문</b> <code class="n">case</code>, 함수 인자 <code class="n">$1</code>, <code class="n">systemctl is-active</code> 판단 <a href="#" class="xref" data-go="s-shell-sec-shellfunc">4장</a></li><li><b>날짜·백업</b> <code class="n">date +%Y%m%d</code> 폴더 → <code class="n">cp -a</code>·<code class="n">rsync</code> <a href="#" class="xref" data-go="s-shell-sec-date">5장</a><a href="#" class="xref" data-go="s-shell-sec-backup">6장</a></li><li><b>자동 실행</b> <code class="n">crontab</code> 5필드(분 시 일 월 요일) <a href="#" class="xref" data-go="s-shell-sec-cron">7장</a></li><li><b>설치 자동화</b> <code class="n">dnf install -y</code>를 한 파일에 모아 root로 실행 <a href="#" class="xref" data-go="s-shell-sec-shellops">8장</a></li></ol></div><div class="cs cs-why"><p class="cs-h">왜 그렇게 하나</p><ul><li><code class="n">./파일.sh</code>는 실행(x) 권한이 필요하지만 <code class="n">bash 파일.sh</code>는 읽기(r)만 있어도 돈다 <a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a></li><li>계산은 <code class="n">$(( ))</code> — 한 겹 <code class="n">$( )</code>는 명령 실행이라 오류가 난다 <a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a></li><li>리눅스 명령도 조건이 된다 — 종료 코드 0이면 then으로 들어간다 <a href="#" class="xref" data-go="s-shell-sec-shellfunc">4장</a></li><li>디렉토리 백업과 DB 백업은 시간을 나눈다 — 겹치면 CPU·메모리가 차서 서비스가 느려진다 <a href="#" class="xref" data-go="s-shell-sec-cron">7장</a></li></ul></div><div class="cs cs-trap"><p class="cs-h">자주 막히는 곳</p><ul><li>변수는 <code class="n">이름=값</code>에 <code class="n">=</code> 양옆 띄어쓰기 금지, <code class="n">[ ]</code> 안은 값·연산자를 한 칸씩 띄운다 <a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a><a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a></li><li><code class="n">done</code>·<code class="n">fi</code>·<code class="n">esac</code>을 빠뜨리면 문법 오류, 증가식이 없으면 무한 루프 <a href="#" class="xref" data-go="s-shell-sec-shellloop">3장</a></li><li><code class="n">break</code>는 <code class="n">echo</code>가 if 안이냐 밖이냐에 따라 출력이 달라진다 <a href="#" class="xref" data-go="s-shell-sec-shellloop">3장</a></li><li>날짜 계산은 <code class="n">date -d "-7 day"</code> 형태로 — <code class="n">ago</code>·<code class="n">next</code>는 서버마다 해석이 다르다 <a href="#" class="xref" data-go="s-shell-sec-date">5장</a></li></ul></div></div>
+  </header>
+<nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-shell-part1"><b>1부</b> 스크립트 문법</a><ol><li><a href="#" data-go="s-shell-sec-shellscript"><i>1</i>Shell 스크립트 기초 (작성 · 실행 권한 · 변수 · 산술)</a></li><li><a href="#" data-go="s-shell-sec-shellcond"><i>2</i>Shell 조건문·입력 (if · elif · 비교 연산자 · 논리 연산자 · read)</a></li><li><a href="#" data-go="s-shell-sec-shellloop"><i>3</i>Shell 반복문·배열 (for · while · until · 배열 · 이중 반복문 · break)</a></li><li><a href="#" data-go="s-shell-sec-shellfunc"><i>4</i>Shell 함수·선택문 (case · 함수 선언·인자 · 지역/전역 변수 · systemctl is-active · 배열 응용)</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-shell-part2"><b>2부</b> 날짜·백업·스케줄 자동화</a><ol><li><a href="#" data-go="s-shell-sec-date"><i>5</i>날짜·시간 다루기 (date — 포맷 서식 · 날짜 계산 · 백업 파일 이름)</a></li><li><a href="#" data-go="s-shell-sec-backup"><i>6</i>백업 스크립트 (cp -a 속성 유지 · rsync 동기화 · 날짜 폴더 자동 백업 · 경로 실수)</a></li><li><a href="#" data-go="s-shell-sec-cron"><i>7</i>작업 스케줄 자동 실행 (crontab — 5필드 · crond · 백업·삭제 스케줄)</a></li><li><a href="#" data-go="s-shell-sec-shellops"><i>8</i>셸로 설치·실행 자동화 (dnf install -y · exec)</a></li></ol></li></ol></nav>
+<div class="sn-part" id="s-shell-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">스크립트 문법</p></div>
+<section class="sec" id="s-shell-sec-shellscript"><h2>Shell 스크립트 기초 (작성 · 실행 권한 · 변수 · 산술)</h2><div class="dg"><p class="dg-title">한눈에 보기 — 작성 → 실행 권한 → 실행 → 출력</p><div class="dg-flow"><div class="dg-node "><h4>① vi test.sh</h4><p class="sub">1번 줄 <code>#!/bin/bash</code></p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② chmod 700</h4><p class="sub">x 없으면 실행 불가</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>③ ./test.sh</h4><p class="sub"><code>bash test.sh</code>는 r 만 있어도 실행</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 변수·<code>$(( ))</code></h4><p class="sub"><code>=</code> 양옆 띄우면 오류</p></div></div><p class="dg-foot">인프라 담당자가 직접 코드를 짜는 영역이 쉘 스크립트 — WAS의 <code>startup.sh</code>·<code>shutdown.sh</code>도 같은 스크립트</p></div>
+<h3 id="s-shell-sec-shellscript-h1">쉘 스크립트가 필요한 이유</h3>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">담당 영역</td><td>인프라 담당자가 <strong>유일하게 프로그램(코드)을 짜는 것</strong>이 쉘 스크립트</td><td>나머지는 설치·설정 중심</td></tr><tr><td class="nowrap">이미 쓴 예</td><td>WAS(Tomcat)의 <code>startup.sh</code>·<code>shutdown.sh</code></td><td>기동·정지도 스크립트로 되어 있음 (<a href="#" class="xref" data-open="was|s-was-was-run">WAS 7장</a>)</td></tr><tr><td class="nowrap">앞으로</td><td>웹·Python 연동, 오케스트레이션에서 bash shell이 계속 나옴</td><td>못 짜면 운영 자동화가 막힘</td></tr></tbody></table></div>
+<h3 id="s-shell-sec-shellscript-h2">첫 스크립트 작성 (test.sh)</h3>
+<div class="table-wrap"><table><thead><tr><th>순서</th><th>할 일</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">1</td><td><code>vi test.sh</code> → 명령 모드에서 <code>:set number</code></td><td>줄 번호를 보면서 첫 줄부터 쓰기 위해</td></tr><tr><td class="nowrap">2</td><td><code>i</code> → <strong>1번 줄부터</strong> <code>#!/bin/bash</code></td><td>첫 줄을 비우고 엔터부터 치지 말 것. 모든 언어에 시작 단어가 있듯 쉘 스크립트는 이 줄로 시작</td></tr><tr><td class="nowrap">3</td><td>2번 줄에 <code>echo "hi"</code> → <code>Esc</code> → <code>:wq</code></td><td><code>echo</code> = 출력</td></tr><tr><td class="nowrap">4</td><td><code>ls -al</code>로 권한 확인 → <code>chmod 700 test.sh</code></td><td>처음엔 실행 권한(x)이 없음. 700을 주면 파일명이 녹색으로 바뀜(실행 가능 표시)</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test.sh              <span class="c"># 스크립트 파일 열기 (없으면 생성)</span>
+<span class="c"># [호스트 리눅스 · vi 명령 모드 · blue2]</span>
+:set number             <span class="c"># 줄 번호 표시 — 1번 줄부터 쓰기 위해</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test.sh 파일 안]</span>
+<span class="c"># 1번 줄부터 두 줄 입력 (첫 줄을 비우지 않음)</span>
+#!/bin/bash
+echo "hi"
+<span class="c"># [호스트 리눅스 · vi 명령 모드 · blue2]</span>
+:wq                     <span class="c"># 저장 후 종료</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+ls -al                  <span class="c"># -rw-r--r-- — 실행 권한 x 없음</span>
+chmod 700 test.sh       <span class="c"># 소유자에게 rwx 부여 → 파일명이 녹색으로 바뀜</span>
+./test.sh               <span class="c"># 실행 → hi 출력</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>줄</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>#!/bin/bash</code></td><td>이 파일을 bash로 실행하라는 선언 (shebang)</td><td>HTML의 시작 태그처럼 무조건 이 줄로 시작. 없으면 오류가 많이 발생</td></tr><tr><td class="nowrap"><code>echo "hi"</code></td><td>화면에 hi 출력</td><td><code>echo</code> = 출력(찍기)</td></tr></tbody></table></div>
+<h3 id="s-shell-sec-shellscript-h3">실행 방법 — ./ 와 bash</h3>
+<div class="table-wrap"><table><thead><tr><th>실행 방법</th><th>필요 권한</th><th>메모</th></tr></thead><tbody><tr><td class="nowrap"><code>./test.sh</code></td><td><strong>실행 권한(x) 필요</strong></td><td>파일을 직접 실행 — x가 없으면 실행되지 않음</td></tr><tr><td class="nowrap"><code>bash test.sh</code></td><td>읽기(r)만 있어도 실행</td><td>bash가 파일을 읽어 실행하는 방식이라 결과는 <code>./test.sh</code>와 같음</td></tr></tbody></table></div>
+<div class="dg-bar warn">실행 권한 — <code>bash 파일.sh</code>는 읽기(r)만 있어도 실행되지만 <code>./파일.sh</code>는 실행 권한(x)이 있어야 함. 권한을 주는 <code>chmod 700</code>이 먼저</div>
+<h3 id="s-shell-sec-shellscript-h4">실행 권한과 첫 줄 실험 (test2.sh)</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test2.sh             <span class="c"># 두 번째 스크립트 — 내용은 echo "Good" 한 줄</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test2.sh 파일 안]</span>
+#!/bin/bash
+echo "Good"
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+./test2.sh              <span class="c"># chmod 전 → 실행 안 됨 (쉘은 x 권한이 있어야 실행)</span>
+chmod 700 test2.sh      <span class="c"># 실행 권한 부여</span>
+./test2.sh              <span class="c"># 실행 → Good</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>1번 줄 작성</th><th>결과</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">1번 줄을 비우고(엔터) 작성</td><td>작동은 함</td><td>가끔 오작동 → 1번 줄부터 쓰는 습관</td></tr><tr><td class="nowrap"><code>#!</code> 뒤에 한 칸 띄움</td><td>실행됨</td><td>공백은 문제가 되지 않음</td></tr><tr><td class="nowrap"><code>#</code> 빠뜨림 (<code>!/bin/bash</code>)</td><td><code>./test2.sh: 1: !/bin/bash: …</code> 1번 줄 오류</td><td>그 아래 <code>echo</code>는 실행되어 <code>Good</code>은 출력됨</td></tr><tr><td class="nowrap"><code>!</code> 빠뜨림</td><td>실행됨</td><td>주석으로 처리되어도 쉘이 파일을 읽어 실행</td></tr></tbody></table></div>
+<div class="dg-bar warn">오류는 몇 번째 줄인지 알려줌 — <code>./test2.sh: 1:</code>처럼 나오면 그 줄을 찾아 고침. 첫 줄 <code>#!/bin/bash</code>를 아예 쓰지 않으면 오류가 많이 생기므로 기본으로 반드시 작성</div>
+<h3 id="s-shell-sec-shellscript-h5">쉐뱅 — 이 파일을 무엇으로 실행할지 알려 주는 1번 줄</h3>
+<div class="table-wrap"><table><thead><tr><th>표기</th><th>뜻</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>#!</code> + 인터프리터 경로</td><td>쉐뱅(Shebang) — 이 파일을 어떤 언어·프로그램으로 실행할지 알려 주는 선언</td><td>1번 줄에만 유효. <code>#</code>는 주석 기호라 실행기는 이 줄을 건너뛰고 경로만 읽음</td></tr><tr><td class="nowrap"><code>#!/bin/bash</code></td><td>bash로 실행 — 셸 스크립트의 기본</td><td>bash가 <code>/bin/bash</code>에 있는 배포판 기준</td></tr><tr><td class="nowrap"><code>#!/usr/bin/env python3</code></td><td>PATH에서 <code>python3</code>를 찾아 실행</td><td>파이썬 설치 위치가 서버마다 달라도 동작 — 경로를 고정하지 않는 방식</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test.sh 파일 안]</span>
+#!/bin/bash
+<span class="c"># ↑ 이 파일을 bash로 실행하라는 선언 (쉐뱅) — 셔뱅 줄 끝에 주석을 붙이면 줄 전체가 실행 인자로 넘어가 실행이 깨짐</span>
+echo "hi"                       <span class="c"># 쉐뱅 다음 줄부터 본문</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<h3 id="s-shell-sec-shellscript-h6">chmod +x와 chmod 700 — 실행 권한을 누구에게 줄지</h3>
+<div class="table-wrap"><table><thead><tr><th>명령</th><th>결과</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>chmod +x file1.sh</code></td><td>user·group·other <strong>모두</strong>에게 x(실행) 부여</td><td>세 주체 전부에 실행 권한 — 자주 나오는 함정</td></tr><tr><td class="nowrap"><code>ls -al file1.sh</code></td><td>x가 세 칸 다 붙었는지 확인 (<code>-rwxr-xr-x</code>)</td><td>권한은 눈으로 확인하고 넘어감</td></tr><tr><td class="nowrap"><code>./file1.sh</code></td><td>스크립트 실행</td><td>x가 없으면 실행되지 않음</td></tr><tr><td class="nowrap"><code>chmod 700 파일.sh</code></td><td>소유자만 rwx — root(담당자)만 실행</td><td>게스트(other)까지 실행되게 두는 것은 보안상 좋지 않음 → 실무 정석</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+chmod +x file1.sh    <span class="c"># user·group·other 모두에게 x 부여</span>
+ls -al file1.sh      <span class="c"># x 세 칸 확인</span>
+./file1.sh           <span class="c"># 실행</span>
+chmod 700 file1.sh   <span class="c"># 정석 — 소유자만 실행, 게스트 실행 차단</span>
+./file1.sh           <span class="c"># 이후 실행도 같은 방식</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="dg-bar warn">chmod +x는 user·group·other 모두에게 실행 권한 — 게스트까지 실행되므로 실무 스크립트는 chmod 700(담당자만)으로. 이후 실행은 <code>chmod 700 파일.sh</code> → <code>./파일.sh</code> 순서</div>
+<h3 id="s-shell-sec-shellscript-h7">변수</h3>
+<div class="table-wrap"><table><thead><tr><th>코드</th><th>의미</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>userid="홍"</code></td><td>변수 <code>userid</code>에 문자 <code>홍</code> 저장 (앞 = 변수명, 뒤 = 값)</td><td><b><code>=</code> 앞뒤 띄어쓰기 금지</b> — <code>userid = "홍"</code>이면 <code>./test2.sh: 2: userid: …</code> 2번 줄 오류 (100% 오류)</td></tr><tr><td class="nowrap"><code>echo "user $userid"</code></td><td><code>$</code> = 변수 호출 → 값 출력</td><td>변수는 값을 하나만 가짐</td></tr><tr><td class="nowrap"><code>echo "접속 사용자 $userid"</code></td><td>echo 문자열 안에서는 띄어써도 됨</td><td>띄어쓰기 제한은 <code>=</code>에만 적용</td></tr><tr><td class="nowrap"><code>userid=55</code></td><td>숫자 저장 → <code>55</code> 출력</td><td>숫자는 따옴표를 붙이지 않는 것이 정석</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test2.sh                  <span class="c"># 변수 실습 — 아래 내용으로 수정</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test2.sh 파일 안]</span>
+#!/bin/bash
+userid="홍"
+echo "user $userid"
+echo "접속 사용자 $userid"
+userid="apink"               <span class="c"># 값 재할당 — 앞의 홍은 사라지고 최종 값만 남음</span>
+echo "user $userid"
+userid=55                    <span class="c"># 숫자 저장 (따옴표 없이)</span>
+echo "user:$userid"
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+./test2.sh                   <span class="c"># 출력: user 홍 / 접속 사용자 홍 / user apink / user:55</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>구분</th><th>내용</th><th>메모</th></tr></thead><tbody><tr><td class="nowrap">변수</td><td>계속 변할 수 있는 수 (값을 다시 넣으면 마지막 값만 남음)</td><td><code>userid="홍"</code> 다음 줄 <code>userid="apink"</code> → 최종 <code>apink</code> 출력</td></tr><tr><td class="nowrap">상수</td><td>절대 변하지 않는 값</td><td>상수 선언 방식도 따로 있음</td></tr><tr><td class="nowrap">문자·숫자</td><td>문자는 쌍따옴표 <code>"..."</code>로 쓰면 깔끔</td><td>숫자에 쌍따옴표를 붙여도(<code>userid="55"</code>) 계산은 되지만 숫자는 숫자대로 쓰는 것이 정석 — 엉뚱한 결과 방지</td></tr></tbody></table></div>
+<h3 id="s-shell-sec-shellscript-h8">명령 결과를 변수에 담기 — $( )</h3>
+<div class="table-wrap"><table><thead><tr><th>코드</th><th>결과</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>date</code> (그냥 쓰기)</td><td>스크립트에서 바로 실행·출력</td><td>리눅스 명령은 스크립트에 그대로 써도 출력됨 — <code>echo</code>로 감쌀 필요 없음</td></tr><tr><td class="nowrap"><code>today=$(date +%Y-%m-%d)</code></td><td>명령 결과를 변수에 저장</td><td><code>$( )</code>로 감싸야 결과가 안정적으로 들어감</td></tr><tr><td class="nowrap"><code>echo $time</code></td><td>변수에 담은 값 출력</td><td>변수에 받은 값은 저절로 출력되지 않음 — <code>echo</code>로 찍어야 보임</td></tr><tr><td class="nowrap"><code>today=date +%Y-%m-%d</code> (오류)</td><td><code>date</code>는 실행되고 <code>+%Y-%m-%d</code>를 명령으로 인식 → 명령을 찾을 수 없음</td><td>괄호를 빼면 옵션 부분이 명령 이름으로 읽힘 — 2·3번 줄에서 같은 오류</td></tr><tr><td class="nowrap">원칙</td><td>변수 없이 쓴 명령은 바로 출력 / 변수에 담으면 <code>$변수</code>로 쓰고 <code>echo</code>로 출력</td><td>옵션까지 포함해 변수에 들어감</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · date1.sh 파일 안]</span>
+#!/bin/bash
+today=$(date +%Y-%m-%d)    <span class="c"># 명령 결과를 변수에 — 괄호 $( ) 필수</span>
+time=$(date +%H:%M:%S)
+echo $time                 <span class="c"># 변수는 echo로 찍어야 출력</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 date1.sh
+./date1.sh                 <span class="c"># 변수에 담은 시:분:초가 출력되면 정상</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="dg-bar warn">명령 결과는 <code>$( )</code>로 받는다 — 괄호가 없으면 옵션을 명령으로 읽어 "명령을 찾을 수 없음". 변수에 담은 값은 <code>echo $변수</code>로만 보이고, <code>echo</code>는 파일 생성처럼 필요할 때만</div>
+
+<h3 id="s-shell-sec-shellscript-h9">산술 계산 — $(( ))</h3>
+<div class="table-wrap"><table><thead><tr><th>코드</th><th>결과</th><th>이유</th></tr></thead><tbody><tr><td class="nowrap"><code>userid=55</code>, <code>userid2=100</code> → <code>echo "$userid + $userid2"</code></td><td><code>55 + 100</code> 문자 그대로 출력</td><td>echo는 계산하지 않음</td></tr><tr><td class="nowrap"><code>num=userid+userid2</code> → <code>echo $num</code></td><td><code>userid+userid2</code> 글자 그대로</td><td><code>$</code>가 빠져 변수 호출이 아님</td></tr><tr><td class="nowrap"><code>num=$userid+$userid2</code></td><td><code>55+100</code> 문자로 출력</td><td>변수 값은 들어가지만 계산은 안 됨</td></tr><tr><td class="nowrap"><code>num=$userid + $userid2</code> (띄어씀)</td><td><code>./test2.sh: 7: +: …</code> 7번 줄 오류</td><td>띄어쓰기로 인자를 나눔</td></tr><tr><td class="nowrap"><code>num=$(userid+userid2)</code> (괄호 한 겹)</td><td><code>./test2.sh: 7: userid: …</code> 오류</td><td><code>$( )</code>는 명령 실행이라 <code>userid+userid2</code>를 명령으로 해석</td></tr><tr><td class="nowrap"><code>num=$((userid + userid2))</code></td><td><strong>계산됨 → 155</strong></td><td><code>$(( ))</code>가 산술 확장 (괄호 두 겹, 앞에 <code>$</code> 하나)</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test2.sh                    <span class="c"># 계산 실습 — 아래 내용으로 수정</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test2.sh 파일 안]</span>
+#!/bin/bash
+userid=55
+userid2=100
+echo "$userid + $userid2"      <span class="c"># 55 + 100 — 계산 안 됨</span>
+num=$userid+$userid2
+echo $num                      <span class="c"># 55+100 — 문자로 출력</span>
+num=$((userid + userid2))      <span class="c"># 괄호 두 겹 = 산술 계산</span>
+echo $num                      <span class="c"># 155</span>
+echo $((55 * 100))             <span class="c"># 5500 — 곱하기도 정상</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+./test2.sh                     <span class="c"># 오류가 난 줄 번호까지 함께 출력됨</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">산술 형식</td><td><code>$((변수 + 변수))</code> — 괄호 두 겹, 앞에 <code>$</code> 하나</td><td>괄호 안 변수에는 <code>$</code>를 붙이지 않아도 되고, 붙여도(<code>$(($userid + $userid2))</code>) 동작함 (GNU Bash 매뉴얼 "Shell Arithmetic")</td></tr><tr><td class="nowrap">띄어쓰기</td><td>괄호 안 <code>+</code> 양옆은 띄어도 붙여도 같음</td><td>단 <code>=</code> 양옆은 띄우면 오류</td></tr><tr><td class="nowrap">연산자</td><td><code>+</code> 더하기 · <code>-</code> 빼기 · <code>*</code> 곱하기 · <code>/</code> 나누기</td><td>55 * 100 → 5500</td></tr></tbody></table></div>
+<div class="dg-bar warn">산술은 <code>$(( ))</code> 두 겹 — <code>$userid+$userid2</code>는 계산되지 않고 문자로 붙음. <code>$( )</code> 한 겹은 명령 실행이라 오류, <code>=</code> 양옆 띄어쓰기도 오류</div>
+<h3 id="s-shell-sec-shellscript-h10">실무형 예시 (test3.sh)</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test3.sh                   <span class="c"># 서버 정보를 한 번에 보여 주는 스크립트</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test3.sh 파일 안]</span>
+#!/bin/bash
+Server_name="Master"          <span class="c"># 문자는 쌍따옴표</span>
+Server_port=9022              <span class="c"># 숫자는 따옴표 없이</span>
+echo "Server : $Server_name"
+echo "SSH : $Server_port"
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test3.sh            <span class="c"># 실행 권한 부여</span>
+./test3.sh                    <span class="c"># 출력: Server : Master / SSH : 9022</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">변수명</td><td><strong>대소문자 구분</strong> (<code>Server_name</code>과 <code>server_name</code>은 다른 변수)</td><td>실무에서는 의미가 드러나는 이름 사용</td></tr><tr><td class="nowrap">활용</td><td>쉘 하나를 실행해 SSH·Apache·FTP 포트 등 서버 정보를 바로 출력</td><td>서버마다 값을 바꿔 두면 접속 후 한 번에 확인 가능</td></tr></tbody></table></div>
+<div class="dg-bar warn">쉘 스크립트 기본형 — 1번 줄 <code>#!/bin/bash</code>, <code>chmod 700</code>, <code>./파일.sh</code>. 변수는 <code>이름=값</code>에 띄어쓰기 없이, 계산은 <code>$(( ))</code>, 오류는 줄 번호로 찾기</div>
+<ul class="facts"><li><strong>Tomcat 기동·정지 스크립트</strong><div><code>startup.sh</code>·<code>shutdown.sh</code> 실행과 실행 소유자: <a href="#" class="xref" data-open="was|s-was-was-run">WAS 7장</a></div></li><li><strong>컨테이너 안에서 실행</strong><div><code>docker exec</code>로 컨테이너에 들어가 스크립트 실행: <a href="#" class="xref" data-open="docker|s-docker-container-access">Docker 6장</a></div></li><li><strong>공용 디렉토리와 실행 권한</strong><div>그룹·퍼미션으로 실행 가능 여부가 갈리는 원리: <a href="#" class="xref" data-open="linux|s-linux-sec-perm">Linux 11장</a>·<a href="#" class="xref" data-open="linux|s-linux-sec-useradd">9장</a></div></li><li><strong>조건문·분기·입력</strong><div>if·elif·비교 연산자·논리 연산자·read: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a></div></li><li><strong>반복문·배열</strong><div>for·while·until·배열·이중 반복문·break: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellloop">3장</a></div></li></ul></section>
+<section class="sec" id="s-shell-sec-shellcond"><h2>Shell 조건문·입력 (if · elif · 비교 연산자 · 논리 연산자 · read)</h2><div class="dg"><p class="dg-title">한눈에 보기 — 조건 판단 → 분기 실행 → 입력 받기</p><div class="dg-flow"><div class="dg-node "><h4>① if [ 조건 ]</h4><p class="sub">조건을 넣는 괄호 · 전부 한 칸씩</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② then · elif</h4><p class="sub">맞을 때 실행 · 또 다른 조건</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>③ else · fi</h4><p class="sub">조건 없는 반대 · 블록 종료</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ read</h4><p class="sub">입력값을 변수에 저장</p></div></div><p class="dg-foot">조건이 맞으면 echo 대신 <code>systemctl start …</code> 같은 리눅스 명령이 실행 — 실행할 명령을 알아야 조건문을 쓸 수 있음</p></div>
+<h3 id="s-shell-sec-shellcond-h1">if 기본형 — 변수 값 비교 (test4.sh)</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test4.sh                    <span class="c"># 조건문 첫 실습 파일</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test4.sh 파일 안]</span>
+#!/bin/bash
+role="admin"                   <span class="c"># 변수 선언 — = 양옆 띄어쓰기 금지</span>
+if [ "$role" = "admin" ]; then <span class="c"># [ ] 안은 전부 한 칸씩 띄우고 = 하나가 "같다"</span>
+echo "ok"                      <span class="c"># 조건이 맞을 때 실행</span>
+else                           <span class="c"># 조건 없음 — if의 무조건 반대</span>
+echo "no"
+fi                             <span class="c"># if 블록 종료</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test4.sh             <span class="c"># 실행 권한 x 부여 (<a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a> 참고)</span>
+./test4.sh                     <span class="c"># 실행 → ok</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>if</code></td><td>"만약에" — 조건문 시작</td><td>조건문이 필요한 자리마다 이 한 줄로 시작</td></tr><tr><td class="nowrap"><code>[ ... ]</code></td><td>조건을 넣는 괄호</td><td>괄호 안 조건이 참이면 then 쪽, 거짓이면 else 쪽</td></tr><tr><td class="nowrap"><code>"$role"</code></td><td>변수 값 — 쌍따옴표는 문자로 해석하려고 씀</td><td>변수 값에 공백이 있어도 한 덩어리로 비교되게 함</td></tr><tr><td class="nowrap"><code>=</code></td><td>같다 (비교)</td><td><code>[ ]</code> 안에서는 <code>=</code> 하나가 "같다" — 대입이 아님</td></tr><tr><td class="nowrap"><code>;</code> 세미콜론</td><td>조건 끝 표시</td><td><code>then</code>과 같은 줄에 이어 쓰기 위한 구분</td></tr><tr><td class="nowrap"><code>then</code></td><td>"그러면" — 조건이 맞을 때 아래 실행</td><td>if·elif 뒤에 무조건 붙음</td></tr><tr><td class="nowrap"><code>else</code></td><td>if의 <strong>무조건 반대</strong> (다를 경우)</td><td><strong>조건을 넣지 않음</strong> — <code>else [ … ]</code> 형태로 쓰지 않음</td></tr><tr><td class="nowrap"><code>fi</code></td><td>if를 실행했으면 <strong>무조건 종료</strong> 표시</td><td>if를 열었으면 fi로 닫음 (if를 거꾸로 쓴 이름)</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>확인</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행</td><td><code>chmod 700 test4.sh</code> → <code>./test4.sh</code></td><td>실행 권한 x가 없으면 실행 자체가 안 됨</td></tr><tr><td class="nowrap">결과</td><td><code>ok</code> 출력</td><td><code>role</code>이 <code>admin</code>이라 then 쪽이 실행된 것. 값을 <code>user</code>로 바꾸면 <code>no</code></td></tr><tr><td class="nowrap">쓰는 자리</td><td>패스워드가 맞으면 서버 설치 진행, 틀리면 백업도 안 하고 아무것도 안 하게 핸들링</td><td>조건문으로 많이 관리 — 이것이 if문의 가장 기본 문법</td></tr></tbody></table></div>
+<div class="dg-bar warn">같다는 <code>=</code> 하나 — <code>[ ]</code> 안의 <code>=</code>는 비교. <code>==</code>도 같다로 동작하지만 POSIX 표준이 아닌 Bash 확장 문법이라 <code>=</code>로 씀</div>
+<h3 id="s-shell-sec-shellcond-h2">띄어쓰기 규칙 (핵심)</h3>
+<div class="table-wrap"><table><thead><tr><th>자리</th><th>규칙</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">변수 선언 <code>role="admin"</code></td><td><strong>절대 띄우지 않음</strong> (스페이스바 금지)</td><td>가장 많이 틀리는 부분 — <code>role = "admin"</code>이면 2번 줄 오류</td></tr><tr><td class="nowrap">조건문 <code>[ ]</code> 안</td><td><code>[</code>, 값, <code>=</code>, 값, <code>]</code> 사이를 <strong>전부</strong> 한 칸씩 띄움</td><td>안 띄우면 에러 — 예: <code>["$role"="admin"]</code></td></tr><tr><td class="nowrap">조건문 <code>[ ]</code> 밖</td><td><code>;</code>와 <code>then</code>은 붙여 써도 됨</td><td><code>]; then</code> 형태가 기본</td></tr><tr><td class="nowrap">들여쓰기(Tab)</td><td>쉘에서는 의미 없음</td><td>가독성용 — 안 맞춰도 실행 결과는 같음</td></tr></tbody></table></div>
+<div class="dg-bar warn">띄어쓰기 — 변수 선언은 <code>=</code> 양옆을 붙이고, <code>[ ]</code> 안은 값과 연산자 사이를 전부 한 칸씩. 한쪽만 틀려도 실행 전에 에러</div>
+<h3 id="s-shell-sec-shellcond-h3">오류 줄 읽는 법</h3>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">안내</td><td>오류가 나면 리눅스가 <strong>몇 번째 줄</strong>인지 보여줌</td><td>예: <code>./test4.sh: 2: …</code></td></tr><tr><td class="nowrap">줄 찾기</td><td>vi에서 <code>:set number</code>로 줄 번호를 켜고 그 줄을 처리</td><td>줄 번호가 없으면 <code>2:</code>가 어느 줄인지 못 찾음</td></tr><tr><td class="nowrap">볼 범위</td><td>오류 줄을 <strong>기점으로 위쪽만</strong> 확인</td><td>그 줄 아래는 아예 실행도 안 된 상태 — 아래를 고쳐도 소용없음</td></tr></tbody></table></div>
+<h3 id="s-shell-sec-shellcond-h4">elif — 데몬 가동 (test5.sh)</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test5.sh                        <span class="c"># 데몬 이름에 따라 다른 서비스를 올리는 스크립트</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test5.sh 파일 안]</span>
+#!/bin/bash
+damon="httpd"                      <span class="c"># 비교할 값 — nginx로 바꿔서 다시 실행</span>
+if [ "$damon" = "httpd" ]; then
+systemctl start httpd              <span class="c"># 조건이 맞으면 echo 대신 리눅스 명령 실행</span>
+elif [ "$damon" = "nginx" ]; then  <span class="c"># 또 다른 조건 — 형식은 if와 같고 then 필수</span>
+systemctl start nginx
+else
+echo "Not Found"                   <span class="c"># httpd·nginx 둘 다 아닐 때 출력</span>
+fi
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test5.sh                 <span class="c"># 실행 권한 부여</span>
+./test5.sh                         <span class="c"># 실행 → root가 아니라 인증 창이 뜸</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>elif</code></td><td>else if — if의 <strong>또 다른 조건</strong> (조건이 하나 더 붙는 것)</td><td>형식은 if와 똑같이 <code>[ ]</code>와 <code>; then</code></td></tr><tr><td class="nowrap"><code>then</code></td><td>elif 뒤에도 <strong>무조건</strong> 들어감</td><td>빠지면 그 줄에서 오류</td></tr><tr><td class="nowrap">실행 내용</td><td>조건이 맞으면 echo 대신 <code>systemctl start …</code> 같은 <strong>리눅스 명령</strong> 실행</td><td>"지금까지 리눅스 명령을 배워 온 이유" — 조건문이 명령을 대신 실행</td></tr><tr><td class="nowrap"><code>.service</code></td><td><code>systemctl start nginx.service</code>처럼 붙여도 되고 생략해도 작동</td><td>결과는 같음 — 줄여 쓰는 형태</td></tr><tr><td class="nowrap"><code>echo</code></td><td>출력 — C의 <code>printf</code>, Java의 <code>System.out.println</code> 같은 것</td><td>값 확인·결과 표시용</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>실행</th><th>화면</th><th>판단</th></tr></thead><tbody><tr><td class="nowrap"><code>damon="httpd"</code></td><td>일반 사용자(blue2)라 root가 아니라 <strong>인증 창</strong>: <code>AUTHENTICATING FOR org.freedesktop.systemd1.manage-units</code> → <code>'httpd.service'</code> → <code>Authenticating as: apink</code> → <code>Password:</code></td><td>서비스 이름이 뜨면 조건이 맞은 것 → <code>Ctrl + C</code>로 빠져나옴</td></tr><tr><td class="nowrap"><code>damon="nginx"</code></td><td><code>nginx.service</code> 인증 창</td><td>elif 조건이 맞아 elif 쪽이 실행된 것</td></tr></tbody></table></div>
+<div class="dg-bar warn">일반 사용자의 systemctl — root가 아니면 비밀번호 인증 창이 뜸. 어느 서비스 이름(<code>'httpd.service'</code>·<code>nginx.service</code>)이 뜨는지로 어느 조건이 맞았는지 확인</div>
+<h3 id="s-shell-sec-shellcond-h5">주석(#)과 else에 명령 넣기</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test5.sh 파일 안]</span>
+damon=""                       <span class="c"># httpd·nginx 둘 다 아니게 값을 비움 → else로 감</span>
+if [ "$damon" = "httpd" ]; then
+systemctl start httpd
+elif [ "$damon" = "nginx" ]; then
+systemctl start nginx
+else
+#echo "Not Found"              <span class="c"># 앞에 #을 붙이면 주석 — 작동 안 함</span>
+ifconfig                       <span class="c"># else 자리에 리눅스 명령을 그대로</span>
+fi
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+./test5.sh                     <span class="c"># 실행 → lo 등 네트워크 정보 출력</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>#</code></td><td>주석 — 앞에 <code>#</code>를 붙인 줄은 작동 안 함</td><td><code>#echo "Not Found"</code>처럼 잠시 끄는 용도</td></tr><tr><td class="nowrap">else에 명령</td><td><code>ifconfig</code>를 넣고 damon 값을 비우면 <code>ifconfig</code>가 바로 실행</td><td><code>lo</code> 등 네트워크 정보가 출력되면 else가 실행된 것</td></tr><tr><td class="nowrap">실무</td><td>조건에 따라 명령을 돌리는 형태로 씀</td><td>그래서 <strong>실행할 리눅스 명령을 다 알아야 함</strong> — 조건문은 명령을 고르는 장치</td></tr></tbody></table></div>
+<h3 id="s-shell-sec-shellcond-h6">if · elif · else 뼈대</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test6.sh 파일 안 · 뼈대만]</span>
+if [ ]; then                   <span class="c"># 조건 — [ ] 안을 채워 씀</span>
+elif [ ]; then                 <span class="c"># elif는 여러 개 가능</span>
+elif [ ]; then                 <span class="c"># 조건을 더 늘릴 때마다 한 덩어리씩 추가</span>
+else                           <span class="c"># else 없는 조건문도 가능</span>
+fi                             <span class="c"># if 블록 종료</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>구성</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>if</code> + <code>elif</code> 여러 개</td><td>위에서부터 차례로 조건을 보고 <strong>처음 맞는 하나만</strong> 실행</td><td>조건 순서가 결과를 바꿈 — 좁은 조건을 위에 둠</td></tr><tr><td class="nowrap"><code>else</code></td><td>모든 조건이 틀렸을 때 실행 — 조건 없음</td><td>else를 빼면 아무것도 실행되지 않고 끝남</td></tr><tr><td class="nowrap"><code>fi</code></td><td>블록 종료</td><td>if를 열었으면 반드시 닫음</td></tr></tbody></table></div>
+<h3 id="s-shell-sec-shellcond-h7">숫자 비교 — -eq · -ge (test6.sh)</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test6.sh                       <span class="c"># 숫자 비교 실습</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test6.sh 파일 안]</span>
+#!/bin/bash
+times=60                          <span class="c"># 시간 관련 변수 예시 — 몇 시에 어떤 데이터를 몇 개 백업하는 상황</span>
+if [ "$times" -eq 100 ]; then     <span class="c"># -eq = 같음 (equal)</span>
+echo "100"
+elif [ "$times" -ge 50 ]; then    <span class="c"># -ge = 크거나 같음 — 60 ≥ 50이라 참</span>
+echo "ok"
+else
+echo "cancel"
+fi
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test6.sh                <span class="c"># 실행 권한 부여</span>
+./test6.sh                        <span class="c"># 실행 → ok (else가 아니라 elif가 작동)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>연산자</th><th>뜻</th><th>기호</th></tr></thead><tbody><tr><td class="nowrap"><code>-eq</code></td><td>같음 (equal)</td><td><code>==</code></td></tr><tr><td class="nowrap"><code>-ne</code></td><td>다름 (not equal)</td><td><code>!=</code></td></tr><tr><td class="nowrap"><code>-gt</code></td><td>왼쪽이 오른쪽보다 큼 (greater than)</td><td><code>&gt;</code></td></tr><tr><td class="nowrap"><code>-ge</code></td><td>크거나 같음 (greater or equal)</td><td><code>&gt;=</code></td></tr><tr><td class="nowrap"><code>-lt</code></td><td>작음 (less than)</td><td><code>&lt;</code></td></tr><tr><td class="nowrap"><code>-le</code></td><td>작거나 같음 (less or equal)</td><td><code>&lt;=</code></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>확인</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">결과</td><td>실행 → <code>ok</code></td><td>60은 100이 아니라 if가 아니고, <code>-ge 50</code>에 걸려 elif가 작동</td></tr><tr><td class="nowrap">변수 뜻</td><td><code>times</code> = 시간 관련 변수 예시</td><td>몇 시에 어떤 데이터를 몇 개 백업하는 상황을 흉내 낸 값</td></tr><tr><td class="nowrap">문자 비교와 구분</td><td><code>eq</code>는 equal이지만 문자열 비교의 <code>=</code>와는 다른 연산자</td><td>숫자는 <code>-eq</code>·<code>-ge</code>, 문자는 <code>=</code> — 실무 방식은 아래 참조</td></tr></tbody></table></div>
+<div class="dg-bar warn">숫자 비교는 하이픈 연산자 — <code>-eq</code>·<code>-ne</code>·<code>-gt</code>·<code>-ge</code>·<code>-lt</code>·<code>-le</code>. 문자열 비교의 <code>=</code>와 섞으면 조건이 틀어짐</div>
+<h3 id="s-shell-sec-shellcond-h8">실무 방식 — (( )) 산술 조건</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test6.sh 파일 안 · 아래쪽]</span>
+#if [ "$times" -eq 100 ]; then    <span class="c"># 위 교재 방식은 # 주석 처리</span>
+# ...
+if (( times &gt;= 100 )); then       <span class="c"># (( )) = 산술 조건 — 기호 그대로, 변수 $ 생략</span>
+echo "up"
+elif (( times &lt;= 50 )); then      <span class="c"># 공백은 붙여도 띄워도 상관없음</span>
+echo "down"
+else
+echo "error"
+fi</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>(( ))</code></td><td>산술 명령어 — 숫자 계산과 비교에 사용</td><td><code>-gt</code>·<code>-eq</code> 같은 <code>test</code> 비교 연산자는 쓰지 않음</td></tr><tr><td class="nowrap">연산자</td><td>산술 기호 <code>+</code> · <code>-</code> · <code>&gt;</code> · <code>&gt;=</code> · <code>==</code> 등</td><td>수학식처럼 씀 — 실무에서 이 형태를 씀</td></tr><tr><td class="nowrap">공백</td><td><code>(( ))</code> 안에서는 상관없음</td><td><code>[ ]</code>와 달리 한 칸씩 맞출 필요 없음</td></tr><tr><td class="nowrap">변수 <code>$</code></td><td>생략 가능 (써도 동작함)</td><td><code>times</code>·<code>$times</code> 모두 같은 값으로 읽힘</td></tr><tr><td class="nowrap">같다·대입</td><td>같다는 <code>==</code>, 대입은 <code>=</code></td><td><code>=</code> 하나를 조건에 쓰면 대입으로 읽혀 판단이 틀어짐</td></tr></tbody></table></div>
+<div class="dg-bar warn">실무는 <code>(( ))</code> — 숫자 비교를 <code>&gt;=</code>·<code>&lt;=</code> 같은 산술 기호로 쓰고 변수 <code>$</code>는 생략. 같다는 <code>==</code>, <code>=</code> 하나는 대입</div>
+<h3 id="s-shell-sec-shellcond-h9">논리 연산자 — &amp;&amp; · || (test7.sh)</h3>
+<div class="table-wrap"><table><thead><tr><th>연산자</th><th>뜻</th></tr></thead><tbody><tr><td class="nowrap"><code>&amp;&amp;</code></td><td>AND (두 조건이 <strong>모두</strong> 맞을 경우)</td></tr><tr><td class="nowrap"><code>||</code></td><td>OR (두 조건 중 <strong>하나라도</strong> 맞을 경우)</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test7.sh                          <span class="c"># 논리 연산자 실습</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test7.sh 파일 안]</span>
+#!/bin/bash
+# &amp;&amp; ||                              <span class="c"># 두 조건을 한 if 안에 이어 붙임</span>
+num=25
+if (( num &gt; 1 &amp;&amp; num &lt; 100 )); then  <span class="c"># 1보다 크고 100보다 작아야 통과 (AND)</span>
+echo "success"
+else
+echo "fail"
+fi
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test7.sh                   <span class="c"># 실행 권한 부여</span>
+./test7.sh                           <span class="c"># num=25 → success</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>num</th><th>연산자</th><th>결과</th><th>이유</th></tr></thead><tbody><tr><td class="nowrap">25</td><td><code>&amp;&amp;</code></td><td><code>success</code></td><td>1보다 크고 100보다 작음 (범위 안)</td></tr><tr><td class="nowrap">125</td><td><code>&amp;&amp;</code></td><td><code>fail</code></td><td>1보다 큰 건 맞지만 100보다 작은 조건이 틀림</td></tr><tr><td class="nowrap">125</td><td><code>||</code></td><td><code>success</code></td><td>한 조건(1보다 큼)만 맞아도 됨 → <code>||</code>면 무조건 success</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">쓰는 자리</td><td>논리 연산자는 <strong>조건문(if)에 해당</strong></td><td>반복문에서는 안 씀</td></tr><tr><td class="nowrap"><code>else</code> 쪽</td><td>else에는 논리 연산을 넣지 않음</td><td>else는 조건 자체가 없는 자리</td></tr><tr><td class="nowrap">조건 늘리기</td><td><code>&amp;&amp;</code>·<code>||</code>로 계속 이어 붙이면 됨</td><td>조건이 여러 개인 판단을 한 줄로 처리</td></tr><tr><td class="nowrap">쉘의 힘</td><td>쉘 하나만 실행하면 Apache부터 자동으로 다 깔리게 만들 수 있음</td><td>그래서 쉘이 정말 중요한 이유 — 조건·입력·명령을 한 파일에 담음</td></tr></tbody></table></div>
+<div class="dg-bar warn"><code>&amp;&amp;</code>는 둘 다, <code>||</code>는 하나라도 — <code>num=125</code>면 <code>&amp;&amp;</code>는 fail, <code>||</code>는 success. else에는 논리 연산을 넣지 않음</div>
+<h3 id="s-shell-sec-shellcond-h10">사용자 입력 — read (test8.sh)</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test8.sh                    <span class="c"># 입력을 받는 스크립트</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test8.sh 파일 안]</span>
+#!/bin/bash
+echo -n "userid : "            <span class="c"># -n = 줄바꿈 없이 출력 → 같은 줄에서 입력 받음</span>
+read username                  <span class="c"># 키보드 입력을 username 변수에 저장</span>
+echo "Hi~ $username 님"        <span class="c"># 저장된 값을 출력</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test8.sh             <span class="c"># 실행 권한 부여</span>
+./test8.sh                     <span class="c"># userid : 뒤에 mega 입력 → Hi~ mega 님</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>echo -n</code></td><td><strong>줄바꿈을 하지 않는</strong> 옵션</td><td>입력이 바로 옆 같은 줄(<code>userid : mega</code>)에서 받아짐</td></tr><tr><td class="nowrap"><code>read 변수</code></td><td>키보드 입력을 읽어 변수(<code>username</code>)에 임시로(캐시처럼) 저장</td><td>아래 줄에서 <code>$username</code>으로 값 사용</td></tr><tr><td class="nowrap">실행</td><td><code>userid : </code> 뒤에 <code>mega</code> 입력 → <code>Hi~ mega 님</code></td><td>입력 전에는 그 줄에서 대기</td></tr><tr><td class="nowrap">실무 1</td><td>"가동할 데몬 명을 입력하세요" → 입력한 이름의 데몬을 바로 실행시키는 쉘</td><td>read로 받은 값을 조건문·systemctl에 넘김</td></tr><tr><td class="nowrap">실무 2</td><td>호스팅·AWS·GCP 회원가입 → 그 아이디로 서버가 자동 생성 = 쉘로 만드는 것</td><td>가입한 아이디로 자동으로 <code>useradd</code>가 작동</td></tr></tbody></table></div>
+<div class="dg-bar warn">read는 앞의 <code>echo -n</code>과 한 쌍 — 줄바꿈이 있으면 입력이 다음 줄에서 받아짐. 받은 값은 아래에서 <code>$변수</code>로 사용</div>
+<ul class="facts"><li><strong>실행 권한·변수·산술</strong><div><code>#!/bin/bash</code>·<code>chmod 700</code>·<code>$(( ))</code>: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a></div></li><li><strong>오류 줄 편집</strong><div>vi <code>:set number</code>·<code>:wq</code>: <a href="#" class="xref" data-open="linux|s-linux-sec-vi">Linux 5장</a></div></li><li><strong>조건에 따라 데몬 기동</strong><div><code>systemctl start</code>·자동 시작 설정: <a href="#" class="xref" data-open="httpd|s-httpd-sec-service">Apache 4장</a></div></li><li><strong>기동·정지 스크립트</strong><div><code>startup.sh</code>·<code>shutdown.sh</code>: <a href="#" class="xref" data-open="was|s-was-was-run">WAS 7장</a></div></li><li><strong>반복문·배열</strong><div>같은 명령을 여러 값에 반복(for·while)·배열 순회: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellloop">3장</a></div></li><li><strong>값 분기·함수</strong><div><code>case</code>·함수 선언과 호출·인자·<code>local</code>: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellfunc">4장</a></div></li></ul></section>
+<section class="sec" id="s-shell-sec-shellloop">
+<h2>Shell 반복문·배열 (for · while · until · 배열 · 이중 반복문 · break)</h2>
+<div class="dg"><p class="dg-title">한눈에 보기 — 같은 명령을 여러 값에 자동 반복</p><div class="dg-flow"><div class="dg-node "><h4>① for</h4><p class="sub">값 목록 · 산술 <code>(( ))</code></p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② while</h4><p class="sub">조건이 참인 동안 · 증가는 본문 안</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>③ until</h4><p class="sub">종료 조건에 닿을 때까지</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>④ 배열 + for in</h4><p class="sub">데몬 목록을 순차 처리</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ break</h4><p class="sub">조건에 닿으면 강제 종료</p></div></div><p class="dg-foot">서버·데몬이 늘어나도 명령을 손으로 반복하지 않음 — 반복문 하나로 목록 전체를 순차 처리</p></div>
+<h3 id="s-shell-sec-shellloop-h1">반복문 3종과 작업 순서</h3>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">작업 순서</td><td><code>vi testN.sh</code> → 첫 줄 <code>#!/bin/bash</code> → <code>chmod 700 testN.sh</code> → <code>./testN.sh</code> 실행</td><td><a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a>의 스크립트 작성 순서 그대로 — 실행 권한 x가 없으면 실행 자체가 안 됨</td></tr><tr><td class="nowrap">반복문 종류</td><td><strong>for · while · until</strong> 3종</td><td>같은 반복도 조건을 다루는 방식과 증가식 위치가 다름</td></tr><tr><td class="nowrap">배열</td><td>배열은 <code>for in</code>으로 돌리는 것이 기본</td><td>번호·개수 변수를 따로 만들지 않아도 값 전체를 순서대로 처리</td></tr><tr><td class="nowrap">쓰는 이유</td><td>모든 서버를 셸로 관리 — 서버마다 손으로 명령을 치는 방식은 서버 수가 늘면 불가능</td><td>작업은 "셸로 어떤 걸 작동시켜 보라"는 형태로 확인 — 손으로 친 결과가 아니라 스크립트 실행 결과가 남아야 함</td></tr></tbody></table></div>
+<div class="dg-bar warn">for·while·until 3종 — 증가식 위치가 서로 다름. for는 조건·증가를 괄호 안에, while·until은 시작값을 위에 두고 증가를 본문 안에 씀</div>
+<h3 id="s-shell-sec-shellloop-h2">for in — 값 목록 반복 (test9.sh)</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test9.sh                  <span class="c"># for in 첫 실습 파일</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test9.sh 파일 안]</span>
+#!/bin/bash
+for a in {1..5}; do          <span class="c"># a에 1~5를 하나씩 넣어 반복 ({1..5} = bash 중괄호 확장)</span>
+  echo "$a"                  <span class="c"># 반복마다 현재 값 출력</span>
+done                         <span class="c"># 반복문 종료 — 빼면 문법 오류</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test9.sh           <span class="c"># 실행 권한 x 부여 (<a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a> 참고)</span>
+./test9.sh                   <span class="c"># 실행 → 1 2 3 4 5 (한 줄씩)</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">형식</td><td><code>for 변수 in 값목록; do 명령; done</code></td><td>값목록의 값을 변수에 하나씩 넣으며 <code>do</code>와 <code>done</code> 사이를 반복</td></tr><tr><td class="nowrap">실행 결과</td><td>1 2 3 4 5 (한 줄씩)</td><td>중괄호 확장이 1부터 5까지의 문자열을 만들어 냄</td></tr><tr><td class="nowrap">역순</td><td><code>{5..1}</code> → 5 4 3 2 1</td><td>시작이 끝보다 크면 자동으로 역순</td></tr><tr><td class="nowrap">for문의 두 형식</td><td><code>in</code> 형 / 산술 <code>(( ))</code> 형</td><td><code>for in</code>도 for문이고, 이름만 구분해서 부름</td></tr></tbody></table></div>
+<div class="dg-bar warn">반복문은 <code>do</code>로 열고 <code>done</code>으로 닫음 — done이 빠지면 실행 전에 문법 오류. <code>{5..1}</code>처럼 시작이 크면 역순으로 자동 전개</div>
+<h3 id="s-shell-sec-shellloop-h3">산술형 for — 시작·범위·증감</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test9.sh 파일 안 · 아래쪽]</span>
+for ((b=0; b&lt;10; b++)); do   <span class="c"># 시작값 b=0 ; 범위값 b&lt;10 ; 증감 b++ (b--는 1씩 감소)</span>
+  echo "$b"                  <span class="c"># 0부터 9까지 출력</span>
+done                         <span class="c"># 반복문 종료</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>구성</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td>0 1 2 … 9 (10 미만)</td><td>범위가 <code>b&lt;10</code>이라 10은 찍히지 않음</td></tr><tr><td class="nowrap"><code>(( ))</code></td><td><strong>산술연산</strong> 방식 — <code>&lt;</code>·<code>&lt;=</code>·<code>&gt;</code>·<code>&gt;=</code>·<code>==</code>·<code>!=</code> 기호를 씀</td><td>수학식과 같은 기호라 읽기 쉬움</td></tr><tr><td class="nowrap">쓰지 않는 연산자</td><td><code>-eq</code>·<code>-lt</code> 같은 연산자는 <code>[ ]</code>·<code>[[ ]]</code> 안에서 쓰는 것</td><td><code>(( ))</code> 안에 넣으면 문법 오류</td></tr></tbody></table></div>
+<div class="dg-bar warn">산술형 for 안에는 산술 기호만 — <code>-eq</code>·<code>-lt</code>는 <code>[ ]</code>·<code>[[ ]]</code>용이라 <code>(( ))</code> 안에서는 문법 오류</div>
+<h3 id="s-shell-sec-shellloop-h4">감소 반복과 실수 사례</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test9.sh 파일 안 · 아래쪽]</span>
+for ((c=9; c&gt;0; c--)); do    <span class="c"># 1씩 감소, c&gt;0이라 1에서 끝남 (0까지 찍으려면 c&gt;=0)</span>
+  echo "$c"                  <span class="c"># 9부터 1까지 역순 출력</span>
+done                         <span class="c"># 반복문 종료</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>구분</th><th>코드</th><th>결과·이유</th></tr></thead><tbody><tr><td class="nowrap">정상</td><td><code>c&gt;0</code> + <code>c--</code></td><td>9 8 7 … 1 (역순)</td></tr><tr><td class="nowrap">실수 1</td><td><code>c&lt;0</code> (기호 반대)</td><td>처음부터 거짓이라 <strong>0회 실행</strong> — 루프가 아예 안 돎</td></tr><tr><td class="nowrap">실수 2</td><td><code>c--</code> 대신 <code>c-2</code></td><td>값이 바뀌지 않아 <code>c&gt;0</code>이 계속 참 → <strong>무한 루프</strong>(9 9 9 …)</td></tr><tr><td class="nowrap">2씩 감소</td><td><code>c-=2</code></td><td>변수에 다시 대입하는 형태라 조건이 언젠가 거짓이 됨</td></tr></tbody></table></div>
+<div class="dg-bar warn">증감 자리에 <code>c-2</code>를 쓰면 값이 그대로라 무한 루프 — 변수 값을 바꾸는 <code>c--</code>·<code>c-=2</code>를 씀. 기호를 반대로 쓰면 0회 실행</div>
+<h3 id="s-shell-sec-shellloop-h5">2씩 증가·감소</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test9.sh 파일 안 · 아래쪽]</span>
+for ((d=1; d&lt;=10; d+=2)); do  <span class="c"># d+=2 : 2씩 증가 (d-=2는 2씩 감소)</span>
+  echo "$d"                   <span class="c"># 홀수만 출력</span>
+done                          <span class="c"># 반복문 종료</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td>1 3 5 7 9</td><td>다음 값이 11이라 10은 찍히지 않음 — 범위가 <code>&lt;=10</code>이어도 조건에 맞는 값만 나옴</td></tr><tr><td class="nowrap">증감 표기</td><td><code>d+=2</code> / <code>d-=2</code></td><td>1씩이 아닌 간격으로 늘리고 줄일 때</td></tr></tbody></table></div>
+<h3 id="s-shell-sec-shellloop-h6">for 실행 순서 (a=1 · a&lt;9 · a++)</h3>
+<div class="table-wrap"><table><thead><tr><th>순서</th><th>하는 일</th><th>결과</th></tr></thead><tbody><tr><td class="nowrap">1</td><td>시작값 <code>a=1</code>을 <strong>처음 한 번만</strong> 실행</td><td>while 등 다른 반복문도 시작값은 한 번만</td></tr><tr><td class="nowrap">2</td><td>첫 바퀴는 증가 없이 바로 본문(<code>echo</code>) 실행</td><td>1 출력</td></tr><tr><td class="nowrap">3</td><td><strong>본문이 끝난 뒤</strong> <code>a++</code></td><td>a=2 — 이전 값은 버려지고 변수는 계속 변함</td></tr><tr><td class="nowrap">4</td><td>조건 확인 → 참이면 본문 → 증가 → 반복</td><td>2, 3, … 8 출력</td></tr><tr><td class="nowrap">5</td><td>a가 9가 되면 조건 불일치 → <strong>전체 정지</strong></td><td>출력은 8까지</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">시작값 변경</td><td><code>a=5</code>처럼 시작값만 수정</td><td>출력이 5부터로 바뀜 — 범위·증감은 그대로</td></tr></tbody></table></div>
+<div class="dg-bar warn">시작값은 처음 한 번만, 증가는 본문이 끝난 뒤 — 첫 출력은 시작값 그대로. 조건 검사는 증가한 다음 값으로 함</div>
+<h3 id="s-shell-sec-shellloop-h7">while — 조건이 참인 동안 (test10.sh)</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test10.sh               <span class="c"># while 실습 파일</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test10.sh 파일 안]</span>
+#!/bin/bash
+no=1                       <span class="c"># 시작값은 while 위에 먼저 선언</span>
+while (( no &lt;= 5 )); do    <span class="c"># 조건 : 5 이하인 동안 반복</span>
+  echo "$no"               <span class="c"># 현재 값 출력</span>
+  ((no++))                 <span class="c"># 증가는 본문 안에 씀 (찍고 나서 1 증가)</span>
+done                       <span class="c"># 반복문 종료</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test10.sh        <span class="c"># 실행 권한 부여</span>
+./test10.sh                <span class="c"># 실행 → 1 2 3 4 5</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td>1 2 3 4 5</td><td>5를 찍고 6이 되면 조건이 거짓이라 정지</td></tr><tr><td class="nowrap">증가식 위치</td><td>for는 증가식을 괄호 안에, <strong>while은 본문 안</strong>에 씀</td><td>반복문마다 증가식 위치가 다름 — while에서 증가를 빼면 무한 루프</td></tr><tr><td class="nowrap">공백</td><td><code>while</code> 뒤는 한 칸 띄워 씀</td><td><code>(( ))</code>는 붙여 써도 동작하고, 공백이 꼭 필요한 건 <code>[ ]</code> 대괄호</td></tr></tbody></table></div>
+<h4>실행 순서 (b=1 · b&lt;3)</h4>
+<div class="table-wrap"><table><thead><tr><th>순서</th><th>흐름</th><th>결과</th></tr></thead><tbody><tr><td class="nowrap">1</td><td>시작값 <code>b=1</code></td><td>조건 판단 준비</td></tr><tr><td class="nowrap">2</td><td>조건 참 → 1 출력 → 증가 <code>b++</code> → b=2 → 맨 위로</td><td>1 출력</td></tr><tr><td class="nowrap">3</td><td>조건 참 → 2 출력 → 증가 → b=3</td><td>2 출력</td></tr><tr><td class="nowrap">4</td><td>조건 불일치(<code>b&lt;3</code> 거짓) → 정지</td><td>출력 1, 2</td></tr></tbody></table></div>
+<div class="dg-bar warn">while은 시작값을 위에 두고 증가를 본문 안에 — 증가를 빼거나 조건을 그대로 두면 무한 루프. 조건 판단은 증가한 뒤의 값으로 함</div>
+<h3 id="s-shell-sec-shellloop-h8">while 연습 — 12부터 5까지 역순</h3>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">문제</td><td>while문으로 <strong>12부터 5까지 역순 출력</strong>되는 셸 문법 작성</td><td>조건·증감 방향을 함께 뒤집는 유형</td></tr><tr><td class="nowrap">푸는 방식</td><td>문제를 <code>#</code> 주석으로 먼저 적고 그 아래에 코드 작성</td><td>무엇을 만들지 코드 안에 남겨 두면 조건을 다시 볼 때 기준이 됨</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test10.sh 파일 안 · 연습]</span>
+# 문제 : while문으로 12부터 5까지 역순 출력
+n=12                       <span class="c"># 시작값 — 큰 값에서 출발</span>
+while (( n &gt;= 5 )); do     <span class="c"># 5 이상인 동안 (역순이라 &gt;=)</span>
+  echo "$n"                <span class="c"># 현재 값 출력</span>
+  ((n--))                  <span class="c"># 1씩 감소</span>
+done                       <span class="c"># 반복문 종료</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>확인</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td>12 11 10 9 8 7 6 5</td><td>5를 찍고 4가 되면 <code>&gt;=5</code>가 거짓이라 정지</td></tr></tbody></table></div>
+<div class="dg-bar warn">정방향은 <code>&lt;=</code>·<code>++</code>, 역순은 <code>&gt;=</code>·<code>--</code> — 부호를 하나만 바꾸면 0회 실행이거나 무한 루프</div>
+<h3 id="s-shell-sec-shellloop-h9">until — 종료 조건까지 (test11.sh)</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test11.sh               <span class="c"># until 실습 파일</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test11.sh 파일 안]</span>
+#!/bin/bash
+no=1                       <span class="c"># 시작값</span>
+until (( no &gt;= 3 )); do    <span class="c"># 종료 조건 : no가 3 이상이 되면 정지</span>
+  echo "$no"               <span class="c"># 종료 조건 전까지 출력</span>
+  ((no++))                 <span class="c"># 증가는 while과 같이 본문 안</span>
+done                       <span class="c"># 반복문 종료</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test11.sh        <span class="c"># 실행 권한 부여</span>
+./test11.sh                <span class="c"># 실행 → 1 2</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td>1 2</td><td>no가 3이 되는 순간 정지 — 3은 찍히지 않음</td></tr><tr><td class="nowrap">while과 차이</td><td>while은 <strong>조건이 맞는 동안</strong> 반복, until은 <strong>종료 조건</strong>을 적고 맞으면 정지</td><td>그래서 같은 3을 두고 부등호 방향이 달라 보임</td></tr><tr><td class="nowrap">핵심</td><td><strong>종료 조건(end point) 설정</strong></td><td>반대로 쓰면 무한 루프 또는 작동 불능 — for·while처럼 생각하면 안 됨</td></tr><tr><td class="nowrap">사용 빈도</td><td>until은 많이 안 쓰임</td><td>for·while을 알면 그걸 쓰면 됨</td></tr></tbody></table></div>
+<div class="dg-bar warn">until은 "종료 조건" — 조건이 참이 되면 멈춤. while과 같은 감각으로 부등호를 쓰면 첫 판정부터 어긋나 0회 실행 또는 무한 루프</div>
+<h3 id="s-shell-sec-shellloop-h10">배열 — 선언·출력·개수 (test12.sh)</h3>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">왜 배열</td><td>서버에서 다룰 <strong>데몬(서비스)이 많아서</strong> 배열로 만들어 <strong>순차적으로</strong> 띄움</td><td>배열은 반복문과 가장 같이 쓰임</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test12.sh 파일 안]</span>
+f=("hong" "kim" "park")    <span class="c"># 배열 선언 (원소는 공백으로 구분, 쌍따옴표는 생략 가능)</span>
+echo ${f[1]}               <span class="c"># 1번 값 → kim</span>
+echo ${f[@]}               <span class="c"># 등록된 배열 전체 → hong kim park</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">번호(index)</td><td><strong>무조건 0부터</strong> — hong 0 / kim 1 / park 2</td><td>번호를 <strong>노드 번호</strong>라고 부름</td></tr><tr><td class="nowrap">크기</td><td>배열 크기 제한 없음</td><td>데몬·서버 목록을 그대로 담음</td></tr><tr><td class="nowrap">변수명 재사용</td><td>같은 변수명 <code>f</code>를 다시 쓰면 문제가 생김</td><td>이전 선언을 <code>#</code>로 주석 처리한 뒤 새로 선언</td></tr><tr><td class="nowrap">실수</td><td><code>f=("hong","kim","park")</code>처럼 <strong>쉼표</strong>를 쓰면 원소 1개로 들어감</td><td><code>${f[1]}</code>이 빈 값 — 쉼표를 지우고 공백으로 구분</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test12.sh 파일 안 · 아래쪽]</span>
+d=("httpd" "nginx" "vsftpd")  <span class="c"># 데몬 이름 배열</span>
+echo ${#d[@]}                 <span class="c"># 전체 개수 → 3 (length와 비슷)</span>
+ea=${#d[@]}                   <span class="c"># 개수를 변수에 담음 (선택)</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">개수 표기</td><td><code>${#배열[@]}</code> — <code>#</code>이 개수, <code>[@]</code>가 전체</td><td>개수를 읽어 두면 반복 범위를 자동으로 맞출 수 있음</td></tr><tr><td class="nowrap">마지막 번호</td><td><strong>개수 − 1</strong> (개수 3이면 0, 1, 2)</td><td>범위에 <strong><code>&lt;=</code> 금지</strong></td></tr><tr><td class="nowrap"><code>&lt;=</code>를 쓰면</td><td>없는 3번을 읽게 되는데 bash는 에러 없이 빈 값을 줌</td><td>조용히 오류가 남 — 실행은 끝나고 결과만 비어 있음</td></tr></tbody></table></div>
+<div class="dg-bar warn">배열 번호는 0부터, 마지막 번호 = 개수 − 1 — 범위에 <code>&lt;=</code>를 쓰면 없는 번호를 읽고 bash는 에러 없이 빈 값을 줌. 조용한 오류라 눈으로 확인해야 발견됨</div>
+<h3 id="s-shell-sec-shellloop-h11">배열 + for — 데몬 상태를 차례로</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test12.sh 파일 안 · 아래쪽]</span>
+d=("httpd" "nginx" "vsftpd")   <span class="c"># 데몬 목록</span>
+ea=${#d[@]}                     <span class="c"># 개수 3</span>
+for ((a=0; a&lt;ea; a++)); do     <span class="c"># 시작값은 반드시 0 (1이면 데이터 하나 손실), 범위 a&lt;ea (a&lt;3도 가능)</span>
+  echo ${d[a]}                 <span class="c"># d는 배열 전체, a는 도는 번호 (0, 1, 2)</span>
+done                           <span class="c"># a가 3이 되면 정지</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test12.sh            <span class="c"># 실행 권한 부여</span>
+./test12.sh                    <span class="c"># 실행 → httpd nginx vsftpd (한 줄씩)</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td>httpd nginx vsftpd (한 줄씩)</td><td>배열 전체를 번호로 하나씩 읽음</td></tr><tr><td class="nowrap">응용</td><td><code>echo</code> 자리에 <code>systemctl status ${d[a]}</code> → <strong>세 데몬 상태를 차례로 확인</strong></td><td>disabled·inactive라 <code>Active: inactive (dead)</code>로 뜨고 <code>lines 1-4/4 (END)</code> 페이저가 나옴</td></tr><tr><td class="nowrap"><code>status</code> 대신 <code>start</code></td><td>목록의 데몬을 차례로 기동</td><td>기본 베이스일 뿐이라 강의에서는 실행하지 않고 지움 — 실제 서버에서만 실행</td></tr></tbody></table></div>
+<div class="dg-bar warn">배열을 인덱스 for로 돌 때 시작값은 0 — 1부터 시작하면 첫 데이터가 빠짐. 범위는 <code>a&lt;ea</code>로 끝내고 <code>a&lt;=ea</code>는 쓰지 않음</div>
+<h3 id="s-shell-sec-shellloop-h12">같은 출력을 while · for in으로 (연습)</h3>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">문제</td><td>위 for 코드를 주석 처리하고 <code>d</code>·<code>ea</code>는 그대로 둔 채 <strong>while로 httpd nginx vsftpd 한 줄씩 출력</strong></td><td>같은 결과를 다른 반복문으로 만드는 연습 — 증가 위치만 다름</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test12.sh 파일 안 · while 연습]</span>
+b=0                      <span class="c"># 시작값 0</span>
+while (( b&lt;ea )); do     <span class="c"># ea보다 작은 동안 반복</span>
+  echo ${d[b]}           <span class="c"># b번째 값 출력</span>
+  ((b++))                <span class="c"># 증가는 본문 안</span>
+done                     <span class="c"># 반복문 종료</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test12.sh 파일 안 · for in 연습]</span>
+for c in "${d[@]}"; do   <span class="c"># c가 배열 값을 하나씩 가져옴 (번호·개수 변수 불필요)</span>
+  echo "$c"              <span class="c"># 가져온 값 출력</span>
+done                     <span class="c"># 반복문 종료</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>방식</th><th>특징</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">for in</td><td>값을 하나씩 꺼내므로 번호·개수 변수가 필요 없음</td><td>세 줄이 <strong>한 번에</strong> 끝남</td></tr><tr><td class="nowrap">속도</td><td><strong>배열에서는 for in이 가장 빠름</strong></td><td>20만 개 배열 시연 측정: for in 약 0.7초 &lt; 인덱스 for 약 1.2초 &lt; while 약 1.4~1.5초 (환경에 따라 달라지는 값)</td></tr><tr><td class="nowrap">for·while의 위험</td><td><strong>범위를 직접 정해야</strong> 함</td><td>100개를 50번만 돌리면 50개 손실 — 시작값·범위 실수가 데이터 누락으로 이어짐</td></tr></tbody></table></div>
+<div class="dg-bar warn">배열 순회는 for in이 가장 빠르고 범위 실수도 없음 — 인덱스 for·while은 시작값 0과 범위(개수 − 1)를 직접 맞춰야 함</div>
+<h3 id="s-shell-sec-shellloop-h13">이중 for — 구구단 1~3단 (test13.sh)</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test13.sh                      <span class="c"># 이중 반복문 실습 파일</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test13.sh 파일 안]</span>
+#!/bin/bash
+for ((a=1; a&lt;4; a++)); do         <span class="c"># 바깥 : a = 1, 2, 3 (단)</span>
+  for ((b=1; b&lt;10; b++)); do      <span class="c"># 안쪽 : b = 1~9 (곱하는 수)</span>
+    echo "$a x $b = $((a*b))"     <span class="c"># x, = 는 출력용 글자 / $((a*b))가 실제 계산</span>
+  done                            <span class="c"># 안쪽 for 종료</span>
+done                              <span class="c"># 바깥 for 종료</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test13.sh               <span class="c"># 실행 권한 부여</span>
+./test13.sh                       <span class="c"># 실행 → 1 x 1 = 1 … 3 x 9 = 27 (27줄)</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td><code>1 x 1 = 1</code> … <code>3 x 9 = 27</code></td><td>바깥 3바퀴 × 안쪽 9바퀴 = 27줄</td></tr><tr><td class="nowrap">이중 반복문</td><td><strong>반복문 안에 반복문</strong> ("더블 for")</td><td>바깥·안쪽 <code>do … done</code> 짝을 맞춰서 봄</td></tr><tr><td class="nowrap"><code>$((a*b))</code></td><td>계산 결과를 문자열 안에 넣음</td><td><code>$</code>를 빼면 <code>((a*b))</code> 글자 그대로 출력됨</td></tr></tbody></table></div>
+<h4>실행 순서</h4>
+<div class="table-wrap"><table><thead><tr><th>순서</th><th>흐름</th><th>결과</th></tr></thead><tbody><tr><td class="nowrap">1</td><td><code>a=1</code> → <strong>안쪽 for가 b=1~9 전부 돎</strong></td><td>이 동안 a는 그대로 1</td></tr><tr><td class="nowrap">2</td><td><code>b=10</code>이 되면 안쪽 정지</td><td>1단 9줄 완료</td></tr><tr><td class="nowrap">3</td><td>바깥 <code>a=2</code> → 안쪽 <strong>b가 다시 1부터</strong> 시작</td><td>2단 9줄</td></tr><tr><td class="nowrap">4</td><td>바깥이 한 바퀴 돌 때마다 안쪽은 처음부터 9바퀴</td><td>같은 계산의 반복</td></tr><tr><td class="nowrap">5</td><td><code>a=4</code>가 되면 전체 종료</td><td>27줄 출력 후 정지</td></tr></tbody></table></div>
+<div class="dg-bar warn">바깥이 한 바퀴 돌 때 안쪽은 처음부터 전부 — for의 안쪽 변수는 괄호 안에서 매번 초기화되므로 단마다 1부터 다시 시작</div>
+<h3 id="s-shell-sec-shellloop-h14">이중 while과 초기화 버그</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test13.sh 파일 안 · 아래쪽]</span>
+c=1                                     <span class="c"># 바깥 시작값</span>
+while (( c&lt;3 )); do                     <span class="c"># 바깥 2바퀴</span>
+  d=1                                   <span class="c"># 안쪽 시작값은 바깥 while 안, 안쪽 while 바로 위</span>
+  while (( d&lt;6 )); do                   <span class="c"># 안쪽은 바깥 1바퀴당 5바퀴</span>
+    echo "$c x $d = $((c*d))"           <span class="c"># 현재 조합 출력</span>
+    ((d++))                             <span class="c"># 안쪽 증가 : 안쪽 done 앞</span>
+  done                                  <span class="c"># 안쪽 while 종료</span>
+  ((c++))                               <span class="c"># 바깥 증가 : 안쪽 done 뒤</span>
+done                                    <span class="c"># 바깥 while 종료</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td><code>1 x 1</code> ~ <code>1 x 5</code>, <code>2 x 1</code> ~ <code>2 x 5</code></td><td>바깥 2바퀴 × 안쪽 5바퀴</td></tr><tr><td class="nowrap">버그</td><td><code>d=1</code>을 바깥 while <strong>위</strong>(<code>c=1</code>과 같이)에 두면 <code>1 x 1~5</code>만 나오고 2단이 안 나옴</td><td>안쪽이 끝나면 <code>d=6</code>인데 <code>d=1</code> 줄이 반복문 밖이라 초기화가 안 됨</td></tr><tr><td class="nowrap">원인</td><td>while은 시작값이 괄호 밖에 따로 있음</td><td>for는 괄호 안이라 매번 초기화 — while에서 위치 실수가 생김</td></tr><tr><td class="nowrap">들여쓰기</td><td>안 해도 됨</td><td>가독성용 — 실행 결과는 같음</td></tr></tbody></table></div>
+<div class="dg-bar warn">while 중첩은 안쪽 시작값을 바깥 while 안에 — 밖에 두면 두 번째 바퀴가 안쪽 조건(<code>d&lt;6</code>)에서 바로 끝나 한 단만 출력</div>
+<h3 id="s-shell-sec-shellloop-h15">2차 배열 — 이중 반복문을 배우는 이유</h3>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">1차 배열</td><td><code>d=("httpd" "nginx" "vsftpd")</code> 같은 목록</td><td>반복문 하나로 돌림</td></tr><tr><td class="nowrap">2차 배열</td><td>행렬 형태로 값이 두 축에 걸쳐 있음</td><td>반복문도 2차, 3차가 필요 → 이중 반복문</td></tr><tr><td class="nowrap">앞 숫자</td><td><strong>1차 노드번호 = 서버 번호</strong></td><td>서버마다 한 줄씩</td></tr><tr><td class="nowrap">뒤 숫자</td><td><strong>2차 노드번호 = 항목</strong></td><td>이름·IP·상태 같은 칸</td></tr></tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test13.sh 파일 안 · 서버 목록]</span>
+declare -A server_matrix                 <span class="c"># 연관 배열 선언 — 키를 문자열로 잡아 두 축을 구분</span>
+server_matrix[0,0]="Web-Node-01"         <span class="c"># 0번 서버 : 이름</span>
+server_matrix[0,1]="192.168.10.10"       <span class="c"># 0번 서버 : IP</span>
+server_matrix[0,2]="Running"             <span class="c"># 0번 서버 : 상태</span>
+server_matrix[1,0]="DB-Node-01"          <span class="c"># 1번 서버 : 이름</span>
+server_matrix[1,1]="192.168.10.20"       <span class="c"># 1번 서버 : IP</span>
+server_matrix[1,2]="stopped"             <span class="c"># 1번 서버 : 상태</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">declare -A</td><td>bash의 연관 배열 선언</td><td>bash에는 진짜 다차원 배열이 없음 — 선언 없이 <code>[0,1]</code>을 쓰면 키가 산술식으로 계산되어 다른 칸과 번호가 겹치고 값이 덮어써짐</td></tr><tr><td class="nowrap">관리 효과</td><td>많은 서버를 이름·IP·상태로 묶어 한 배열에 관리</td><td>서버가 늘어나도 목록만 추가</td></tr><tr><td class="nowrap">출력</td><td>두 축을 모두 도는 이중 반복문 필요</td><td>1차(서버) 안에서 2차(항목)를 도는 구조</td></tr></tbody></table></div>
+<div class="dg-bar warn">bash의 2차 배열은 <code>declare -A</code>(연관 배열)로 키를 문자열로 — 선언을 빼면 <code>[0,1]</code>의 쉼표가 산술식으로 계산되어 칸이 겹치고 값이 덮어써짐</div>
+<h3 id="s-shell-sec-shellloop-h16">반복문 + 조건문 — 짝수만 (test14.sh)</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
+vi test14.sh             <span class="c"># 반복문 + 조건문 실습 파일</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test14.sh 파일 안]</span>
+#!/bin/bash
+for ((a=1; a&lt;=50; a++)); do
+  if (( a % 2 == 0 )); then  <span class="c"># % = 나머지. 2로 나눈 나머지가 0이면 짝수 (1이면 홀수)</span>
+    echo "$a"                <span class="c"># 짝수만 출력</span>
+  fi                         <span class="c"># if 종료</span>
+done                         <span class="c"># 반복문 종료</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test14.sh          <span class="c"># 실행 권한 부여</span>
+./test14.sh                  <span class="c"># 실행 → 2 4 6 … 50</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td>2 4 6 … 50 (<strong>짝수만</strong>)</td><td>홀수는 <code>% 2</code>가 1이라 if를 통과하지 못함</td></tr><tr><td class="nowrap">결합</td><td>반복문과 if를 <strong>결합</strong>해 필요한 것만 처리</td><td>조건문 문법은 <a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a>의 <code>then … fi</code> 그대로</td></tr><tr><td class="nowrap">배수</td><td>3의 배수는 <code>a % 3 == 0</code></td><td>4·5의 배수도 같은 방식</td></tr><tr><td class="nowrap">실무 활용</td><td>"몇 번 서버까지만 돌려라", 포트 포워딩, 포트 번호 생성</td><td>여러 값 중 필요한 것만 골라 처리</td></tr><tr><td class="nowrap">예</td><td>8000~8050 중 <strong>짝수 포트만</strong> 열기 → 8000, 8002, 8004, … 8050 (26개)</td><td>모르면 포트를 하나씩 입력해야 해서 시간이 너무 오래 걸림</td></tr></tbody></table></div>
+<div class="dg-bar warn">반복문 안 if로 걸러내기 — <code>%</code>는 나머지, 짝수는 <code>a % 2 == 0</code>·3의 배수는 <code>a % 3 == 0</code>. 26개짜리 포트 목록도 손으로는 못 만듦</div>
+<h3 id="s-shell-sec-shellloop-h17">break — 반복문 강제 종료</h3>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test14.sh 파일 안 · 아래쪽]</span>
+for ((b=1; b&lt;=1000; b++)); do   <span class="c"># 1000까지 돌게 해 놓음</span>
+  if (( b &gt; 30 )); then         <span class="c"># 30 초과일 때</span>
+    break                       <span class="c"># 반복문 강제 종료 (아래 코드는 실행 안 하고 바로 반복문 밖으로)</span>
+  fi                            <span class="c"># if 종료</span>
+  echo "$b"                     <span class="c"># break에 걸리지 않은 값만 출력</span>
+done                            <span class="c"># 반복문 종료</span>
+</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td>1 … 30</td><td>31에서 break가 걸려 echo 전에 빠져나감. <code>b&gt;=30</code>이면 30에서 걸려 29까지만 출력</td></tr><tr><td class="nowrap">사용 범위</td><td><strong><code>break</code>는 for·while 모두 사용, 반복문 전용</strong></td><td>조건문(if)에는 없음</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>실수 사례</th><th>코드</th><th>결과</th></tr></thead><tbody><tr><td class="nowrap">조건 방향 반대</td><td><code>b&lt;30</code>에서 break</td><td><code>b=1</code>에서 바로 정지 — 출력 없음</td></tr><tr><td class="nowrap">echo를 if 안에</td><td><code>b&gt;30</code>으로 고치고 echo를 if 안에 둠</td><td>31만 출력 — 조건이 맞을 때만 찍음</td></tr><tr><td class="nowrap">정상</td><td>echo를 if 밖(break 뒤)으로 옮기고 안쪽 echo는 <code>#</code> 주석</td><td>1~30 출력</td></tr></tbody></table></div>
+<div class="dg-bar warn">break는 조건이 맞는 순간 반복문 밖으로 — echo가 if 안이면 break가 걸린 값만, if 밖이면 걸리기 전 값까지 출력. 조건 안·밖 위치가 결과를 바꿈</div>
+<ul class="facts"><li><strong>실행 권한·변수·산술</strong><div><code>#!/bin/bash</code>·<code>chmod 700</code>·<code>$(( ))</code>: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a></div></li><li><strong>조건문·분기</strong><div><code>if</code>·<code>elif</code>·비교 연산자·<code>read</code>: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a></div></li><li><strong>여러 데몬을 차례로 기동</strong><div><code>systemctl start</code>·자동 시작 설정: <a href="#" class="xref" data-open="httpd|s-httpd-sec-service">Apache 4장</a></div></li><li><strong>기동·정지 스크립트</strong><div><code>startup.sh</code>·<code>shutdown.sh</code>: <a href="#" class="xref" data-open="was|s-was-was-run">WAS 7장</a></div></li><li><strong>마스터·워커 포트 통일</strong><div><code>/etc/my.cnf</code>의 <code>port = 3306</code>과 재시작: <a href="#" class="xref" data-open="mysql|s-mysql-daemon-ops">MySQL 4장</a></div></li><li><strong>배열을 함수·조건문과 함께</strong><div>데몬 3개 일괄 start/stop(<code>process()</code> + <code>for in</code>): 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellfunc">4장</a></div></li></ul>
+</section>
+<section class="sec" id="s-shell-sec-shellfunc">
+    <h2>Shell 함수·선택문 (case · 함수 선언·인자 · 지역/전역 변수 · systemctl is-active · 배열 응용)</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 값 분기 → 함수 정의 → 인자 전달 → 명령으로 판단 → 일괄 제어</p><div class="dg-flow"><div class="dg-node "><h4>① case</h4><p class="sub">값 하나 선택 · <code>esac</code>로 닫음</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 함수 선언 → 호출</h4><p class="sub">선언은 위, 호출은 아래</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>③ 인자 <code>$1</code>·<code>$2</code> · <code>local</code></h4><p class="sub">선언 괄호는 비움</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>④ if + 리눅스 명령</h4><p class="sub"><code>is-active</code> 종료 코드로 판단</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 배열 + 함수 + for</h4><p class="sub">데몬 3개 일괄 start/stop</p></div></div><p class="dg-foot">스크립트가 길어질수록 같은 코드는 함수로 묶고, 여러 값은 case·배열로 처리 — 손으로 반복하던 명령이 파일 하나로 줄어듦</p></div>
+
+    <h3 id="s-shell-sec-shellfunc-h1">실습 환경과 스크립트 파일 순서</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실습 서버</td><td><code>master</code> VM (CentOS 계열)</td><td>파일 경로·데몬 이름이 서버마다 다름 — 앞 장의 실습 서버 그대로</td></tr><tr><td class="nowrap">사용자</td><td>일반 사용자 <code>blue2</code>, 관리 작업은 root(<code>apink</code>에서 <code>su</code>)</td><td>데몬 제어는 root 권한 필요 — 이 장 중반부터는 root로 실행</td></tr><tr><td class="nowrap">작성·실행 순서</td><td><code>vi 파일명.sh</code> → 첫 줄 <code>#!/bin/bash</code> → <code>chmod 700 파일명.sh</code> → <code>./파일명.sh</code></td><td><a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a>의 흐름 그대로 — <code>x</code> 권한이 없으면 <code>./</code> 실행이 안 됨</td></tr><tr><td class="nowrap">퍼미션 <code>7XX</code></td><td>소유자만 실행 가능, 다른 사용자는 실행 불가</td><td><code>700</code> = 소유자 <code>rwx</code>, 그룹·기타 권한 없음</td></tr><tr><td class="nowrap">파일명 자동완성</td><td>Tab 자동완성은 파일명만 됨</td><td>셸 문법은 자동완성이 없어 <strong>외워야 함</strong></td></tr><tr><td class="nowrap">앞 장 문법 재사용</td><td><code>read</code>·<code>if</code>는 <a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a>, 배열·<code>for</code>는 <a href="#" class="xref" data-go="s-shell-sec-shellloop">3장</a></td><td>이 장은 그 위에 함수·case·배열 응용을 얹음</td></tr></tbody></table></div>
+    <ul class="facts"><li><strong>실습 파일 순서</strong><div><code>test15.sh</code>(case) → <code>fn1.sh</code>(함수 선언·순서) → <code>fn2.sh</code>(인자) → <code>fn3.sh</code>·<code>fn4.sh</code>(지역/전역, 포트 예제) → <code>fn5.sh</code>(합계 문제) → <code>fn6.sh</code>(데몬 start/stop) → <code>fn7.sh</code>·<code>dm1.sh</code>(is-active, mysql) → <code>dm2.sh</code>(응용 문제)</div></li><li><strong>이번 범위 밖</strong><div>페도라 계열 리눅스, NTP 명령어, 포트로 접속하는 내용 — 셸로 쓸 수 있는 것만 다룸</div></li><li><strong><code>find</code>·<code>tree</code></strong><div><code>find -exec</code>·<code>-name</code> 같은 것은 셸 문법이 아니라 리눅스 자체 명령이라 셸 장에 넣지 않음</div></li></ul>
+
+    <h3 id="s-shell-sec-shellfunc-h2">선택문 case — 값 하나로 분기 (test15.sh)</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">쓰는 자리</td><td>여러 값 중 하나를 골라 분기 — 다른 언어의 <code>switch</code>에 해당</td><td>셸에는 <code>switch</code>라는 단어가 없고 <code>case</code> ~ <code>esac</code>으로 씀</td></tr><tr><td class="nowrap">헷갈림 방지</td><td>파일 첫머리에 <code>###switch</code> 주석</td><td>주석이라 실행에는 영향 없음 — 나중에 볼 때 대응 관계가 바로 보임</td></tr><tr><td class="nowrap"><code>read</code></td><td>사용자 입력을 읽어 변수에 저장</td><td><a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a>의 <code>read</code>와 같음 — 이 장에서는 <code>-p</code> 형태를 씀</td></tr><tr><td class="nowrap"><code>read -p "문구" 변수명</code></td><td>프롬프트 문구를 줄바꿈 없이 출력한 뒤 입력을 받아 곧바로 변수에 저장</td><td>줄을 내리는 옵션이 아님. 필수 옵션도 아니라 <code>echo -n</code> + <code>read</code>로 나눠 써도 됨</td></tr><tr><td class="nowrap">문구 안 괄호</td><td><code>(httpd, nginx, postgres)</code></td><td>그냥 화면에 출력되는 안내 표시 — 문법 요소 아님</td></tr><tr><td class="nowrap">한글 입력</td><td>화면에서 어설프게 입력됨</td><td>이 파일은 영어로 작성 — 실습 결과가 깨지지 않게</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+vi test15.sh
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · test15.sh 파일 안]</span>
+#!/bin/bash
+<span class="c">###switch</span>                  <span class="c"># 셸에는 switch가 없어 case로 쓴다는 표시</span>
+read -p "select the daemon to run? (httpd, nginx, postgres)" dm   <span class="c"># 입력값을 변수 dm에 저장</span>
+case "$dm" in                  <span class="c"># dm 값으로 분기 시작</span>
+  "httpd")                     <span class="c"># 값 + 닫는 괄호 → 한 파트 시작</span>
+    echo "httpd service"       <span class="c"># 해당 값일 때 실행 (보기 편하게 들여쓰기)</span>
+    ;;                         <span class="c"># 한 파트 종료 (세미콜론 두 번)</span>
+  "nginx")
+    echo "nginx service"
+    ;;
+  "postgres")
+    echo "postgres service"
+    ;;
+  *)                           <span class="c"># default — 어느 값도 아닐 때 (따옴표 없이 * 만)</span>
+    echo "error"
+    ;;
+esac                           <span class="c"># case 종료 (반드시 닫아야 함, 안 닫으면 문법 오류)</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 test15.sh            <span class="c"># 실행 권한 부여</span>
+./test15.sh                    <span class="c"># 실행 직후 입력 대기 → nginx 입력 시 nginx service</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>문법 요소</th><th>역할</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">일반형</td><td><code>case ... esac</code></td><td>분기 시작과 끝 — 사이에 <code>"값")</code> 파트를 원하는 만큼 넣음</td></tr><tr><td class="nowrap"><code>case "$dm" in</code></td><td>분기 시작 — 비교할 값을 적음</td><td>값은 쌍따옴표로 감쌈</td></tr><tr><td class="nowrap"><code>"값")</code></td><td>한 파트의 조건</td><td>값과 닫는 괄호를 붙여 씀</td></tr><tr><td class="nowrap"><code>;;</code></td><td>파트 종료</td><td>세미콜론 두 개 — 빠지면 다음 파트와 이어져 오류</td></tr><tr><td class="nowrap"><code>*)</code></td><td>default — 어느 값도 아닐 때</td><td>따옴표 없이 <code>*</code> 하나</td></tr><tr><td class="nowrap"><code>esac</code></td><td>case 종료</td><td><code>case</code>를 거꾸로 쓴 이름 — 없으면 문법 오류</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>확인</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td>실행 직후 입력 <strong>대기 상태</strong> → <code>nginx</code> 입력 시 <code>nginx service</code>, 엉뚱한 값 입력 시 default의 <code>error</code></td><td><code>httpd</code> 등 다른 값도 같은 방식으로 동작 — 어느 파트가 실행됐는지로 값이 맞았는지 확인</td></tr><tr><td class="nowrap">구조 확인</td><td>vi에서 <code>:set nu</code>로 줄 번호를 띄움</td><td>줄 번호가 있으면 <code>;;</code>·<code>esac</code> 짝이 눈에 보임</td></tr></tbody></table></div>
+    <div class="dg-bar warn">case는 <code>esac</code>로 닫고 각 파트는 <code>;;</code>로 끝냄 — default는 따옴표 없는 <code>*</code> 하나. <code>esac</code>가 빠지면 실행 전에 문법 오류</div>
+    <ul class="facts"><li><strong>입력</strong><div><code>read</code>·<code>if</code>의 기본기는 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a></div></li><li><strong>조건문 전체 뼈대</strong><div><code>if</code>·<code>elif</code>·<code>else</code>·<code>fi</code>: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a></div></li></ul>
+
+    <h3 id="s-shell-sec-shellfunc-h3">함수 선언과 호출 — 선언이 먼저 (fn1.sh)</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">함수</td><td>명령 묶음에 이름을 붙여 두고, 이름을 부르면(<strong>호출</strong>) 실행되게 하는 것</td><td>파일명 <code>fn1.sh</code>의 <code>fn</code>은 function의 약자</td></tr><tr><td class="nowrap">선언과 실행</td><td>선언만으로는 실행되지 않고 <strong>호출해야 작동</strong></td><td>선언은 붙여 두기, 실제 실행은 호출 줄에서</td></tr><tr><td class="nowrap">선언 형식 2가지</td><td><code>function 이름 { ... }</code> / <code>이름() { ... }</code></td><td>어느 쪽을 써도 됨 — 같은 셸 함수 정의 문법이고 <code>function</code> 예약어만 선택 사항. 셸에는 메소드·클래스 개념 없음</td></tr><tr><td class="nowrap">중괄호 <code>{ }</code></td><td>이번에 처음 사용</td><td><code>if</code>·<code>for</code>에서는 쓰지 않았음 — 함수 본문 묶음</td></tr><tr><td class="nowrap">같은 이름 두 개</td><td>맨 마지막에 선언된 함수만 작동</td><td>이름 중복 회피 — <code>abc</code>·<code>bbb</code>로 나눠 각각 호출</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · fn1.sh 파일 안]</span>
+#!/bin/bash
+function abc {                  <span class="c"># function 예약어를 쓰는 선언 형식</span>
+  echo "abc fn"                 <span class="c"># 호출되면 실행될 내용</span>
+}
+abc()  {                        <span class="c"># 예약어 없이 괄호만 쓰는 선언 형식 (같은 함수 정의)</span>
+  echo "()fn"                   <span class="c"># 이름이 abc로 같아 위 선언을 덮어씀</span>
+}
+abc                             <span class="c"># 호출 = 함수 이름을 그대로 입력</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 fn1.sh                <span class="c"># 실행 권한 부여</span>
+./fn1.sh                        <span class="c"># 결과 — 호출한 함수의 출력</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · fn1.sh 파일 안 · 이름을 바꾼 경우]</span>
+function abc {                  <span class="c"># 이름이 겹치지 않게 나눈 선언</span>
+  echo "abc fn"
+}
+bbb()  {                        <span class="c"># abc 대신 bbb로 이름을 바꾼 함수</span>
+  echo "()fn"
+}
+abc                             <span class="c"># abc — 첫 번째 함수 실행 → abc fn</span>
+bbb                             <span class="c"># bbb — 두 번째 함수 실행 → ()fn</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">선언 위치</td><td>호출 줄보다 위 — 보통 스크립트 위쪽에 선언을 모음</td><td>읽기 순서상 선언이 먼저 실행돼 이름이 등록됨</td></tr><tr><td class="nowrap"><code>read</code> 다음 줄</td><td>선언을 <code>read</code> 다음에 두어도 됨</td><td>호출보다 위이면 순서는 상관없음</td></tr><tr><td class="nowrap">읽는 방식</td><td>셸은 <strong>위에서부터 한 줄씩</strong> 차례로 읽고 실행</td><td>셸·파이썬 같은 스크립트 언어의 특징. 모든 언어가 그런 것은 아니고, 자바스크립트는 함수 선언이 끌어올려져(호이스팅) 선언보다 위에서 호출해도 됨</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · fn1.sh 파일 안 · 실수 사례]</span>
+#!/bin/bash
+abc                             <span class="c"># 선언보다 위에서 호출 → 아직 함수를 읽기 전</span>
+<span class="c">#function abc {</span>                <span class="c"># 선언부를 주석으로 가림</span>
+<span class="c">#  echo "abc fn"</span>
+<span class="c">#}</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+./fn1.sh                        <span class="c"># ./fn1.sh: 줄 2: abc: 명령을 찾을 수 없음</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="dg-bar warn">함수는 선언보다 아래에서 호출 — 셸은 위에서부터 읽으므로 위에서 부르면 <code>abc: 명령을 찾을 수 없음</code>. 함수를 먼저 만들고 호출은 마지막에</div>
+
+    <h3 id="s-shell-sec-shellfunc-h4">함수에 인자 전달 (fn2.sh)</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">선언 괄호 <code>()</code></td><td><strong>비워 둠</strong> — 다른 언어처럼 매개변수를 괄호에 쓰지 않음</td><td>셸이 매개변수를 상관하지 않는 것이 아니라, 괄호가 빈 문법인 것. 인자는 위치 매개변수로 받음</td></tr><tr><td class="nowrap">값 전달</td><td>호출할 때 함수 <strong>이름 뒤에 한 칸씩 띄워</strong> 인자값으로 전달</td><td><code>abc "hong" "master"</code> — 따옴표로 감싸면 공백이 있어도 한 값</td></tr><tr><td class="nowrap">함수 안에서 받기</td><td><code>$1</code>(첫 번째 값), <code>$2</code>(두 번째 값)</td><td>번호는 항상 1부터 — 함수마다 새로 1부터 시작</td></tr><tr><td class="nowrap">용어</td><td>매개변수(parameter) = 함수 정의 쪽 이름, 인자(argument) = 호출할 때 넘기는 값</td><td>서로 다른 용어 — 셸 문서는 <code>$1</code>·<code>$2</code>를 위치 매개변수(positional parameters)라 부름</td></tr><tr><td class="nowrap">변수로 받기</td><td><code>local nm=$1</code>처럼 변수에 담아 씀</td><td>보기 좋게 하는 방법일 뿐 강제 아님 — <code>$1</code>을 바로 출력해도 됨</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · fn2.sh 파일 안]</span>
+#!/bin/bash
+test1="aaa"                     <span class="c"># 전역 변수</span>
+abc() {
+  local nm=$1                   <span class="c"># 지역 변수 + 첫 번째 인자</span>
+  local role=$2                 <span class="c"># 지역 변수 + 두 번째 인자</span>
+  echo "$test1"                 <span class="c"># 함수 밖 전역 변수 출력</span>
+  echo "username : $nm, role : $role"
+}
+abc "hong" "master"             <span class="c"># 함수 호출 + 인자값 전달</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+chmod 700 fn2.sh
+./fn2.sh                        <span class="c"># aaa / username : hong, role : master</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>확인</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td><code>aaa</code> / <code>username : hong, role : master</code></td><td>첫 줄이 나온 것은 <code>$test1</code>이 전역 변수라 함수 안에서도 보이기 때문 — 전역/지역 차이는 아래 <strong>지역 변수·전역 변수</strong> 참고</td></tr><tr><td class="nowrap">인자 개수</td><td>필요한 만큼 <code>$3</code>·<code>$4</code>로 이어서 받음</td><td>넘기지 않은 번호는 빈 값</td></tr></tbody></table></div>
+    <div class="dg-bar warn">함수 괄호는 비우고 값은 호출 줄에서 한 칸씩 — 함수 안에서는 <code>$1</code>부터. <code>abc hong master</code>처럼 띄워 전달하고, 괄호에 <code>abc(hong)</code>처럼 쓰면 안 됨</div>
+
+    <h3 id="s-shell-sec-shellfunc-h5">지역 변수·전역 변수 (fn3.sh · fn4.sh)</h3>
+    <div class="table-wrap"><table><thead><tr><th>구분</th><th>선언</th><th>사용 범위·주의</th></tr></thead><tbody><tr><td class="nowrap">전역 변수</td><td>함수 밖에서 <code>id="hong"</code>, 또는 함수 안에서 <code>local</code> 없이 대입</td><td>어디서든(다른 함수에서도) 사용 가능</td></tr><tr><td class="nowrap">지역 변수</td><td>함수 안에서 <code>local id="kim"</code></td><td>scope = 사용 범위. 주로 함수 안에서 사용. bash의 <code>local</code>은 그 함수와 <strong>그 함수가 호출하는 함수·명령</strong>에서도 보임(동적 스코프)</td></tr><tr><td class="nowrap">변수 선언 2가지</td><td>일반 선언 <code>test1=aaa</code> / <code>local test1=aaa</code></td><td>함수가 나오면서 차이가 생김 — 함수 밖에서는 <code>local</code>을 쓰지 않음</td></tr><tr><td class="nowrap">이름 짓기</td><td>변수 이름을 서로 다르게</td><td>같은 이름이 겹치면 지역·전역 중 무엇이 보이는지 헷갈림</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · fn3.sh 파일 안]</span>
+#!/bin/bash
+id="hong"                       <span class="c"># 전역 변수</span>
+fn_test() {
+  local id="kim"                <span class="c"># 전역과 같은 이름의 지역 변수</span>
+  echo "$id"                    <span class="c"># 지역 변수 값 출력</span>
+}
+fn_test                         <span class="c"># 함수 호출</span>
+echo "$id"                      <span class="c"># 전역 변수 값 출력</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+./fn3.sh                        <span class="c"># kim / hong</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>경우</th><th>결과</th><th>이유</th></tr></thead><tbody><tr><td class="nowrap"><code>local</code> 사용</td><td>함수 안 <code>kim</code>, 함수 밖 <code>hong</code></td><td>같은 이름이라도 함수 안에서는 지역 변수가 우선 — 전역 값을 가져다 쓰지 않음</td></tr><tr><td class="nowrap"><code>local</code> 없이 <code>id="park"</code></td><td><code>hong</code> / <code>park</code> / <code>park</code></td><td>함수 안 대입이 <strong>전역 변수 값</strong>을 바꿈 — 함수 앞·안·뒤에서 출력하면 이 순서(프로그램은 항상 순서대로 실행)</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · fn3.sh 파일 안 · local을 빼먹은 경우]</span>
+#!/bin/bash
+id="hong"                       <span class="c"># 전역 변수</span>
+fn_test() {
+  id="park"                     <span class="c"># local 없이 대입 → 전역 변수 값이 바뀜</span>
+  echo "$id"
+}
+echo "$id"                      <span class="c"># 함수 호출 전 — hong</span>
+fn_test                         <span class="c"># 함수 안 — park</span>
+echo "$id"                      <span class="c"># 함수 뒤 — park</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · fn4.sh 파일 안]</span>
+aaa() { local a=10; echo "$a"; }   <span class="c"># 지역 변수 a 선언 후 출력</span>
+bbb() { echo "$a"; }               <span class="c"># 다른 함수에서 a 출력</span>
+aaa
+bbb
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+./fn4.sh                        <span class="c"># 10 (aaa의 출력만 — bbb는 빈 값)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · fn4.sh 파일 안 · local 없이 선언한 경우]</span>
+aaa() { a=10; echo "$a"; }         <span class="c"># local 없이 선언 → 전역 변수</span>
+bbb() { echo "$a"; }               <span class="c"># 같은 변수를 다른 함수에서도 읽음</span>
+aaa
+bbb
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+./fn4.sh                        <span class="c"># 10 / 10</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>확인</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>local</code>일 때 <code>bbb</code></td><td>에러 없이 빈 값 — 화면에는 <code>10</code> 한 줄만 보임</td><td><code>aaa</code>가 끝난 뒤 <code>bbb</code>를 따로 호출했기 때문. <code>local</code> 변수는 선언한 함수가 호출하는 함수에서는 보임</td></tr><tr><td class="nowrap">다른 함수에서도 써야 할 때</td><td><code>local</code>을 붙이지 않고 <strong>전역 변수로 선언</strong></td><td><code>bbb</code>가 <code>10</code>을 읽는 쪽이 이 경우</td></tr></tbody></table></div>
+    <div class="dg-bar warn">같은 이름이면 <code>local</code>이 우선, <code>local</code>을 빼면 전역 값이 바뀜 — <code>hong</code>이 <code>park</code>로 변하는 실수가 여기서 남. 선언 위치와 <code>local</code> 여부를 먼저 확인</div>
+
+    <h3 id="s-shell-sec-shellfunc-h6">종합 — 포트 입력을 함수 인자로 (fn4.sh 이어서)</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">시나리오</td><td>사용자에게 <strong>어떤 포트를 열지 물어보고</strong>, 입력한 포트를 열어 주는 형태</td><td>방화벽에서 포트를 여는 작업 — 포트 포워딩(들어온 포트를 다른 포트·호스트로 전달하는 NAT·리다이렉트)과 다름</td></tr><tr><td class="nowrap">값의 출처</td><td>FTP는 흔히 쓰는 21이 아니라 <strong>전날 설정해 둔 포트 값</strong>을 입력</td><td>이 서버의 vsftpd 포트는 9021 — 앞서 설정한 값 그대로</td></tr><tr><td class="nowrap">함수 역할</td><td>인자 두 개를 받아 각각 다른 문구를 출력</td><td>두 번째 <code>error</code>는 일부러 넣은 에러 문구 — 실제 실패가 아님</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · fn4.sh 파일 안 · 위쪽 aaa·bbb 아래에 이어서]</span>
+read -p "vsftp port : " pt      <span class="c"># vsftp 포트 입력</span>
+read -p "httpd port : " hpt     <span class="c"># httpd 포트 입력</span>
+port_open() {
+  echo "$1 open success"        <span class="c"># 첫 번째 인자 출력</span>
+  echo "$2 error"               <span class="c"># 두 번째 인자 출력 (일부러 에러 문구)</span>
+}
+port_open $pt $hpt              <span class="c"># 인자값 2개 전달</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+./fn4.sh                        <span class="c"># 7722, 8080 입력 → 7722 open success / 8080 error</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>확인</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실행 결과</td><td>입력 <code>7722</code>, <code>8080</code> → <code>7722 open success</code>, <code>8080 error</code></td><td>같은 <code>fn4.sh</code>에 이어 썼으므로 위쪽 <code>aaa</code>·<code>bbb</code> 결과(<code>10</code>, <code>10</code> — <code>local</code> 없이 고친 상태)가 먼저 출력됨</td></tr></tbody></table></div>
+
+    <h3 id="s-shell-sec-shellfunc-h7">연습 — 함수로 합계 구하기 (fn5.sh)</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">문제</td><td>실행하자마자 <code>number1</code>·<code>number2</code>를 차례로 입력받고(예: 5, 4), <strong>함수를 사용하여</strong> <code>sum</code>(두 수의 합)을 출력</td><td>입력·함수·산술을 한 파일에 — 이 장까지 배운 것을 합치는 유형</td></tr><tr><td class="nowrap">산술</td><td><code>$(( $1 + $2 ))</code></td><td>산술은 괄호 두 겹 — <a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a>의 <code>$(( ))</code> 그대로, <code>$( )</code> 한 겹은 명령 실행이라 오류</td></tr><tr><td class="nowrap">정답 기준</td><td>결과만 나오면 정답 — 해답과 달라도 작동하면 맞음</td><td>풀이는 하나가 아님(함수 안에서 <code>echo $(( ))</code>만 해도 됨)</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · fn5.sh 파일 안]</span>
+#!/bin/bash
+read -p "number1 : " no1       <span class="c"># 첫 번째 수 입력</span>
+read -p "number2 : " no2       <span class="c"># 두 번째 수 입력</span>
+sums() {
+  local total=$(( $1 + $2 ))   <span class="c"># 산술 계산은 $(( 식 )) — 인자 두 개의 합</span>
+  echo $total                  <span class="c"># 결과 출력</span>
+}
+sums $no1 $no2                 <span class="c"># 인자값 2개 전달</span>
+<span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+./fn5.sh                       <span class="c"># 5, 4 입력 → 9</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <h3 id="s-shell-sec-shellfunc-h8">종합 — 데몬 시작·중지 함수 (fn6.sh)</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · fn6.sh 파일 안]</span>
+#!/bin/bash
+read -p "daemon select (vsftpd, nginx) : " dm   <span class="c"># 데몬 이름 입력</span>
+read -p "start or stop (st, sp) : " act         <span class="c"># st=start, sp=stop</span>
+d_start() { systemctl start $1; }              <span class="c"># $1 = 데몬 이름</span>
+d_stop()  { systemctl stop  $1; }
+if [[ $act == "st" ]]; then                     <span class="c"># st 이면 start</span>
+  d_start "$dm"
+else                                            <span class="c"># else 뒤에는 조건식을 쓰지 않음</span>
+  d_stop "$dm"
+fi</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">입력</td><td>데몬은 <code>vsftpd</code>·<code>nginx</code> 중 선택, 두 번째 입력은 <code>st</code>(start) 또는 <code>sp</code>(stop)</td><td>화면 프롬프트 <code>start or stop (st, sp)</code>와 코드의 <code>d_start</code> 분기가 <code>st</code>=start, <code>sp</code>=stop을 가리킴</td></tr><tr><td class="nowrap">함수를 쓰는 이유</td><td>함수는 필요 없지만 <strong>연습을 위해</strong> 일부러 함수 2개로 나눔</td><td>start·stop 명령이 비슷해 함수로 묶는 감각을 익히는 예제</td></tr><tr><td class="nowrap">실수 사례</td><td><code>systemctl start $1</code>의 <code>$1</code>을 함수 밖에서 씀</td><td><code>$1</code>은 함수 안에서만 의미 — 반드시 함수 안에</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>실행과 권한</th><th>화면·결과</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">일반 사용자 실행</td><td><code>blue2</code>로 <code>sp</code> 실행 → 인증 창 <code>AUTHENTICATING FOR org.freedesktop.systemd1.manage-units</code> → <code>Authenticating as: apink</code> → <code>Password:</code></td><td>데몬 제어는 <strong>root 권한</strong> 필요 — 일반 사용자에게는 암호를 묻는 창이 뜸</td></tr><tr><td class="nowrap">root로 실행</td><td><code>exit</code> 후 root 상태에서 <code>blue2</code> 디렉터리로 이동해 <code>./fn6.sh</code></td><td>root로 돌리면 인증 창 없이 바로 실행 — 빠르게 상태를 체크하는 용도</td></tr><tr><td class="nowrap">일반 사용자에게 권한 주기</td><td>root 권한을 주는 방법, sudo 계열</td><td>이 실습에서는 root로 전환하는 쪽을 씀</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+./fn6.sh                        <span class="c"># vsftpd + sp 입력 → AUTHENTICATING FOR … 인증 창</span>
+exit
+<span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+cd /home/blue2                  <span class="c"># blue2 디렉터리로 이동</span>
+./fn6.sh                        <span class="c"># root로 실행 → 인증 없이 동작</span>
+netstat -lnptu | grep "vsftpd"  <span class="c"># 리스닝 중인 포트 확인 — 이 서버의 vsftpd는 9021</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>확인</th><th>결과</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">첫 시도</td><td><code>vsftpd</code> + <code>sp</code> 입력 후에도 정지되지 않고 계속 <code>LISTEN</code></td><td>이 시점의 버그 — 조건 비교를 산술용 괄호로 쓴 것이 원인(아래)</td></tr><tr><td class="nowrap">포트 확인</td><td><code>netstat -lnptu | grep "vsftpd"</code> → 9021</td><td>정지가 됐는지 포트로 바로 판정 — 목록에 없으면 정지</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>원인</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">잘못 쓴 괄호</td><td><code>if (( $act == "st" ))</code> — 산술 연산용 <code>(( ))</code>로 문자 <code>st</code>를 비교</td><td>산술 평가에서 문자열은 변수 이름으로 취급 → <code>st</code>·<code>sp</code>·아무 값이나 모두 <code>0 == 0</code>으로 <strong>참</strong></td></tr><tr><td class="nowrap">결과</td><td>항상 start 분기만 실행 → stop이 안 됨</td><td>에러 없이 조용히 틀림 — 그래서 포트 확인이 필요</td></tr><tr><td class="nowrap">문자 비교</td><td><code>[[ $act == "st" ]]</code> — 대괄호 2개</td><td>문자는 반드시 이 형태. <code>[ ]</code> 하나에서도 문자 비교는 <code>=</code></td></tr><tr><td class="nowrap">숫자 비교</td><td><code>(( ))</code> 괄호 2개, 또는 <code>[ ]</code>에서 <code>-eq</code></td><td><code>-eq</code>는 숫자 전용 — 문자 비교에 쓰지 않음</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>수정 후 확인</th><th>결과</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>sp</code> 실행</td><td><code>netstat | grep</code> 결과 없음 → 정지</td><td>LISTEN이 사라지면 stop 분기가 실행된 것</td></tr><tr><td class="nowrap"><code>st</code> 실행</td><td>9021 <code>LISTEN</code> → 기동</td><td>입력값에 맞게 정상 동작</td></tr></tbody></table></div>
+    <div class="dg-bar warn">문자 비교는 <code>[[ ]]</code>, 숫자 비교는 <code>(( ))</code> — <code>(( ))</code>에 문자를 넣으면 모든 값이 0으로 계산돼 항상 참. 그래서 stop이 안 되고 에러도 안 남</div>
+
+    <h3 id="s-shell-sec-shellfunc-h9">systemctl is-active와 if에 명령 넣기 (fn7.sh)</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">준비</td><td>일반 사용자는 데몬을 제어할 수 없어 이후 실습은 <strong>root로 진행</strong></td><td>상태 조회는 일반 사용자도 되지만, 이어지는 실습이 제어라 root로 통일</td></tr><tr><td class="nowrap">명령</td><td><code>systemctl is-active 데몬명</code></td><td>작동 중이면 <code>active</code>, 정지면 <code>inactive</code> — 셸 스크립트에서 쓰려고 배우는 문법</td></tr><tr><td class="nowrap">결과</td><td><code>vsftpd</code> → <code>active</code>, <code>httpd</code> → <code>inactive</code></td><td>상태 문자열이 그대로 출력됨</td></tr><tr><td class="nowrap"><code>--quiet</code></td><td>화면에 <code>active</code>·<code>inactive</code> 출력을 하지 않음</td><td>옵션을 빼면 <code>inactive</code> 등이 출력됨. 결과는 출력이 아니라 <strong>종료 코드</strong>로 전달</td></tr><tr><td class="nowrap">종료 코드</td><td>active면 0, 아니면 0이 아닌 값(비활성은 LSB 규약상 3)</td><td>0/1이 아님 — <code>if</code>는 0을 참으로 읽으므로 판단에는 문제 없음</td></tr></tbody></table></div>
+    
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+systemctl is-active vsftpd   <span class="c"># 데몬 작동 상태 확인 → active</span>
+systemctl is-active httpd    <span class="c"># → inactive</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · root · fn7.sh 파일 안]</span>
+#!/bin/bash
+read -p "작동 여부를 확인하고자 하는 데몬명을 입력하세요 : " dm
+<span class="c">#if 조건문 리눅스 명령어를 사용할 수 있음</span>
+if systemctl is-active --quiet "$dm"; then   <span class="c"># 명령 결과가 참(종료 코드 0)이면 then</span>
+  echo "해당 데몬은 정상 작동중 입니다."
+else
+  echo "해당 데몬은 정지 중입니다."
+fi</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>확인</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">핵심</td><td><code>if</code> 조건에 리눅스 명령어를 그대로 쓸 수 있음</td><td>명령의 성공·실패(종료 코드)가 곧 조건 — 명령을 몰라도 상태 확인은 안 됨</td></tr><tr><td class="nowrap">함수 사용</td><td>상태를 <strong>확인만</strong> 하므로 함수를 쓰지 않음</td><td>여러 단계를 묶을 때만 함수 — 한 줄짜리는 그대로 쓰는 편이 짧음</td></tr><tr><td class="nowrap">실행 결과</td><td><code>mysqld</code> → 정상 작동 중, <code>nginx</code> 등 죽은 데몬 → 정지 중, <code>postgres</code> → 정지 중(<code>inactive</code>)</td><td><code>mysqld</code>는 살아 있고 <code>nginx</code>·<code>postgres</code>는 꺼져 있는 서버 상태</td></tr><tr><td class="nowrap">중요도</td><td><code>--quiet</code>은 몰라도 되고 <strong>작동 여부 확인</strong>이 가장 중요</td><td>문자열이 필요하면 옵션을 빼고, 판단만 하면 <code>--quiet</code></td></tr></tbody></table></div>
+    <div class="dg-bar warn">명령의 종료 코드가 곧 if 조건 — active면 0이라 then. <code>--quiet</code>은 출력만 막고 결과는 종료 코드로 넘김(비활성은 3, 0/1 아님)</div>
+
+    <h3 id="s-shell-sec-shellfunc-h10">명령 결과를 변수에 담기 (dm1.sh)</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">실수 사례</td><td><code>result=systemctl is-active nginx</code> 뒤에 <code>echo "$result"</code> → 에러</td><td><code>./dm1.sh: 줄 2: is-active: 명령어를 찾을 수 없음</code></td></tr><tr><td class="nowrap">에러 원인</td><td><code>result=systemctl is-active nginx</code>가 "변수 지정 + <code>is-active</code>를 명령으로 실행"으로 해석됨</td><td><code>-</code>가 뺄셈으로 읽혀서가 아님. 변수 지정 뒤에는 공백이 오는 순간 그다음 단어가 명령이 됨 — 영문 로케일에서는 <code>is-active: command not found</code></td></tr><tr><td class="nowrap">해결</td><td>명령 전체를 <code>$( )</code>로 묶음</td><td>명령 치환 — 실행 결과(출력 문자열)가 변수 값이 됨</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · dm1.sh 파일 안 · 실수 사례]</span>
+#!/bin/bash
+result=systemctl is-active nginx   <span class="c"># 변수 지정 + is-active를 명령으로 실행</span>
+echo "$result"                     <span class="c"># is-active: 명령어를 찾을 수 없음</span>
+<span class="c"># [호스트 리눅스 · vi 입력 모드 · blue2 · dm1.sh 파일 안 · 고친 형태]</span>
+result=$(systemctl is-active nginx)   <span class="c"># 명령 실행 결과를 변수에 담음</span>
+echo "$result"                        <span class="c"># active 또는 inactive 문자열 출력</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="dg-bar warn">명령 결과를 담을 때는 <code>$( )</code> — <code>result=systemctl …</code>처럼 띄우면 변수 지정과 명령 실행으로 갈라져 <code>command not found</code></div>
+
+    <h3 id="s-shell-sec-shellfunc-h11">셸에서 MySQL 접속과 DB 명령 (dm1.sh 이어서)</h3>
+    <div class="table-wrap"><table><thead><tr><th>명령 형태</th><th>동작</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>mysql -u root -p</code></td><td>실행하면 <code>Enter password:</code>로 물음</td><td>비밀번호가 명령 기록·<code>ps</code>에 남지 않아 안전 — 실무 권장 형태</td></tr><tr><td class="nowrap"><code>mysql -u root -p'비밀번호'</code></td><td><code>-p</code> 뒤에 공백 없이 붙여 자동 입력</td><td>작은따옴표로 감쌈. <code>ps</code> 등으로 비밀번호가 노출될 수 있어 안전하지 않음 — mysql이 <code>mysql: [Warning] Using a password on the command line interface can be insecure</code> 경고를 띄움</td></tr><tr><td class="nowrap"><code>mysql -u root -p'비밀번호' DB이름</code></td><td>한 칸 띄운 값을 DB 이름으로 읽어 그 DB로 바로 접속</td><td><code>-p</code> 뒤에 공백을 두면 비밀번호가 아니라 <strong>DB 이름</strong>으로 인식 → <code>Unknown database '…'</code> 또는 <code>Access denied</code></td></tr><tr><td class="nowrap">접속 후</td><td><code>mysql&gt;</code> 프롬프트에서 실습</td><td>접속해서 바로 체크하는 방식 — 관리를 빠르게 하는 용도</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+mysql -u root -p                     <span class="c"># Enter password: 프롬프트에서 입력</span>
+mysql -u root -p'비밀번호'            <span class="c"># -p 뒤 공백 없이 붙임 → 경고와 함께 접속</span>
+mysql -u root -p'비밀번호' mega_info  <span class="c"># 한 칸 띄운 값을 DB 이름으로 → 해당 DB로 바로 접속</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c">-- [호스트 리눅스 · MySQL 프롬프트 · root]</span>
+show databases;                        <span class="c">-- DB 목록 확인</span>
+use mega_info;                         <span class="c">-- DB 선택</span>
+show tables;                           <span class="c">-- 테이블 목록 확인</span>
+create table aaa (idx int not null);   <span class="c">-- 테이블 생성</span>
+show tables;                           <span class="c">-- 생성 확인</span>
+exit                                   <span class="c">-- 종료</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>확인</th><th>결과</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>show databases;</code></td><td><code>information_schema</code>, <code>mega_info</code>, <code>performance_schema</code></td><td>이 서버에 있는 DB 세 개</td></tr><tr><td class="nowrap"><code>use mega_info;</code></td><td><code>Database changed</code></td><td>이후 명령이 mega_info 안에서 실행됨</td></tr><tr><td class="nowrap"><code>show tables;</code></td><td><code>Empty set</code></td><td>테이블이 없어 <code>create table</code>로 직접 생성</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>외부(원격) 접속</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">명령</td><td><code>mysql -u 사용자 -p'비밀번호' -h 서버IP</code></td><td>긴급하게 외부에서 바로 접속해야 할 때 쓰는 형태</td></tr><tr><td class="nowrap"><code>-u</code></td><td>접속 계정 — MySQL에 미리 만든 계정 <code>mega_re</code></td><td><code>root</code>는 윈도우 IP에서 접속 불가</td></tr><tr><td class="nowrap"><code>-h</code></td><td>host — 접속할 서버(윈도우 쪽 IP)</td><td>서버 주소를 빼면 로컬(<code>localhost</code>)로 접속</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+mysql -u mega_re -p'비밀번호' -h 윈도우IP   <span class="c"># 원격 접속 — root로는 안 되고 mega_re로는 접속</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">root 원격 불가</td><td><code>root</code>를 로컬(<code>localhost</code>)로만 만들어 둠</td><td>계정의 host 범위 문제 — 계정·호스트 권한은 <a href="#" class="xref" data-open="mysql|s-mysql-sec-user-grant">MySQL 15장</a></td></tr><tr><td class="nowrap">별도 계정</td><td><code>mega_re</code> 같은 계정으로는 접속됨</td><td>계정마다 접속 가능한 host가 다름</td></tr></tbody></table></div>
+    <div class="dg-bar warn"><code>-p</code>와 비밀번호는 붙여 쓰고 공백을 두지 않음 — 공백이 있으면 비밀번호가 아니라 DB 이름으로 읽혀 <code>Unknown database</code>. 명령줄 비밀번호는 <code>ps</code>에 노출</div>
+
+    <h3 id="s-shell-sec-shellfunc-h12">응용 — 데몬 3개 일괄 시작·중지 (dm2.sh)</h3>
+    <div class="table-wrap"><table><thead><tr><th>요구사항</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">사용 문법</td><td>조건문·배열·반복문·함수를 전부 사용</td><td>이 장까지 배운 것을 모두 합치는 문제</td></tr><tr><td class="nowrap">대상 데몬</td><td><code>nginx</code>, <code>postgresql</code>, <code>vsftpd</code> — <strong>순서 중요</strong></td><td>MySQL은 제외 — 배열 순서대로 기동·정지</td></tr><tr><td class="nowrap">질문</td><td>실행하면 "데몬을 가동(st) 및 중지(sp) :"로 물음</td><td>문구는 문제 문서의 한글을 그대로</td></tr><tr><td class="nowrap"><code>st</code></td><td><code>systemctl start nginx</code>, <code>systemctl start postgresql</code>, <code>systemctl start vsftpd</code>를 <strong>차례로</strong></td><td>문제 문서에는 <code>systemctl nginx start</code> 형태로 적혀 있었지만 올바른 순서는 <code>systemctl [OPTIONS] COMMAND [UNIT]</code></td></tr><tr><td class="nowrap"><code>sp</code></td><td>같은 순서로 <strong>모두 정지</strong></td><td>정지도 배열 순서 그대로</td></tr><tr><td class="nowrap">목록 처리</td><td>데몬 목록은 <strong>배열</strong>, <strong>반복문으로 한꺼번에</strong> 순서대로</td><td>스크립트 하나로 순식간에 처리 — 서버 수가 늘어도 목록만 추가</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>풀이 방식</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">선택</td><td><code>if</code>로도 <code>case</code>로도 가능 — 결과 동일</td><td><a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a>의 <code>if</code>, 이 장의 <code>case</code> 중 편한 쪽</td></tr><tr><td class="nowrap">반복</td><td><code>for in</code>을 쓰든 안 쓰든 정답</td><td>배열 전체를 순서대로 도는 것이 목적</td></tr><tr><td class="nowrap">함수</td><td>함수 없이 조건문 안에서 바로 처리해도 맞음</td><td>이 풀이는 배운 것을 모두 쓰려고 함수까지 사용 — 억지로 꼬아 짜는 코드는 좋지 않음</td></tr><tr><td class="nowrap">배열</td><td>일반 변수는 값 하나만 유지(<code>j=1</code> 후 <code>j=10</code>이면 1이 사라짐), 배열은 변수 하나에 여러 값</td><td>괄호 <code>( )</code> = 배열을 만들겠다는 선언</td></tr><tr><td class="nowrap">입력 + 조건</td><td><code>st</code>·<code>sp</code> 외의 값에 대비해 <code>else</code>로 오류 안내</td><td>필수는 아니지만 잘못된 입력을 잡아 줌</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · root · dm2.sh 파일 안]</span>
+#!/bin/bash
+dm=("nginx" "postgresql" "vsftpd")   <span class="c"># 괄호 = 배열 선언</span>
+process() {
+  for z in "${dm[@]}"; do            <span class="c"># 배열의 모든 원소를 z에 하나씩 넣으며 반복</span>
+    systemctl $1 $z                  <span class="c"># $1 = start/stop, $z = 현재 데몬</span>
+  done                               <span class="c"># for 종료</span>
+}
+read -p "데몬을 가동(st) 및 중지(sp) : " in   <span class="c"># 안내 문구는 문제 문서의 한글을 복사</span>
+if [[ $in == "st" ]]; then
+  process "start"                    <span class="c"># 인자 start 전달</span>
+elif [[ $in == "sp" ]]; then
+  process "stop"                     <span class="c"># 인자 stop 전달</span>
+else
+  echo "해당 정보가 올바르지 않습니다"
+fi</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>코드 포인트</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">중복 줄이기</td><td><code>st</code>용 <code>for</code>와 <code>sp</code>용 <code>for</code>를 각각 쓰면 같은 코드를 두 번 쓴 것</td><td><code>process()</code> 하나에 <code>for</code>를 <strong>한 번만</strong> 쓰고 인자로 start·stop을 넘김</td></tr><tr><td class="nowrap"><code>"${dm[@]}"</code></td><td>배열의 <strong>모든 원소</strong>로 확장되는 표기</td><td>원소 개수는 <code>${#dm[@]}</code> — 개별 원소는 <code>${dm[0]}</code>처럼 번호로(0부터)</td></tr><tr><td class="nowrap">셸 문법</td><td>배열은 <a href="#" class="xref" data-go="s-shell-sec-shellloop">3장</a>, <code>for</code>는 <a href="#" class="xref" data-go="s-shell-sec-shellloop">3장</a>, <code>if</code>는 <a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a></td><td>이 장의 함수와 합쳐진 형태</td></tr></tbody></table></div>
+    <div class="dg-bar warn">배열 + 함수 + <code>for</code> — 같은 코드를 두 번 쓰지 않고 <code>process "start"</code>·<code>process "stop"</code> 인자로 분기. <code>"${dm[@]}"</code>는 전체 원소, 개수는 <code>${#dm[@]}</code></div>
+    <div class="table-wrap"><table><thead><tr><th>점검 순서</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">원칙</td><td>셸에서 <strong>제일 중요한 것은 점검</strong> — 한 번에 다 짜지 않음</td><td>여기까지 짰을 때 정상 동작하는지 먼저 확인한 뒤 다음 코드를 추가</td></tr><tr><td class="nowrap">1차 점검</td><td><code>for</code>를 완성하기 전에 임시로 <code>echo</code>를 넣어 <code>st</code> → <code>1</code>, <code>sp</code> → <code>2</code>, 그 외 → else 메시지 확인</td><td>조건문이 정확한지 먼저 — 이때 에러가 없으면 조건은 맞음</td></tr><tr><td class="nowrap">에러가 날 때</td><td>문제가 없으면 다음 코드를 추가하고, 그때 에러가 나면 <strong>새로 추가한 부분이 원인</strong></td><td>한 번에 한 단계씩 늘려야 원인을 좁힐 수 있음</td></tr><tr><td class="nowrap">빈 함수</td><td>함수 본문에 아무것도 없으면 문법 오류(<code>예기치 않은 토큰 근처에 문법 오류</code>)</td><td>확인용으로 함수 안에 <code>echo "test"</code>를 넣어 둠</td></tr><tr><td class="nowrap">미완성 반복문</td><td>아직 완성하지 않은 <code>for ... in; do ... done</code> 부분은 <code>#</code>으로 주석 처리</td><td>함수 뼈대 <code>process()</code>와 <code>done</code>까지만 먼저 잡아 둠</td></tr><tr><td class="nowrap">호출 연결</td><td>조건이 맞으면 <code>process</code>에 인자를 던지는 부분까지 확인</td><td>배열 반복은 아직 안 돌린 상태 — 단계별 확인</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · root · dm2.sh 파일 안 · 1차 점검]</span>
+#!/bin/bash
+dm=("nginx" "postgresql" "vsftpd")
+process() {
+  echo "test"                     <span class="c"># 함수 본문을 비워 두면 문법 오류 → 확인용 출력</span>
+<span class="c">#  for z in "${dm[@]}"; do       # 아직 완성 전인 반복문은 주석 처리</span>
+<span class="c">#    systemctl $1 $z</span>
+<span class="c">#  done</span>
+}
+read -p "데몬을 가동(st) 및 중지(sp) : " in
+if [[ $in == "st" ]]; then
+  echo "1"                        <span class="c"># start 자리 확인</span>
+elif [[ $in == "sp" ]]; then
+  echo "2"                        <span class="c"># stop 자리 확인</span>
+else
+  echo "해당 정보가 올바르지 않습니다"
+fi
+<span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+./dm2.sh                          <span class="c"># st → 1, sp → 2, 그 외 → else 메시지</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+netstat -lntu                    <span class="c"># 리스닝 중인 포트 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>결과 확인</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">방법 선택</td><td><code>systemctl is-active</code>(<code>active</code>) 또는 포트 확인</td><td><strong>포트를 보는 것이 제일 빠름</strong> — 떴으면 떴고, 안 떴으면 안 뜬 것</td></tr><tr><td class="nowrap"><code>st</code></td><td>80(nginx), 5432(postgresql), 9021(vsftpd)이 <code>LISTEN</code></td><td>포트를 알고 있어야 바로 확인 가능</td></tr><tr><td class="nowrap"><code>sp</code></td><td>80, 5432, 9021이 목록에서 사라짐 → 모두 정지</td><td>세 개가 한꺼번에 빠지면 배열·반복이 순서대로 돈 것</td></tr></tbody></table></div>
+    <ul class="facts"><li><strong>실행 권한·변수·산술</strong><div><code>#!/bin/bash</code>·<code>chmod 700</code>·<code>$(( ))</code>: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a></div></li><li><strong>조건문·입력</strong><div><code>if</code>·<code>elif</code>·<code>read</code>: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a></div></li><li><strong>반복문·배열</strong><div><code>for</code>·배열 선언·<code>${#d[@]}</code>: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellloop">3장</a></div></li><li><strong>데몬 기동·자동 시작</strong><div><code>systemctl start</code>·자동 시작 설정: <a href="#" class="xref" data-open="httpd|s-httpd-sec-service">Apache 4장</a></div></li><li><strong>기동·정지 스크립트</strong><div><code>startup.sh</code>·<code>shutdown.sh</code>: <a href="#" class="xref" data-open="was|s-was-was-run">WAS 7장</a></div></li><li><strong>MySQL 계정·원격 접속</strong><div>계정 host·GRANT·DBeaver 원격 접속: <a href="#" class="xref" data-open="mysql|s-mysql-sec-user-grant">MySQL 15장</a></div></li></ul>
+  </section>
+<div class="sn-part" id="s-shell-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">날짜·백업·스케줄 자동화</p></div>
+<section class="sec" id="s-shell-sec-date">
+    <h2>날짜·시간 다루기 (date — 포맷 서식 · 날짜 계산 · 백업 파일 이름)</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 날짜를 원하는 모양으로 → 계산 → 파일 이름·삭제 조건</p><div class="dg-flow"><div class="dg-node"><h4>① date +포맷</h4><p class="sub">%Y-%m-%d · %Y%m%d</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 변수에 저장</h4><p class="sub">today=$(date +%Y%m%d)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ -d 날짜 계산</h4><p class="sub">-7 day · 7 day</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 백업 폴더·삭제</h4><p class="sub">20261026_html · 7일 보관</p></div></div><p class="dg-foot">백업 파일에 "몇일 몇시에 백업했는지"를 남겨야 하므로 실무에서 가장 많이 쓰는 명령 — 날짜를 변수에 담아 폴더 이름과 삭제 조건에 함께 사용</p></div>
+
+    <h3 id="s-shell-sec-date-h1">date 기본과 포맷 서식</h3>
+    <div class="table-wrap"><table><thead><tr><th>서식</th><th>의미</th><th>예</th></tr></thead><tbody><tr><td class="nowrap"><code>%Y</code></td><td>연</td><td><code>2026</code></td></tr><tr><td class="nowrap"><code>%m</code></td><td>월</td><td><code>10</code></td></tr><tr><td class="nowrap"><code>%d</code></td><td>일</td><td><code>26</code></td></tr><tr><td class="nowrap"><code>%H</code></td><td>시 (24시간)</td><td>—</td></tr><tr><td class="nowrap"><code>%M</code></td><td>분</td><td>—</td></tr><tr><td class="nowrap"><code>%S</code></td><td>초</td><td>—</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+date                  <span class="c"># 현재 날짜·시간</span>
+date +%Y-%m-%d        <span class="c"># 연-월-일 → 2026-10-26</span>
+date +%H:%M:%S        <span class="c"># 시:분:초 형태로 출력</span>
+date +%Y%m%d          <span class="c"># 하이픈 없이 붙임 → 20261026</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>규칙</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>+포맷</code></td><td><code>date</code> 뒤에 <code>+</code>를 붙이고 서식 지정</td><td><code>+</code> 뒤에 공백을 두면 에러 — 붙여 씀</td></tr><tr><td class="nowrap">대소문자</td><td><code>%m</code>은 월, <code>%M</code>은 분</td><td>대소문자가 다른 값 — 서식은 정확히 씀</td></tr><tr><td class="nowrap">활용</td><td>백업 파일·폴더 이름에 백업 시각 표시</td><td>언제 백업된 파일인지 이름만 보고 판단</td></tr></tbody></table></div>
+
+    <h3 id="s-shell-sec-date-h2">날짜 계산 — -d</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+date -d "7 day ago" +%Y-%m-%d    <span class="c"># 7일 전</span>
+date -d "-7 day"    +%Y-%m-%d    <span class="c"># 7일 전 — 실무에서 쓰는 방식</span>
+date -d "7 day"     +%Y-%m-%d    <span class="c"># 7일 후 — 부호가 없으면 뒤(미래)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">따옴표</td><td><code>-d</code> 뒤 문자열은 쌍따옴표로 묶음</td><td>공백이 들어간 문자열을 한 인자로 넘기기 위해</td></tr><tr><td class="nowrap"><code>+포맷</code> 위치</td><td>문자열 뒤에 한 칸 띄워 따로 씀</td><td>붙이면 날짜 문자열의 일부로 읽힘</td></tr><tr><td class="nowrap"><code>ago</code></td><td>전(과거)</td><td>숫자 앞 <code>-</code>로도 표현, <code>+</code>면 후, 부호가 없으면 후</td></tr><tr><td class="nowrap">계산 결과</td><td>26일 기준 7일 후 → 27·28·29·30·31·1·2 (다음 달 2일)</td><td>달을 넘어가면 다음 달 날짜로 계산</td></tr><tr><td class="nowrap">실무 표기</td><td><code>-7 day</code> / <code>7 day</code></td><td><code>ago</code>·<code>next</code> 같은 단어보다 마이너스·숫자가 읽기 쉬움</td></tr><tr><td class="nowrap">활용</td><td>7일 전 날짜를 변수에 담아 if 조건으로 비교 → 7일 지난 백업 삭제</td><td>일주일만 보관하는 정책을 스크립트로 처리 (삭제 검색은 find -mtime: <a href="#" class="xref" data-open="linux|s-linux-sec-find">Linux 7장</a>)</td></tr></tbody></table></div>
+
+    <h3 id="s-shell-sec-date-h3">next 문법이 먹지 않는 서버</h3>
+    <div class="table-wrap"><table><thead><tr><th>형태</th><th>결과</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>date -d "+7 days next" +%Y-%m-%d</code></td><td>에러 — 7을 읽지 못한다는 표시</td><td>책에 나온 형태가 이 서버에서는 동작하지 않음</td></tr><tr><td class="nowrap"><code>+</code>를 빼거나 <code>s</code>를 빼는 변형</td><td>모두 에러</td><td>단어를 바꿔도 같음 — 문법 자체를 받지 않는 상태</td></tr><tr><td class="nowrap">터미널에서 직접 실행</td><td>스크립트 밖에서도 같은 에러</td><td>스크립트 문제가 아니라 date 명령의 해석 문제</td></tr><tr><td class="nowrap"><code>date -d "7 days" +%Y-%m-%d</code></td><td>정상 — 7일 후</td><td><code>next</code> 없이 숫자와 단위만 쓰면 됨</td></tr><tr><td class="nowrap">배포판 차이</td><td>같은 명령이 서버에 따라 다르게 동작</td><td>스크립트에 넣기 전에 그 서버에서 먼저 실행해 확인</td></tr></tbody></table></div>
+    
+    <div class="dg-bar warn">날짜 계산은 <code>date -d "-7 day"</code>·<code>date -d "7 day"</code> 형태로 — ago·next 같은 단어는 서버에 따라 해석이 달라 스크립트가 그 줄에서 멈춤. <code>+포맷</code>은 한 칸 띄워 따로</div>
+
+    <ul class="facts"><li><strong>날짜를 변수에 담기</strong><div><code>today=$(date +%Y%m%d)</code> 표기와 <code>echo</code> 출력: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a></div></li><li><strong>날짜 폴더 백업</strong><div>오늘 날짜로 폴더를 만들어 복사하는 <code>file3.sh</code>: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-backup">6장</a></div></li><li><strong>7일 보관 삭제</strong><div><code>-mtime</code> 부호와 삭제 조건: <a href="#" class="xref" data-open="linux|s-linux-sec-find">Linux 7장</a></div></li><li><strong>스케줄로 매일 실행</strong><div>정해진 시각에 백업 스크립트 실행: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-cron">7장</a></div></li></ul>
+  </section>
+<section class="sec" id="s-shell-sec-backup">
+    <h2>백업 스크립트 (cp -a 속성 유지 · rsync 동기화 · 날짜 폴더 자동 백업 · 경로 실수)</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 원본·백업 경로 → 오늘 날짜 폴더 → 복사 → 결과 확인</p><div class="dg-flow"><div class="dg-node"><h4>① 경로 변수</h4><p class="sub">s_dir · b_dir</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 날짜 폴더</h4><p class="sub">mkdir "$b_dir/20261026_html"</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ cp -a / rsync -avz</h4><p class="sub">소유자·권한·시간 유지</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 결과 확인</h4><p class="sub">back 안 날짜 폴더 · 소유자 구분</p></div></div><p class="dg-foot">백업은 "복구했을 때 원래대로 돌아가는 것"이 목적 — 소유자·권한·수정 시간이 바뀌면 복구 후 원래 사용자가 파일을 다루지 못함</p></div>
+
+    <h3 id="s-shell-sec-backup-h1">백업 대상과 준비</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">원본</td><td><code>/home/aidata/html</code> — aidata 소유의 웹 디렉토리</td><td>서비스 디렉토리를 백업하는 상황을 가정</td></tr><tr><td class="nowrap">백업 위치</td><td><code>/home/blue2/back</code></td><td>받는 사용자(blue2) 홈 아래</td></tr><tr><td class="nowrap">back 소유자</td><td>blue2 계정으로 접속해 <code>mkdir</code> 후 <code>exit</code>로 root 복귀</td><td>root로 만들면 back이 root 소유가 되어 일반 사용자가 쓰지 못함</td></tr><tr><td class="nowrap">작업 위치·주체</td><td>root로 <code>/home/blue2</code>에서 진행</td><td>프롬프트(<code>#</code>/<code>$</code>)와 경로를 확인하고 명령 — root와 일반 사용자를 헷갈리면 소유자가 엉킴</td></tr><tr><td class="nowrap">디렉토리 복사</td><td><code>-r</code> 없이 <code>cp</code>하면 <code>cp: -r not specified; omitting directory '/home/aidata/html'</code></td><td>디렉토리는 재귀 옵션이 필요 (<a href="#" class="xref" data-open="linux|s-linux-sec-fileops">Linux 6장</a>)</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $]</span>
+mkdir /home/blue2/back      <span class="c"># 백업 디렉토리 — blue2 소유로 만들어야 복구 때 권한 문제가 없음</span>
+exit                        <span class="c"># root로 복귀</span>
+<span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+cd /home/blue2              <span class="c"># 이후 작업 위치</span>
+pwd                         <span class="c"># /home/blue2 인지 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <h3 id="s-shell-sec-backup-h2">cp -r과 cp -a — 백업에 -a를 쓰는 이유</h3>
+    <ul class="facts"><li><strong>차이</strong><div><code>cp -r</code>은 소유자·그룹·권한·수정 시간이 명령을 실행한 사용자 기준으로 바뀌고 <code>cp -a</code>는 원본 그대로(원본을 750으로 바꿔 둔 상태면 복사본도 750, 날짜도 원본 그대로) — 비교 표·실습 결과·<code>ls -l</code> 검수: <a href="#" class="xref" data-open="linux|s-linux-sec-fileops">Linux 6장</a></div></li><li><strong>이 장의 몫</strong><div>백업 스크립트에서 <code>-a</code>를 골라 쓰는 판단과, 복사 뒤 소유자·날짜를 원본과 맞춰 보는 검수 순서</div></li></ul>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 프롬프트 # · /home/blue2]</span>
+cp -a /home/aidata/html /home/blue2/back   <span class="c"># 속성 유지 복사 — 소유자·그룹·권한·수정 시간까지 그대로</span>
+ls -l back                                 <span class="c"># 안 파일의 소유자·날짜·권한이 원본과 같은지 확인</span>
+rm -drf back/html                          <span class="c"># 실습 되돌리기 — 다음 실습을 위해 복사본 삭제</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="dg-bar warn">백업·복구는 <code>cp -a</code> — <code>cp -r</code>은 소유자·그룹·권한·수정 시간이 복사한 사람 기준으로 바뀌어, 되돌린 뒤 원래 사용자가 파일을 고치지 못함. 날짜가 바뀌면 언제 고친 파일인지도 따질 수 없음</div>
+
+    <h3 id="s-shell-sec-backup-h3">같은 백업을 rsync로</h3>
+    <p><code>file2.sh</code>의 cp 줄을 주석 처리하고 rsync로 교체 — 반복 실행하면 달라진 것만 보내고, 압축 전송(-z)으로 전송량을 줄임. 끝 슬래시가 "안의 내용만"이라는 규칙은 rsync 전용이며, cp는 끝 슬래시만으로 내용만 복사되지 않음(<a href="#" class="xref" data-open="linux|s-linux-sec-fileops">Linux 6장</a>).</p>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · root · file2.sh 파일 안]</span>
+#!/bin/bash
+#cp -a /home/aidata/html /home/blue2/back   <span class="c"># cp 방식은 주석 처리</span>
+rsync -avz /home/aidata/html/ /home/blue2/back/   <span class="c"># a 속성 유지 · v 진행 출력 · z 압축 전송</span>
+<span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+chmod 700 file2.sh
+./file2.sh</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>옵션</th><th>의미</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>-a</code></td><td>속성 유지 (권한·소유자·수정 시간·심볼릭 링크 포함, <code>-rlptgoD</code> 묶음)</td><td>ACL·확장 속성·하드링크는 포함하지 않아 <code>cp -a</code>와 완전히 같지는 않음 (<a href="#" class="xref" data-open="linux|s-linux-sec-sync">Linux 16장</a>)</td></tr><tr><td class="nowrap"><code>-v</code></td><td>전송한 파일 목록 출력</td><td>굳이 쓰지 않아도 되고 실무에서는 <code>-az</code>만 쓰는 경우도 많음</td></tr><tr><td class="nowrap"><code>-z</code></td><td>전송 중 압축</td><td>가장 중요 — 파일이 크면 전송이 오래 걸리는데 압축으로 줄임</td></tr><tr><td class="nowrap"><code>-avz</code></td><td>세 옵션 묶음</td><td>이 정도만 알아도 웬만한 전송·동기화 처리</td></tr><tr><td class="nowrap">끝 슬래시</td><td>원본 뒤 <code>/</code>를 붙이면 html 안의 파일만 전송 (디렉토리 자체는 안 만듦)</td><td>붙이지 않으면 back 안에 html 디렉토리가 한 겹 생김</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+./file2.sh
+sending incremental file list   <span class="c"># 달라진 것만 보내는 증분 모드</span>
+./
+index2.html
+index3.html
+index5.html
+                                <span class="c"># sent 보낸 바이트 · received 받은 바이트 · 전송 속도</span>
+sent 321 bytes  received 76 bytes  794.00 bytes/sec
+total size is 71  speedup is 0.18   <span class="c"># speedup = 전체 크기 ÷ (보낸+받은) 비율 — 걸린 시간(초)이 아님</span>
+<span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+ls -a /home/blue2/back              <span class="c"># 소유자·퍼미션이 유지된 채 동기화된 것 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <p>speedup은 전체 크기 ÷ 실제 전송 바이트 — 1보다 크면 전체 크기보다 적게 보내 압축·증분 효과가 있었다는 뜻이고, 1보다 작으면 파일이 작아 프로토콜 부담이 더 컸다는 뜻(위 예는 71바이트를 보내는 데 397바이트 사용).</p>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+rsync -avz -e "ssh -p 22 -i /home/aidata/.ssh/id_rsa" /home/aidata/html/ aidata@192.168.222.3:/home/aidata/back/   <span class="c"># 원격 서버로 전송</span>
+<span class="c"># -e 뒤 쌍따옴표 안이 접속 명령 — ssh · -p 포트 · -i 인증 키</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>상황</th><th>옵션</th><th>이유</th></tr></thead><tbody><tr><td class="nowrap">같은 서버 안</td><td><code>-av</code>로 충분</td><td>네트워크를 건너지 않아 압축 이득이 작음</td></tr><tr><td class="nowrap">다른 서버(원격·로드밸런싱 쪽)</td><td><code>-avz</code> (가끔 v 없이 <code>-az</code>)</td><td>압축 전송으로 전송 시간을 줄이는 것이 유리</td></tr><tr><td class="nowrap"><code>-e "ssh -p 22 -i 키"</code></td><td><code>-e</code> ssh, <code>-p</code> 포트, <code>-i</code> 키 파일</td><td>키 인증이 되어 있으면 패스워드 없이 전송</td></tr><tr><td class="nowrap">실시간 동기화</td><td><code>lsyncd</code> 데몬</td><td>셸로 만들 필요 없이 설정 파일(conf)로 처리, <code>/var/log/lsyncd</code>에 동기화 시점 기록 (<a href="#" class="xref" data-open="linux|s-linux-sec-sync">Linux 16장</a>)</td></tr></tbody></table></div>
+
+    <h3 id="s-shell-sec-backup-h4">file3.sh — 날짜 폴더로 한 번에 백업</h3>
+    <p>셸의 거의 최종 단계 예시 — 이후는 함수 등을 조금씩 넣어 만드는 단계. 하는 일은 원본을 오늘 날짜 폴더로 복사하는 것. 시작 상태는 back 안을 모두 비운 상태(back 디렉토리 자체는 유지), root로 <code>/home/blue2</code>에서 진행.</p>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · root · file3.sh 파일 안]</span>
+#!/bin/bash
+s_dir="/home/aidata/html"                 <span class="c"># source dir — 원본 디렉토리</span>
+b_dir="/home/blue2/back"                  <span class="c"># backup dir — 백업 디렉토리 (스네이크 표기)</span>
+today=$(date +%Y%m%d)                     <span class="c"># 오늘 날짜 — 하이픈 없이 연월일</span>
+mkdir "$b_dir/${today}_html"              <span class="c"># 20261026_html 폴더 생성</span>
+cp -a "$s_dir"/* "$b_dir/${today}_html"   <span class="c"># 원본 안의 전부를 속성 유지로 복사 — *는 쌍따옴표 밖</span>
+<span class="c"># [호스트 리눅스 · root · 프롬프트 # · /home/blue2]</span>
+chmod 700 file3.sh
+./file3.sh                                <span class="c"># 에러 없이 끝나면 back 안에 날짜 폴더 생성</span>
+ls -l /home/blue2/back                    <span class="c"># 20261026_html 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>줄</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>s_dir</code>·<code>b_dir</code></td><td>원본·백업 경로를 변수로</td><td>경로를 한 곳에서만 고치면 됨</td></tr><tr><td class="nowrap">경로 구성</td><td>디렉토리별로 따로 관리하는 경우도 있어 back 아래에 날짜 폴더를 추가로 만드는 방식을 씀</td><td>백업본을 날짜로 구분해 두면 며칠 치가 있는지 목록만으로 판단</td></tr><tr><td class="nowrap"><code>today=</code></td><td>날짜를 변수에 한 번 더 거쳐 만듦</td><td>같은 단어를 여러 번 쓰지 않으려는 것 — 변수 없이 직접 넣어도 되지만 권장</td></tr><tr><td class="nowrap"><code>+%Y%m%d</code></td><td><code>20261026</code> — 하이픈 없이 연월일</td><td>시·분·초까지 찍는 경우는 드묾 — 하루 두세 번 백업하면 넣고, 하루 한 번이면 용량이 커서 날짜까지</td></tr><tr><td class="nowrap"><code>${today}_html</code></td><td>변수 경계를 <code>${ }</code>로 구분 → <code>20261026_html</code></td><td><code>$today_html</code>로 쓰면 <code>today_html</code>이라는 다른 변수 이름으로 읽힘</td></tr><tr><td class="nowrap"><code>mkdir -p</code></td><td>상위 디렉토리까지 함께 생성</td><td>예: <code>back/aaa</code>를 만들 때 상위 <code>back</code>이 없으면 상위·하위를 함께 생성. 여기서는 back이 이미 있어 불필요</td></tr><tr><td class="nowrap"><code>"$s_dir"/*</code></td><td>안의 파일과 디렉토리가 모두 넘어감</td><td>별표는 쌍따옴표 밖 — 안에 넣으면 일반 문자로 취급</td></tr><tr><td class="nowrap">결과</td><td>디렉토리는 root 소유, 안의 파일은 aidata 소유, 날짜도 원본 그대로</td><td>디렉토리 전체를 복사해도 무방 — 확인은 파일 소유자·권한으로</td></tr></tbody></table></div>
+
+    
+
+    
+    <div class="dg-bar warn">백업 스크립트 점검 네 가지 — ① 프롬프트와 현재 경로 ② <code>b_dir</code> 끝 슬래시 ③ mkdir에 <code>$b_dir</code> 포함 ④ 결과가 back 안 날짜 폴더인지</div>
+
+    <ul class="facts"><li><strong>cp -a와 cp -r 비교 실습</strong><div>소유자·권한·수정 시간이 바뀌는 원리: <a href="#" class="xref" data-open="linux|s-linux-sec-fileops">Linux 6장</a></div></li><li><strong>rsync 옵션과 원격 전송</strong><div><code>-avz</code>·끝 슬래시·<code>-e "ssh -p -i"</code>·lsyncd: <a href="#" class="xref" data-open="linux|s-linux-sec-sync">Linux 16장</a></div></li><li><strong>오늘 날짜 만들기</strong><div><code>date +%Y%m%d</code>·<code>-d</code> 계산: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-date">5장</a></div></li><li><strong>매일 자동 백업</strong><div>백업 스크립트를 크론에 등록: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-cron">7장</a></div></li></ul>
+  </section>
+<section class="sec" id="s-shell-sec-cron">
+    <h2>작업 스케줄 자동 실행 (crontab — 5필드 · crond · 백업·삭제 스케줄)</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 스케줄 등록 → 데몬 시작 → 시각에 자동 실행 → 결과 확인</p><div class="dg-flow"><div class="dg-node"><h4>① crontab -e</h4><p class="sub">vi로 스케줄 등록</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 5필드</h4><p class="sub">분 시 일 월 요일 + 파일</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ systemctl start crond</h4><p class="sub">active (running)</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 결과 확인</h4><p class="sub">crontab -l · 백업 폴더</p></div></div><p class="dg-foot">셸을 잘 짜 두고 크론으로 연결하면 담당자가 앉아 있지 않아도 백업·복구가 이어짐 — 셸이 먼저, 스케줄이 다음</p></div>
+
+    <h3 id="s-shell-sec-cron-h1">crontab이 하는 일</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">개념</td><td>리눅스의 작업 스케줄을 담당하는 데몬 (작업 스케줄러)</td><td>정해진 시간에 셸 파일을 자동 실행</td></tr><tr><td class="nowrap">전제</td><td>실행할 셸이 먼저 완성돼 있어야 함</td><td>스케줄은 셸을 부르는 역할만 — 셸이 실패하면 스케줄도 실패</td></tr><tr><td class="nowrap">결과</td><td>담당자가 확인하지 않아도 그 시각에 백업이 실행</td><td>백업·삭제·설치 같은 반복 작업을 사람 손에서 떼어 냄</td></tr><tr><td class="nowrap">단위</td><td>사용자별 crontab — root의 스케줄은 root 권한으로 실행</td><td>시스템 전체 작업은 root crontab에 등록</td></tr></tbody></table></div>
+
+    <h3 id="s-shell-sec-cron-h2">명령 3가지</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+crontab -e     <span class="c"># 신규 작업 스케줄 등록·수정 (vi 편집기로 열림)</span>
+crontab -l     <span class="c"># 등록된 스케줄 목록 출력</span>
+crontab -r     <span class="c"># 현재 사용자의 스케줄 전부 초기화 — 실무에서 쓰면 심각한 사고</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">사용 범위</td><td><code>-e</code>·<code>-l</code>은 root 전용이 아니라 사용자별 명령</td><td>일반 사용자도 자기 스케줄을 편집·조회 — 실행 권한은 그 사용자 기준</td></tr><tr><td class="nowrap">허용 제어</td><td>사용 가능 여부는 <code>/etc/cron.allow</code>·<code>/etc/cron.deny</code> 파일로 결정</td><td>allow에 있으면 허용, deny에 있으면 차단</td></tr><tr><td class="nowrap"><code>-r</code></td><td>스케줄 전체 삭제</td><td>한 줄만 지우려면 <code>-e</code>에서 그 줄을 지우거나 <code>#</code>으로 주석 처리</td></tr></tbody></table></div>
+
+    <h3 id="s-shell-sec-cron-h3">crond 데몬 시작</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+systemctl start crond       <span class="c"># 레드햇 계열(Rocky·CentOS) 서비스명 — d까지 붙음</span>
+systemctl status crond      <span class="c"># active (running) 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">데몬 이름</td><td>레드햇 계열은 <code>crond</code>(d까지), 우분투·데비안은 <code>cron</code></td><td>배포판마다 서비스 이름이 다름</td></tr><tr><td class="nowrap">서비스 파일</td><td><code>crond.service</code></td><td><code>crontab.service</code>라는 이름은 없음 — 그 이름으로는 시작 실패</td></tr><tr><td class="nowrap">시작 상태</td><td>부팅 후 정지해 있는 경우가 많음</td><td><code>start</code> 후 <code>status</code>로 active (running) 확인</td></tr><tr><td class="nowrap">수정 반영</td><td>스케줄을 저장하면 재시작 없이 바로(실시간) 적용</td><td>한 번 start한 뒤 restart하는 경우는 웬만해선 없음</td></tr><tr><td class="nowrap">멈추기</td><td><code>systemctl stop crond</code> 또는 그 줄 앞에 <code>#</code></td><td>그대로 두면 계속 실행 (예: 매시 19분)</td></tr></tbody></table></div>
+    <div class="dg-bar warn">레드햇 계열 데몬명은 <code>crond</code>, 우분투·데비안은 <code>cron</code> — 서비스 파일은 <code>crond.service</code>. 스케줄 수정은 저장 즉시 적용이라 restart가 필요 없음</div>
+
+    <h3 id="s-shell-sec-cron-h4">스케줄 형식 — 5필드 + 실행 대상</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · crontab -e 파일 안 · root]</span>
+<span class="c"># 순서: 분 시 일 월 요일, 그 뒤에 실행할 파일 경로</span>
+*  *  *  *  *   /home/blue2/file2.sh</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>필드</th><th>범위</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">분</td><td>0~59 (0이면 매시 정각)</td><td>가장 자주 쓰는 단위 — 실습에서 결과를 빨리 보려면 여기 값을 노림</td></tr><tr><td class="nowrap">시</td><td>0~23 (24시는 00)</td><td>0시 = 자정</td></tr><tr><td class="nowrap">일</td><td>1~31</td><td>31일로 지정하면 28·30일까지인 달은 그날이 없어 백업이 안 됨 — 회사에서는 15·20·25일처럼 매달 있는 날 기준</td></tr><tr><td class="nowrap">월</td><td>1~12</td><td>특정 달에만 도는 스케줄에 사용</td></tr><tr><td class="nowrap">요일</td><td>0~7 (0과 7이 일요일, 1 월 … 6 토)</td><td>7이 헷갈리면 0~6만 사용</td></tr><tr><td class="nowrap"><code>*</code></td><td>매(모든 값)</td><td>해당 필드를 제한하지 않음</td></tr><tr><td class="nowrap"><code>-</code></td><td>범위 (언제부터 언제까지)</td><td>예: <code>1-5</code> = 월~금</td></tr><tr><td class="nowrap"><code>*/n</code></td><td>n 단위마다</td><td>일 필드에 쓰면 달마다 1일부터 다시 시작</td></tr></tbody></table></div>
+
+    <h3 id="s-shell-sec-cron-h5">예시 읽기</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · crontab -e 파일 안 · root]</span>
+<span class="c"># 10월 한 달, 매주 금요일 밤 11시 — 11월에는 돌지 않음</span>
+0 23 * 10 5
+<span class="c"># 5분마다 실행</span>
+*/5 * * * *
+<span class="c"># 월~금 아침 9시 정각</span>
+0 9 * * 1-5
+<span class="c"># 1·4·7…일에 밤 11시 — 3일 간격처럼 보이지만 달이 바뀌면 1일부터 다시</span>
+0 23 */3 * *
+<span class="c"># 같은 날짜 기준 밤 10시 — 디렉토리 백업용</span>
+0 22 */3 * *</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>표기</th><th>실제 실행</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>0 23 * 10 5</code></td><td>10월의 금요일 23시 0분</td><td>월과 요일이 함께 걸리면 두 조건 모두 맞아야 실행</td></tr><tr><td class="nowrap"><code>*/5 * * * *</code></td><td>매시 0·5·10…분</td><td>5분 간격</td></tr><tr><td class="nowrap"><code>0 9 * * 1-5</code></td><td>평일 9시</td><td>요일 범위 표기</td></tr><tr><td class="nowrap"><code>*/3</code> (일 필드)</td><td>1·4·7…31일 — 달이 바뀌면 다시 시작</td><td>정확히 3일 간격이 아님 — 28·29·30·31일 뒤에 1일이 오면 간격이 짧아짐</td></tr></tbody></table></div>
+
+    <h3 id="s-shell-sec-cron-h6">백업·삭제 스케줄 운용</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>이유</th></tr></thead><tbody><tr><td class="nowrap">두 줄로 나누는 이유</td><td>22시 줄은 디렉토리를 모두 백업(압축), 23시 줄은 데이터베이스 압축 백업</td><td>디렉토리와 DB 백업을 같은 시간에 하면 서비스에 문제가 생김</td></tr><tr><td class="nowrap">부하</td><td>데이터 하나 700MB 정도, 이런 서비스가 수십 개 → 백업 중 CPU가 순간 80~90%, 메모리도 사용</td><td>그 상태에서 DB까지 백업하면 웹 접속 로딩이 계속 걸림</td></tr><tr><td class="nowrap">시간대</td><td>용량이 큰 백업은 새벽(사용자가 없는 시간)</td><td>백업은 서비스에 영향을 많이 주는 작업</td></tr><tr><td class="nowrap">삭제 줄</td><td>스케줄에 삭제 셸도 함께 등록 — <code>find</code>의 <code>-mtime</code>로 지난 파일 검색 후 삭제</td><td>보관 기간이 지난 백업이 쌓이면 디스크가 참</td></tr><tr><td class="nowrap">보관 기간</td><td>7일 보관이면 삭제 조건도 <code>-mtime +7</code></td><td>3일 기준으로 지우면 7일 보관이 되지 않음 — 백업 주기와 보관 기간을 따로 계산</td></tr><tr><td class="nowrap">공지 예</td><td>"3일에 한 번 디렉토리 백업 및 DB 백업이 시행되며 보관은 7일 기준으로 합니다"</td><td>서비스 안내에 이렇게 적고 7일이 지나면 자동 삭제</td></tr><tr><td class="nowrap">다른 프로그램</td><td>크론 줄에는 셸뿐 아니라 파이썬·<code>.java</code> 파일 실행 줄도 넣을 수 있음</td><td>정해진 시각에 무엇이든 실행 가능</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · crontab -e 파일 안 · root]</span>
+<span class="c"># 3일 간격 밤 10시 — 디렉토리 압축 백업</span>
+0 22 */3 * *   /home/blue2/backup_dir.sh
+<span class="c"># 3일 간격 밤 11시 — DB 압축 백업 (디렉토리 백업과 시간을 나눔)</span>
+0 23 */3 * *   /home/blue2/backup_db.sh
+<span class="c"># 표준 예시 — 매일 새벽 4시, 7일 지난 백업 삭제 (경로·보관일은 서비스 기준으로 수정)</span>
+0 4 * * *      find /home/blue2/back -mtime +7 -exec rm -rf {} \;</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="dg-bar warn">디렉토리 백업과 DB 백업은 시간을 나눈다 — 같은 시각에 겹치면 CPU·메모리가 차서 서비스가 버벅임. 보관 7일이면 삭제 조건도 <code>-mtime +7</code>로 맞춤</div>
+
+    <h3 id="s-shell-sec-cron-h7">실습 — file2.sh를 1분 뒤에 실행</h3>
+    <div class="table-wrap"><table><thead><tr><th>순서</th><th>할 일</th><th>확인·이유</th></tr></thead><tbody><tr><td class="nowrap">1</td><td>back 안을 완전히 비움</td><td>자동 실행 결과가 새로 생기는지 보려면 빈 상태에서 시작</td></tr><tr><td class="nowrap">2</td><td><code>crontab -e</code> → 처음엔 비어 있음 → 스케줄 한 줄 입력 후 분 칸을 <code>1</code>로</td><td>1분만 기다리면 결과를 볼 수 있음</td></tr><tr><td class="nowrap">3</td><td><code>systemctl start crond</code> → <code>status</code>로 active (running) → back에 <code>ls -l</code></td><td>아직 결과가 없는 것이 정상 — 실행 시각 전</td></tr><tr><td class="nowrap">4</td><td>1분 대기 후 확인</td><td>동작하지 않으면 <code>file2.sh</code> 경로를 점검하고 <code>systemctl restart crond</code> 후 재확인</td></tr><tr><td class="nowrap">5</td><td>back을 다시 비우고 <code>crontab -e</code>의 분 칸을 <code>19</code>로 수정</td><td><code>date</code>가 13:18이면 곧 19분 — 그 시각을 노림</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · crontab -e 파일 안 · root]</span>
+<span class="c"># 매분 실행 — 실습에서는 분 칸을 1로 두고 결과 확인</span>
+* * * * * /home/blue2/file2.sh
+<span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+date                       <span class="c"># 13:18 — 19분을 노릴 시각 확인</span>
+systemctl status crond     <span class="c"># active (running)</span>
+crontab -l                 <span class="c"># 등록한 줄 확인</span>
+ls -l /home/blue2/back     <span class="c"># 13:19가 되면 결과 파일 생성</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>결과</th><th>의미</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>crontab: installing new crontab</code></td><td>저장이 정상 반영됐다는 출력</td><td>저장할 때 vi의 <code>:wq</code>로 나와야 함</td></tr><tr><td class="nowrap">분 칸 <code>19</code></td><td>매시간 19분마다 실행</td><td>시 칸이 <code>*</code>라 매시간 반복 — 결과가 계속 늘어남</td></tr><tr><td class="nowrap">결과가 없을 때</td><td>경로·권한·crond 상태 순서로 점검</td><td>셸을 손으로 실행해 먼저 정상인지 확인</td></tr><tr><td class="nowrap">스케줄이 잘못됐을 때</td><td><code>crontab -r</code>로 전체 초기화</td><td>실무에서 쓰면 정말 심각한 일 — 한 줄만 지우려면 <code>-e</code>에서 수정</td></tr></tbody></table></div>
+
+    <ul class="facts"><li><strong>5필드 순서</strong><div>분·시·일·월·요일, 요일 0·7 = 일요일: 이 장</div></li><li><strong>백업 스크립트 만들기</strong><div><code>file2.sh</code>·<code>file3.sh</code>와 경로 점검: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-backup">6장</a></div></li><li><strong>삭제 조건</strong><div><code>find -mtime</code> 부호와 <code>+7</code>: <a href="#" class="xref" data-open="linux|s-linux-sec-find">Linux 7장</a></div></li><li><strong>데몬 기동·자동 시작</strong><div><code>systemctl start</code>·<code>enable</code>: <a href="#" class="xref" data-open="httpd|s-httpd-sec-service">Apache 4장</a></div></li></ul>
+  </section>
+<section class="sec" id="s-shell-sec-shellops">
+    <h2>셸로 설치·실행 자동화 (dnf install -y · exec)</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 설치 목록을 한 파일로 → root 실행 → 확인 → 프로세스 교체</p><div class="dg-flow"><div class="dg-node"><h4>① 설치 여부 확인</h4><p class="sub">rpm -qa | grep</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② dnf.sh</h4><p class="sub">dnf install -y 패키지</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ chmod 700 · ./</h4><p class="sub">root로 실행</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ exec</h4><p class="sub">현재 셸을 다른 프로그램으로</p></div></div><p class="dg-foot">설치해야 할 패키지가 여러 개면 하나씩 치지 않고 셸 한 파일로 처리 — 설치부터 세팅까지 이어서 자동화</p></div>
+
+    <h3 id="s-shell-sec-shellops-h1">패키지 설치를 한 파일로 — dnf.sh</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">작성 위치</td><td>back 디렉토리가 아니라 blue2 홈에서 <code>vi dnf.sh</code></td><td>백업 실습을 하던 디렉토리가 아니라 작업 홈에서 관리</td></tr><tr><td class="nowrap">실행 주체·<code>-y</code></td><td>root에서 실행, <code>-y</code>로 확인 질문 생략</td><td><code>-y</code>의 뜻·root만 가능한 이유·<code>node*</code> 의존성 오류: <a href="#" class="xref" data-open="linux|s-linux-sec-package">Linux 13장</a></td></tr><tr><td class="nowrap">실행 순서</td><td><code>chmod 700 dnf.sh</code> → <code>./dnf.sh</code></td><td>진행·다운로드 목록이 나오며 설치</td></tr><tr><td class="nowrap">실무</td><td>패키지를 하나씩 치지 않고 이런 식으로 한 방에 처리</td><td>필요한 것 설치부터 이후 세팅까지 셸로 이어 두면 명령을 일일이 치지 않아도 됨</td></tr><tr><td class="nowrap">확장</td><td>여러 패키지를 한 파일에 나열 — mysql, httpd(아파치), <code>dnf update -y</code> 등</td><td>root에서 실행해 두면 기다리기만 하면 설치가 끝남</td></tr><tr><td class="nowrap">특정 버전</td><td>셸에서 그 버전을 모듈로 <strong>enable</strong> 한 뒤 <code>-y</code>로 자동 설치</td><td>버전이 고정돼야 하는 서비스에 사용</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · root · /home/blue2 · dnf.sh 파일 안]</span>
+#!/bin/bash
+dnf install -y mysql      <span class="c"># 확인 질문 없이 설치</span>
+dnf install -y nodejs     <span class="c"># node.js의 패키지명은 nodejs — 이름이 다르면 의존성 오류</span>
+<span class="c"># [호스트 리눅스 · root · 프롬프트 # · /home/blue2]</span>
+chmod 700 dnf.sh
+./dnf.sh                  <span class="c"># 진행·다운로드 목록이 출력되며 설치</span>
+rpm -qa | grep "nodejs"   <span class="c"># 설치 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table><thead><tr><th>확인</th><th>결과</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap"><code>rpm -qa | grep "node"</code></td><td>설치 전에는 아무것도 출력되지 않음</td><td>dnf로 설치한 패키지도 rpm 목록에 들어감</td></tr><tr><td class="nowrap">설치 후</td><td>패키지 이름-버전-릴리스 형태로 출력</td><td>이름이 정확히 <code>nodejs</code>인지 확인</td></tr><tr><td class="nowrap">이름이 모호할 때</td><td>의존성 오류·후보 목록</td><td>패키지 이름·의존성 오류·module: <a href="#" class="xref" data-open="linux|s-linux-sec-package">Linux 13장</a></td></tr></tbody></table></div>
+
+    <h3 id="s-shell-sec-shellops-h2">exec — 현재 셸을 다른 프로그램으로 바꿈</h3>
+    <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">뜻</td><td>셸 내장 명령 — 현재 셸 프로세스를 다른 프로그램으로 교체</td><td>새 프로세스를 띄우는 것이 아니라 지금 셸 자리를 바꿔 앉힘</td></tr><tr><td class="nowrap">find -exec와 구분</td><td><code>find -exec</code>는 찾은 파일마다 명령을 실행하는 find의 액션</td><td>이름만 같고 서로 다른 기능 — 셸의 <code>exec</code>는 프로세스 교체</td></tr><tr><td class="nowrap">실습 파일</td><td><code>dnf.sh</code>의 dnf 줄을 <code>#</code>으로 막고 <code>exec top</code> 추가</td><td>스크립트가 끝난 뒤 셸이 남지 않고 top 화면으로 바뀜</td></tr><tr><td class="nowrap">결과</td><td><code>TEST~</code> 출력 후 바로 top(CPU 할당 화면) 실행</td><td>top을 끝내면 세션도 함께 끝남</td></tr><tr><td class="nowrap"><code>exec ntsysv</code> vs <code>ntsysv</code></td><td>차이가 거의 없음</td><td>단독 실행도 같은 프로그램을 띄움</td></tr><tr><td class="nowrap">일반 사용자의 실수</td><td>명령을 실행하지 못하고 <strong>접속이 끊김</strong></td><td>권한 때문이 아니라 셸이 그 명령으로 바뀌었는데 실행에 실패해 세션이 사라지는 것 — root 작업에서만 사용</td></tr><tr><td class="nowrap">현재 위치</td><td>지금도 유효한 내장 명령</td><td>데몬 기동·감시처럼 셸을 넘겨주는 자리에 사용</td></tr></tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · vi 입력 모드 · root · dnf.sh 파일 안]</span>
+#!/bin/bash
+#dnf install -y nodejs     <span class="c"># 실습을 위해 주석 처리</span>
+echo "TEST~~~~~~~~~~~~"
+exec top                   <span class="c"># 현재 셸을 top으로 교체 — top을 끝내면 세션 종료</span>
+<span class="c"># [호스트 리눅스 · root · 프롬프트 #]</span>
+./dnf.sh                   <span class="c"># TEST~ 출력 후 top 화면으로 전환</span>
+exec ntsysv                <span class="c"># 서비스 설정 화면으로 교체 (q로 종료)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="dg-bar warn">exec는 셸을 다른 프로그램으로 바꾸는 내장 명령 — find -exec(파일마다 명령 실행)와 다른 기능. 일반 사용자가 쓰면 실행 실패와 함께 접속이 끊기므로 root 작업에서만</div>
+
+    <ul class="facts"><li><strong>패키지 이름·의존성 오류</strong><div><code>dnf install node*</code>·<code>nodejs</code>·<code>--skip-broken</code>·module: <a href="#" class="xref" data-open="linux|s-linux-sec-package">Linux 13장</a></div></li><li><strong>설치 후 서비스 기동</strong><div><code>systemctl start</code>·<code>enable</code>로 포트 열기: <a href="#" class="xref" data-open="httpd|s-httpd-sec-service">Apache 4장</a></div></li><li><strong>실행 권한</strong><div><code>chmod 700</code>과 <code>./</code> 실행: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a></div></li><li><strong>스케줄로 실행</strong><div>설치·백업 셸을 정해진 시각에 실행: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-cron">7장</a></div></li></ul>
+  </section>

@@ -1,0 +1,1757 @@
+
+
+  <header>
+    <h1>Spark 통합 학습노트</h1>
+
+    <div class="core3"><div class="cs cs-flow"><p class="cs-h">핵심 흐름</p><ol><li><b>개념·설계</b> 마스터 1 + 워커 2, 포트·코어·메모리 <a href="#" class="xref" data-go="s-spark-spark-concept">1장</a><a href="#" class="xref" data-go="s-spark-spark-cluster">2장</a></li><li><b>서버 준비</b> <code class="n">sparkuser</code>·SSH 키·<code class="n">/etc/hosts</code> <a href="#" class="xref" data-go="s-spark-spark-vm-setup">3장</a></li><li><b>설치</b> <code class="n">/opt</code> tarball 또는 Dockerfile 이미지 <a href="#" class="xref" data-go="s-spark-kx-install">4장</a></li><li><b>환경 구성</b> <code class="n">~/.bashrc</code>, <code class="n">spark-env.sh</code>·<code class="n">workers</code> <a href="#" class="xref" data-go="s-spark-kx-env">5장</a></li><li><b>기동</b> 마스터 먼저 → 워커를 상태 보며 하나씩 <a href="#" class="xref" data-go="s-spark-kx-run">6장</a></li><li><b>작업 실행</b> <code class="n">spark-submit</code>, <code class="n">pyspark</code> 셸·주피터 <a href="#" class="xref" data-go="s-spark-kx-submit">8장</a></li><li><b>DB 연동</b> JDBC로 MySQL 읽기·집계 <a href="#" class="xref" data-go="s-spark-spark-api-mysql">10장</a><a href="#" class="xref" data-go="s-spark-spark-jdbc">11장</a><a href="#" class="xref" data-go="s-spark-spark-movie-agg">12장</a></li></ol></div><div class="cs cs-why"><p class="cs-h">왜 그렇게 하나</p><ul><li>포트 — 7077 마스터 통신(막히면 워커 연결 실패), 8080 마스터 UI, 8081 워커 UI, 8888 Jupyter <a href="#" class="xref" data-go="s-spark-spark-cluster">2장</a></li><li>워커 자원은 호스트 OS 몫을 남기고 코어·메모리를 지정한다 <a href="#" class="xref" data-go="s-spark-spark-cluster">2장</a></li><li>컨테이너 클러스터는 사용자 정의 네트워크의 이름 DNS로 <code class="n">spark://spark-master:7077</code>에 연결한다 <a href="#" class="xref" data-go="s-spark-kx-run">6장</a></li><li>라이브러리·드라이버는 마스터와 워커 양쪽에 설치해야 한다 <a href="#" class="xref" data-go="s-spark-kx-pg">13장</a><a href="#" class="xref" data-go="s-spark-spark-torch">14장</a></li></ul></div><div class="cs cs-trap"><p class="cs-h">자주 막히는 곳</p><ul><li>워커에 Java 경로가 없으면 <code class="n">spark-class</code> 줄 71 에러 <a href="#" class="xref" data-go="s-spark-kx-trouble">9장</a></li><li><code class="n">globals</code> 체크 없이 앱을 다시 만들면 Running Application이 코어를 계속 점유한다(고스트 세션) <a href="#" class="xref" data-go="s-spark-kx-submit">8장</a></li><li>볼륨 <code class="n">-v</code>는 생성 시점에만 붙고, 빠뜨린 포트는 <code class="n">hostconfig.json</code>으로 추가한다 <a href="#" class="xref" data-go="s-spark-kx-run">6장</a><a href="#" class="xref" data-go="s-spark-spark-api-port">7장</a></li><li>JDBC <code class="n">url</code>에 테이블명을 넣으면 실패 — <code class="n">dbtable</code>로 분리하고 드라이버 JAR가 필요하다 <a href="#" class="xref" data-go="s-spark-spark-jdbc">11장</a></li><li>컨테이너 시계가 UTC면 <code class="n">/etc/localtime</code> 링크로 서울 시간으로 바꾼다 <a href="#" class="xref" data-go="s-spark-kx-trouble">9장</a></li></ul></div></div><div class="cs-see"><b>함께 보기</b><ul><li>PostgreSQL — 사용자·권한·REVOKE <a href="#" class="xref" data-open="postgresql|s-postgresql-px-user">8장</a><a href="#" class="xref" data-open="postgresql|s-postgresql-px-grant">9장</a>, 인코딩 <a href="#" class="xref" data-open="postgresql|s-postgresql-pg-encoding">7장</a>, 스키마 <a href="#" class="xref" data-open="postgresql|s-postgresql-px-schema">10장</a>, DBeaver 적재 <a href="#" class="xref" data-open="postgresql|s-postgresql-px-dbeaver">12장</a>, SELECT 문법 차이 <a href="#" class="xref" data-open="postgresql|s-postgresql-pg-select-syntax">13장</a></li><li><a href="#" class="xref" data-subj="pyspark">PySpark</a> — 분석 코드·노트북</li></ul></div>
+  </header>
+  <!-- 1 -->
+<nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-spark-part1"><b>1부</b> 개념과 설계</a><ol><li><a href="#" data-go="s-spark-spark-concept"><i>1</i>Spark 개념과 구성 요소</a></li><li><a href="#" data-go="s-spark-spark-cluster"><i>2</i>클러스터 구조·포트·자원 설계</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-spark-part2"><b>2부</b> 설치와 환경 구성</a><ol><li><a href="#" data-go="s-spark-spark-vm-setup"><i>3</i>서버 2대 준비: 계정·SSH 키·hosts</a></li><li><a href="#" data-go="s-spark-kx-install"><i>4</i>Spark 설치 — tarball 직접 설치와 Docker 이미지</a></li><li><a href="#" data-go="s-spark-kx-env"><i>5</i>환경변수(~/.bashrc)와 설정 파일(spark-env.sh·workers)</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-spark-part3"><b>3부</b> 클러스터 기동·운영</a><ol><li><a href="#" data-go="s-spark-kx-run"><i>6</i>클러스터 기동·정지·워커 증감</a></li><li><a href="#" data-go="s-spark-spark-api-port"><i>7</i>실행 중인 컨테이너에 API 포트 추가</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-spark-part4"><b>4부</b> 작업 실행과 앱 관리</a><ol><li><a href="#" data-go="s-spark-kx-submit"><i>8</i>작업 실행 — spark-submit·pyspark 셸·주피터·고스트 세션</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-spark-part5"><b>5부</b> 문제 해결</a><ol><li><a href="#" data-go="s-spark-kx-trouble"><i>9</i>트러블슈팅 — 워커 Java 경로·컨테이너 시간대</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-spark-part6"><b>6부</b> DB 연동</a><ol><li><a href="#" data-go="s-spark-spark-api-mysql"><i>10</i>공공 API 데이터 확보와 MySQL 적재</a></li><li><a href="#" data-go="s-spark-spark-jdbc"><i>11</i>Spark JDBC 연동: MySQL 테이블 읽기</a></li><li><a href="#" data-go="s-spark-spark-movie-agg"><i>12</i>응용: 박스오피스 집계와 셔플 파티션</a></li><li><a href="#" data-go="s-spark-kx-pg"><i>13</i>PostgreSQL 연동 준비 — 환경·JDBC jar·Python 드라이버</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-spark-part7"><b>7부</b> AI 라이브러리</a><ol><li><a href="#" data-go="s-spark-spark-torch"><i>14</i>Spark 컨테이너에 PyTorch·임베딩 라이브러리 설치</a></li></ol></li></ol></nav>
+<div class="sn-part" id="s-spark-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">개념과 설계</p></div>
+<section class="sec" id="s-spark-spark-concept">
+    <h2>Spark 개념과 구성 요소</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 한 대로 버거운 집계에서 분산 처리까지</p><div class="dg-flow"><div class="dg-node"><h4>① 한 대의 한계</h4><p class="sub">대량 SELECT</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 분산 처리 엔진</h4><p class="sub">서버 자원을 모아 연산</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 마스터 + 워커</h4><p class="sub">start·stop은 마스터</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 자원 지정</h4><p class="sub">코어·메모리 상한</p></div></div><p class="dg-foot">대규모 처리 요구가 없으면 구축 불필요 — 왜 필요한지 설명할 수 있을 때만 도입하고, 자원은 서버 하드웨어를 확인해 지정</p></div>
+
+    <h3 id="s-spark-spark-concept-h1">정의와 도입 배경</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">정의</td><td><b>Apache Spark</b> = 서버(하드웨어) 자원을 모아 쓰는 <b>대규모 데이터 처리용 분산 데이터 처리 엔진</b></td><td>여러 서버의 코어·메모리를 나눠 한 작업을 처리하는 엔진 — 데이터베이스·웹 서버와 역할이 다름</td></tr>
+    <tr><td class="nowrap">과거의 진입 장벽</td><td>환경 설정과 서버별 마운트가 매우 어려움</td><td>지금은 구성이 유연해져 직접 설치·컨테이너 이미지 모두 가능 (<a href="#" class="xref" data-go="s-spark-spark-vm-setup">3~5·9장</a>·<a href="#" class="xref" data-go="s-spark-spark-image">4장</a>)</td></tr>
+    <tr><td class="nowrap">도입 판단</td><td>대규모로 처리할 일이 없는 회사는 구축 불필요</td><td>구축·운영에 비용만 발생 — 필요 없는 곳에 깔면 손해</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-concept-h2">쓰는 이유 — 실무 예시</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>상황</th><th>서버에서 일어나는 일</th><th>결과</th></tr></thead><tbody>
+    <tr><td class="nowrap">평상시</td><td>하루 접속자 300명·결제 200~250건 수준의 일 매출 집계</td><td>서버 1대로 충분 — 이 규모에 Spark는 불필요</td></tr>
+    <tr><td class="nowrap">갑작스러운 전체 조회</td><td>영업·MD가 2026년 1월~12월(또는 상반기 6/30까지) 전체 매출 조회를 요청 → 서버에서 SELECT 대량 실행</td><td>데이터가 중간중간 나오며 계속 처리(화면 빙글빙글) — 응답이 오래 걸림</td></tr>
+    <tr><td class="nowrap">같은 서버를 쓰는 경우</td><td>웹사이트와 DB가 같은 서버에 연결</td><td>일반 고객 로그인·구매까지 함께 멈춤 → 큰 장애</td></tr>
+    <tr><td class="nowrap">대응</td><td>Spark로 분산 처리</td><td>집계·분석 작업을 서비스 서버에서 떼어내 부하 분리</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-concept-h3">장점 — 면접에서 설명할 네 가지</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>장점</th><th>내용</th><th>설명 포인트</th></tr></thead><tbody>
+    <tr><td class="nowrap">인메모리 연산</td><td>데이터를 메모리에 올려 처리</td><td>연산 속도가 빠름 — 디스크를 매번 오가는 방식과 비교</td></tr>
+    <tr><td class="nowrap">통합 생태계</td><td>Spark SQL·MLlib·GraphX 등이 한 생태계</td><td>SQL·머신러닝·그래프를 같은 엔진에서 처리</td></tr>
+    <tr><td class="nowrap">다양한 언어</td><td>Scala, Java, Python, SQL류 언어(PSQL), R 지원</td><td>팀이 쓰는 언어로 작업 제출 가능</td></tr>
+    <tr><td class="nowrap">내결함성</td><td>장애 대응</td><td>일부 워커·작업이 실패해도 전체 작업을 이어가는 구조</td></tr>
+    </tbody></table></div>
+    <p>면접 단골 질문 "Spark는 왜 쓰나요?" → 분산 시스템이 필요 없는 규모라면 Spark도 필요 없다는 맥락까지 답해야 함. 이유를 설명하지 못하면 탈락으로 이어지는 질문. 무작정 구축하지 말고 필요한 이유를 먼저 정리.</p>
+    <div class="dg-bar warn">Spark 도입 판단 — 대규모 분산 처리가 필요 없으면 구축 불필요(비용만 발생). "왜 쓰나"를 물으면 장점 네 가지 + 분산이 필요 없는 규모에는 쓰지 않는다는 판단 기준까지 답해야 면접에서 통함</div>
+
+    <h3 id="s-spark-spark-concept-h4">하위 컴포넌트 — 알아두기 수준</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>컴포넌트</th><th>설명</th><th>실습 범위</th></tr></thead><tbody>
+    <tr><td class="nowrap">Spark SQL</td><td>구조화된 데이터용 SQL 쿼리문, DataFrame·Dataset API — RDBMS를 다루듯 쓰는 용도. 별개 제품이 아니라 Spark의 모듈이며 같은 실행 엔진 위에서 동작</td><td>지금 세팅한 클러스터와 다른 층 — 같다고 생각하면 큰일. Spark SQL을 돌리는 것 = 데이터프레임</td></tr>
+    <tr><td class="nowrap">GraphX</td><td>테이블이 아닌 그래프 구조·분산 그래프 연산을 다루는, RDD를 확장한 컴포넌트. GPU·CUDA 요건은 없어 GPU 인스턴스(G3·N3 등) 없이도 동작</td><td>다루지 않음</td></tr>
+    <tr><td class="nowrap">MLlib</td><td>분류·회귀·클러스터링 등 머신러닝 알고리즘, 대규모 머신러닝 파이프라인</td><td>개념만</td></tr>
+    <tr><td class="nowrap">RDD</td><td>Spark의 가장 기초적인 분산 데이터 컬렉션(데이터셋)</td><td>실습에서 쓰는 부분 — 예제 프로그램이 RDD 연산 (<a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-examples">PySpark 7장</a>)</td></tr>
+    </tbody></table></div>
+    <ul class="facts"><li><strong>RDBMS 경험 질문</strong><div>MS SQL류 경험을 물으면 Spark SQL 이야기로 연결 — DataFrame을 SQL처럼 다루는 층</div></li><li><strong>옵션에 따라 결과가 달라짐</strong><div>같은 Spark라도 옵션을 어떻게 주느냐에 따라 결과·현상이 달라짐 — 이 노트에서 가장 중요한 사항. 자원 옵션: <a href="#" class="xref" data-go="s-spark-spark-submit">8장</a></div></li><li><strong>실시간 분석</strong><div>Spark는 실시간 데이터 분석에도 쓰여 도입 사례가 많음</div></li><li><strong>PySpark·Jupyter</strong><div>PySpark·JupyterLab 연동 — Jupyter 포트 <code>8888</code> (<a href="#" class="xref" data-go="s-spark-spark-cluster">2장</a>). 라이브러리 설치·환경변수·노트북·코어 실험: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-python-libs">PySpark 2~5·8장</a></div></li></ul>
+
+    <h3 id="s-spark-spark-concept-h5">아키텍처 용어 — Master·Driver·Executor·Task</h3>
+    <p>아키텍트가 쓰는 용어와 다른 부분이 있어 소통을 위해 정리 — 같은 대상을 다른 이름으로 부르는 경우가 많음.</p>
+    <div class="table-wrap"><table>
+    <thead><tr><th>용어</th><th>뜻</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap">Master 서버</td><td>마스터</td><td>아키텍트도 같은 용어로 부름</td></tr>
+    <tr><td class="nowrap">Slave 서버</td><td>= Worker</td><td>아키텍트가 slave라고 하면 워커로 이해</td></tr>
+    <tr><td class="nowrap">Driver</td><td>Spark 프로그램을 받아 전체 애플리케이션을 실행하는 총괄 프로세스</td><td>"Spark 드라이버 구축"이라는 말의 대상. 자동차·C 드라이버와 무관한 IT 용어</td></tr>
+    <tr><td class="nowrap">Task</td><td>드라이버가 각 워커 노드의 executor에 할당하는 작업 단위</td><td>task 할당이 드라이버의 주요 역할</td></tr>
+    <tr><td class="nowrap">Executor</td><td>일꾼 — CPU core에 맞춰 작동하고, 몇 개 띄울지·어떤 작업을 수행할지 결정 (스타크래프트의 SCV 비유)</td><td>코어 개수에 맞춰 동작</td></tr>
+    </tbody></table></div>
+    <div class="dg"><p class="dg-title">애플리케이션 실행 순서</p><div class="dg-flow"><div class="dg-node"><h4>① 제출</h4><p class="sub">spark-submit</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 드라이버</h4><p class="sub">main() 실행 · SparkContext</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 마스터</h4><p class="sub">executor 자원 할당</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ task 분배</h4><p class="sub">드라이버가 스케줄</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 연산</h4><p class="sub">executor가 코어·메모리로 실행</p></div></div><p class="dg-foot">드라이버가 main()을 실행하고 SparkContext로 task를 스케줄 — 마스터는 executor 자원을 할당하는 역할만 담당하고, executor(일꾼) 수를 확인해 각자 얼마나 가져갈지 계산하는 것이 task 할당</p></div>
+    <div class="dg-bar warn">용어 구분 — Slave=Worker, Driver=전체 애플리케이션을 실행하는 총괄 프로세스, Executor=워커에 뜨는 작업 프로세스(JVM, 코어 여러 개 보유 — 코어 1개가 task 1개 처리), Task=executor에 내려가는 작업 단위. 마스터는 start·stop과 자원 할당, 연산은 워커의 executor</div>
+
+    <h3 id="s-spark-spark-concept-h6">노드·클러스터 용어 — 개발자와 인프라</h3>
+    <p>같은 "노드"라도 분야마다 다른 대상을 가리켜 개발자와 이야기할 때 부딪힘 — 대화 전에 어느 쪽 의미인지 구분.</p>
+    <div class="table-wrap"><table>
+    <thead><tr><th>구분</th><th>뜻</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap">개발자의 노드</td><td>Node.js, 자료구조(링크드 리스트)의 노드</td><td>Node.js는 브라우저 밖에서 JavaScript를 실행하는 오픈소스 런타임 환경(언어는 JavaScript) — 스크립트 언어라는 표현은 정확하지 않음</td></tr>
+    <tr><td class="nowrap">인프라의 노드</td><td>분산 컴퓨팅 시스템(클러스터)을 이루는 <b>컴퓨터(서버) 1대</b> — master node·worker node</td><td>시스템을 이루는 한 부분(파트)</td></tr>
+    <tr><td class="nowrap">같은 말</td><td><code>worker node</code> = <code>slave node</code></td><td>연식 있는 인프라 담당자는 slave node로 부름</td></tr>
+    <tr><td class="nowrap">실습 서버</td><td>Node.js도 이미 설치돼 있음</td><td>개발자 관점과 무관 — 인프라 용어와 다른 층</td></tr>
+    <tr><td class="nowrap">두 의미</td><td>전혀 무관</td><td>개발자와 마스터·워커 이야기가 통하지 않고 부딪히는 이유</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>용어</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">클러스터</td><td>독립된 여러 대의 컴퓨터(노드)를 고속 네트워크로 연결해 하나처럼 쓰는 방식</td><td>노드=컴퓨터=서버. 마스터 노드=마스터 서버, 워커 노드 2개=워커 서버 2대 (<a href="#" class="xref" data-go="s-spark-spark-cluster">2장</a>)</td></tr>
+    <tr><td class="nowrap">노드의 역할</td><td>클러스터를 이루는 개별 머신</td><td>클러스터 전체를 제어·관리하는 두뇌 역할은 컨트롤 플레인(마스터 쪽 구성요소)이 맡음 — 출처: Kubernetes 문서</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>컨트롤 플레인 구성</th><th>설명</th></tr></thead><tbody>
+    <tr><td class="nowrap">API 서버</td><td>요청을 먼저 받은 뒤 워커로 보낼지 판단하는 소통 창구 — 워커 쪽에서는 하지 않음</td></tr>
+    <tr><td class="nowrap">etcd (분산 데이터)</td><td>클러스터의 <b>모든 상태를 기록하는 저장소</b> — 클러스터를 작동시키는 부분</td></tr>
+    <tr><td class="nowrap">스케줄러</td><td>새로운 작업을 <b>어느 워커 노드에 배치할지 결정</b></td></tr>
+    <tr><td class="nowrap">컨트롤러 매니저</td><td>클러스터가 원하는 정상(alive) 상태를 유지하는 감시·조절 장치</td></tr>
+    </tbody></table></div>
+    <p>이 네 가지는 <b>Kubernetes 컨트롤 플레인</b>의 구성요소 — 이 노트의 Spark Standalone 마스터에는 이런 구성이 없고 Master 프로세스가 자원 배분을 직접 함 (<a href="#" class="xref" data-go="s-spark-spark-standalone">6장</a>). 프레임워크 과정에서 다시 다루는 개념.</p>
+    <div class="table-wrap"><table>
+    <thead><tr><th>다른 분야</th><th>내용</th></tr></thead><tbody>
+    <tr><td class="nowrap">블록체인 노드</td><td>서버 한 대로 돌리기 어려울 만큼 연산이 많아, 각 컴퓨터를 네트워크로 연결해 체크·연산하는 구조</td></tr>
+    <tr><td class="nowrap">클러스터 바이러스</td><td>감염된 컴퓨터들을 연결해 하나의 시스템처럼 만든 것 — 해커가 다른 서버를 공격하는 데 이용</td></tr>
+    <tr><td class="nowrap">증상</td><td>CPU·메모리가 갑자기 쓰임 — CPU core를 몰래 사용</td></tr>
+    <tr><td class="nowrap">전파</td><td>링크를 타고 연결되며 주소를 가로채고, 컴퓨터가 아무것도 하지 않을 때 조작해 다른 바이러스를 옮기게 함</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">노드 용어 — 인프라의 노드는 클러스터를 이루는 서버 1대(worker=slave). 개발자의 Node.js·자료구조 노드와 무관. 클러스터 전체 제어·관리는 컨트롤 플레인(Kubernetes)이고, Spark Standalone은 Master 프로세스가 자원 배분을 직접 담당</div>
+
+    <ul class="facts"><li><strong>자원 계산·포트</strong><div>코어·메모리 배분 계산과 포트 표: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-cluster">2장</a></div></li><li><strong>클러스터 기동·운영</strong><div>마스터·워커 기동과 워커 증감: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-standalone">6장</a></div></li><li><strong>작업 제출</strong><div><code>spark-submit</code> 옵션과 자원 실험: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-submit">8장</a></div></li></ul>
+  </section>
+<section class="sec" id="s-spark-spark-cluster">
+    <h2>클러스터 구조·포트·자원 설계</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 마스터 1 + 워커 2 클러스터 구성</p><div class="dg-flow"><div class="dg-node"><h4>① 선행 네트워크</h4><p class="sub">spark-net 먼저 생성</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 마스터 1</h4><p class="sub">7077 · 8080 · 8888</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 워커 2</h4><p class="sub">8081 · 코어·메모리 제한</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 사용자</h4><p class="sub">8080 UI · 8888 Jupyter</p></div></div></div>
+
+    <h3 id="s-spark-spark-cluster-h1">실습 클러스터 사양</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>서버</th><th>호스트 이름</th><th>사양</th><th>역할</th></tr></thead><tbody>
+    <tr><td class="nowrap">Master</td><td><code>spark-master</code></td><td>4core, 8MB(강의 표기 그대로)</td><td>Apache Spark start·stop 담당</td></tr>
+    <tr><td class="nowrap">Worker 서버 1</td><td><code>spark-worker</code></td><td>2core, 4MB</td><td>마스터 호출 시 대기</td></tr>
+    <tr><td class="nowrap">Worker 서버 2</td><td>-</td><td>2core, 4MB</td><td>마스터 호출 시 대기</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>값</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">접속 사용자</td><td><code>sparkuser</code></td><td><a href="#" class="xref" data-go="s-spark-spark-vm-setup">3장</a>에서 두 서버에 같은 이름·같은 그룹으로 생성</td></tr>
+    <tr><td class="nowrap">설치 경로</td><td><code>/opt/spark</code></td><td><a href="#" class="xref" data-go="s-spark-spark-vm-install">4장</a>에서 <code>mv</code>로 정한 이름 — 이후 모든 명령의 기준 경로</td></tr>
+    <tr><td class="nowrap">마스터 IP</td><td><code>192.168.222.2</code></td><td>강의 환경의 IP — 수강생은 각자 서버 IP</td></tr>
+    <tr><td class="nowrap">마스터 URL</td><td><code>spark://192.168.222.2:7077</code></td><td><code>--master</code>와 코드 <code>.master()</code>에 그대로 들어감 (<a href="#" class="xref" data-go="s-spark-spark-submit">8장</a>·<a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-examples">PySpark 7장</a>)</td></tr>
+    <tr><td class="nowrap">합계 코어</td><td>4 + 2 + 2 = 8코어</td><td>클러스터 전체가 쓸 수 있는 코어 — 요청 값이 이 합을 넘으면 연산 불가</td></tr>
+    <tr><td class="nowrap">시연 구성</td><td>마스터 1대 + 워커 1대</td><td>설계는 워커 2대, 시연은 워커 1대로 진행</td></tr>
+    </tbody></table></div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+    <tr><td><strong>계획</strong></td><td>마스터 1개 + 워커 2개. 마스터는 워커로 쓰지 않고 워커끼리 연산, 입력 데이터는 CSV로 연결·실행·분석까지 확인 예정</td></tr>
+    <tr><td><strong>설치 방식</strong></td><td>서버 2대에 직접 설치(계정·SSH 키·hosts·tarball·환경변수·<code>spark-env.sh</code>) → 이 파일 <a href="#" class="xref" data-go="s-spark-spark-vm-setup">3~5·9장</a> / 컨테이너 이미지로 설치(<code>Dockerfile</code>·마스터 기동) → 이 파일 <a href="#" class="xref" data-go="s-spark-spark-image">4·6장</a></td></tr>
+    </tbody></table></div>
+    <h3 id="s-spark-spark-cluster-h2">Master·Worker 역할</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">제어</td><td>마스터에서 Spark를 핸들링(start·stop)</td><td>연산은 워커가 담당 — 워커 1·2가 Spark를 돌리는 구조가 아님</td></tr>
+    <tr><td class="nowrap">워커 프로세스</td><td>워커 머신에서도 <code>start-worker.sh</code>로 Worker 인스턴스를 띄움</td><td>워커 서버에도 프로세스가 있음 — <code>jps</code>로 확인 (<a href="#" class="xref" data-go="s-spark-spark-standalone">6장</a>)</td></tr>
+    <tr><td class="nowrap">접근 방식</td><td>Spark의 메인은 마스터</td><td>마스터에서 돌린다는 접근 자체를 모르고 쓰면 처음부터 잘못된 접근</td></tr>
+    <tr><td class="nowrap">워커 수</td><td>많을수록 처리 자원이 늘어남</td><td>비용도 함께 증가 — 필요한 만큼만 (<a href="#" class="xref" data-go="s-spark-spark-standalone">6장</a> 증감 운영)</td></tr>
+    <tr><td class="nowrap">워커 사양</td><td>마스터보다 낮게(2코어·소용량) 구성하는 경우가 실제로 많음</td><td>워커는 계속 도는 것이 아니라 처리할 때만 붙고 평소는 호출 대기 — 코어·메모리를 마스터와 똑같이 맞추지 않는 구성이 흔함</td></tr>
+    <tr><td class="nowrap">마스터의 겸임</td><td>마스터도 놀고 있으면 워커로 참여 가능</td><td>사용자 접속·웹 서비스로 CPU·메모리를 많이 쓰면 참여 불가 — <code>jps</code>에 Master+Worker로 보임 (<a href="#" class="xref" data-go="s-spark-spark-standalone">6장</a>)</td></tr>
+    </tbody></table></div>
+    
+
+    <h3 id="s-spark-spark-cluster-h3">접속 개념 — 주소를 줘야 분산 처리</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>구분</th><th>동작</th><th>결과</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>python 파일</code></td><td>Python 개발자가 스크립트를 그냥 실행</td><td>로컬 단일 프로세스만 돌고 워커가 있어도 쓰이지 않음 — 분산 처리 안 됨</td></tr>
+    <tr><td class="nowrap">마스터 주소로 제출</td><td><code>spark://192.168.222.2:7077</code>로 던짐</td><td>받자마자 분산 처리, 호출할 때마다 기록·이력이 남아 웹에서 확인 (<a href="#" class="xref" data-go="s-spark-spark-submit">8장</a>)</td></tr>
+    <tr><td class="nowrap">주소를 모르는 경우</td><td>마스터 URL을 코드·명령에 넣지 못함</td><td>로컬 실행으로 떨어져 느려짐 — 처음부터 잘못된 접근</td></tr>
+    <tr><td class="nowrap">마스터 2대 이상</td><td>워커가 붙을 마스터를 지정하는 구조</td><td>한쪽이 부족하면 다른 마스터로 이동 — 예: 마스터 2대·워커 6대를 이쪽·저쪽으로 나눠 붙임</td></tr>
+    <tr><td class="nowrap">7077과 SSH</td><td><code>7077</code>은 마스터 RPC 포트, SSH는 <code>start-all</code>·<code>start-workers</code> 스크립트가 워커를 원격 기동할 때 사용</td><td>분산 시스템 자체가 SSH로 움직이는 것이 아님 — 원격 접속(22)과 작업 통신(7077)의 역할 구분</td></tr>
+    </tbody></table></div>
+
+    <div class="dg">
+      <p class="dg-title">사용자 접속과 Spark 내부 통신</p>
+      <div class="dg-flow">
+        <div class="dg-node"><h4>User Browser</h4><ul><li><span class="port">8080</span> Web UI</li><li><span class="port">8888</span> Jupyter</li></ul></div>
+        <div class="dg-arrow"></div>
+        <div class="dg-node key"><h4>Master</h4><ul><li><span class="port">7077</span> 통신</li><li><span class="port">8080</span> UI</li></ul></div>
+        <div class="dg-arrow">연산·데이터<br>교환</div>
+        <div class="dg-node accent"><h4>Workers</h4><ul><li><span class="port">8081</span> UI</li></ul></div>
+        <div class="dg-arrow"></div>
+        <div class="dg-node"><h4>PySpark</h4><ul><li>Jupyter <span class="port">8888</span></li><li>CSV 분석</li></ul></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>포트</th><th>역할</th><th>메모</th></tr></thead>
+        <tbody>
+          <tr><td class="nowrap">8080</td><td>Spark Master Web UI</td><td>브라우저에서 리눅스 IP:8080</td></tr>
+          <tr><td class="nowrap">7077</td><td>마스터 통신</td><td>막히면 워커 연결 실패</td></tr>
+          <tr><td class="nowrap">8888</td><td>Jupyter·PySpark</td><td>마스터 실행 때 게시</td></tr>
+          <tr><td class="nowrap">8081</td><td>Worker Web UI</td><td>워커 컨테이너에서 사용</td></tr>
+          <tr><td class="nowrap">랜덤</td><td>워커 주소 뒤에 붙는 포트</td><td>워커를 재기동할 때마다 무조건 바뀜 — 주소를 고정해 두면 다음 기동에서 어긋남</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="s-spark-spark-cluster-h4">코어·메모리 배분 계산</h3>
+    <p>하드웨어 정보를 모르고 Spark를 설치하면 안 됨 — 서버 사양이 자원 지정의 기준. 코어·메모리는 환경 설정으로 항상 넣고, 고정값이 아니라 작업마다 유동적으로 바뀜. 환경 설정에서 코어·메모리를 지정하면 그 자원으로 데이터를 처리하겠다는 뜻.</p>
+    <div class="table-wrap"><table>
+    <thead><tr><th>요청 값 (총 8코어: 마스터 4 / 워커 2 / 워커 2)</th><th>실제 동작</th><th>이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">코어 2 + 메모리 2배</td><td>마스터에서 1코어, 워커에서 1코어 사용 — 나머지 워커는 놂</td><td>메모리도 마스터 1 + 워커 1 = 2로 합산</td></tr>
+    <tr><td class="nowrap">코어 6(메모리 6)</td><td>마스터 2코어 + 워커 2코어 + 다른 서버 2코어를 끌어와 합 6코어</td><td>마스터 쪽 E-Core 사용(남는 코어는 다른 서비스용으로 쓰지 않음), 메모리도 각 서버 2씩 = 6</td></tr>
+    <tr><td class="nowrap">가진 자원보다 큰 값</td><td>executor 하나에 요구한 코어·메모리를 담을 워커가 없으면 executor가 뜨지 않아 연산 <b>올스톱</b>(WAITING)</td><td>해결책은 값을 워커 자원 안으로 낮추거나 <b>워커 추가</b>. 전체 코어 상한(<code>--total-executor-cores</code>)은 클러스터보다 크게 잡아도 있는 만큼만 받아 실행</td></tr>
+    <tr><td class="nowrap">무작정 큰 값</td><td>멈춘 상태(사실상 죽음)</td><td>하드웨어를 확인하고 값을 정해야 함</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">코어·메모리 지정 — executor들은 클러스터 전체 코어 합(예: 8) 안에서 나눠 배정. executor 하나에 요구한 코어·메모리를 담을 워커가 없으면 연산 올스톱(WAITING)이고 해결은 값 낮추기·워커 추가. 전체 코어 상한은 크게 잡아도 있는 만큼만 받음. 자원 옵션은 하드웨어 정보를 기준으로 지정</div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+    <tr><td><strong>포트 충돌</strong></td><td>로컬 서버가 같은 호스트 포트를 쓰고 있으면 컨테이너 시작·게시 실패 → 실행 전 점유 확인. 포트 기본값은 설정으로 변경 가능</td></tr>
+    <tr><td><strong>CPU·메모리 제한</strong></td><td>무제한 컨테이너가 호스트 자원을 소진하면 호스트·서비스 정지 가능 → 코어·메모리 지정. 4코어 서버 예: 호스트 OS 몫을 남기고 워커당 1–2코어 고려, 마스터에도 메모리 배분</td></tr>
+    <tr><td><strong>구성안</strong></td><td>A 워커 1개 / B 워커 2개(각 CPU 2코어·메모리 2GB, 합계 4코어·8GB) / C 워커 3개 / D 워커 4개(각 1코어·1GB, 3개로 돌려 보니 버벅여 4개로 바꾼 사례) → 부하·비용을 바탕으로 아키텍트가 설계, 실습자는 정해진 구성대로 구축. 아키텍트가 없는 회사(비용 절감)는 본인이 설계</td></tr>
+    <tr><td><strong>실무 워커 수</strong></td><td>우주·생명과학처럼 대규모 분석을 하는 곳은 워커가 많을수록 유리하지만, 워커 1~2개만 돌려도 규모 있는 회사가 많음 → 비용과 부하를 보고 정함</td></tr>
+    </tbody></table></div>
+    <h3 id="s-spark-spark-cluster-h5">폐쇄망 서버 구축 절차</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>순서</th><th>할 일</th><th>확인·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">① 사양 협의</td><td>서버 구매 시 영업 담당자가 서버 사양을 정리해 인프라 담당자와 협의</td><td>하드웨어 사양이 코어·메모리 배분의 기준</td></tr>
+    <tr><td class="nowrap">② 하드웨어</td><td>전달받은 사양으로 하드웨어 세팅</td><td>설치 전에 실제 사양 확인</td></tr>
+    <tr><td class="nowrap">③ OS 선택</td><td>사용할 OS 결정</td><td>배포판에 따라 패키지·경로가 달라짐</td></tr>
+    <tr><td class="nowrap">④ IP 확인</td><td>서버 IP 확인</td><td>이후 모든 접속·설정의 기준 주소</td></tr>
+    <tr><td class="nowrap">⑤ 원격 접속</td><td>원격 접속해 필요한 것 설치</td><td>설치 후 포트 개방과 IP 재확인이 이어짐</td></tr>
+    <tr><td class="nowrap">⑥ 포트 확인</td><td>설치한 서비스의 포트를 열고 IP를 다시 체크</td><td>포트가 막히면 클라이언트 접속 실패(같은 장 포트 표)</td></tr>
+    </tbody></table></div>
+
+    <div class="dg-bar warn">Spark 포트 — 7077=마스터 통신(막히면 워커 연결 실패), 8080=마스터 UI, 8081=워커 UI, 8888=Jupyter. 워커 자원은 호스트 OS 몫을 남기고 코어·메모리를 지정</div>
+  
+
+  </section>
+<div class="sn-part" id="s-spark-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">설치와 환경 구성</p></div>
+<section class="sec" id="s-spark-spark-vm-setup">
+    <h2>서버 2대 준비: 계정·SSH 키·hosts</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — sparkuser와 이름 통신 준비</p><div class="dg-flow"><div class="dg-node"><h4>① 계정</h4><p class="sub">useradd sparkuser · wheel</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 키 생성</h4><p class="sub">ssh-keygen -t rsa -b 3072</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ hosts</h4><p class="sub">마스터·워커 IP 2줄</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 키 전송</h4><p class="sub">자기 서버 먼저</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 이름 접속</h4><p class="sub">IP 대신 이름</p></div></div><p class="dg-foot">계정·그룹은 두 서버에 똑같이, 키는 각 서버가 자기 서버에서 생성 → hosts 이름으로 서로 접속되는 것이 클러스터의 출발점</p></div>
+
+    <h3 id="s-spark-spark-vm-setup-h1">실습 환경</h3>
+    <p>가상 호스트(버추얼 호스트) 서버 2대 — 마스터·워커. 시작 전에 <b>각자 자기 리눅스 IP를 정확히 아는 것</b>이 가장 중요한 전제.</p>
+    <div class="table-wrap"><table>
+    <thead><tr><th>구분</th><th>값</th><th>주의·이유</th></tr></thead><tbody>
+    
+    <tr><td class="nowrap">워커 서버</td><td>이름 <code>spark-worker</code>, IP <code>192.168.222.3</code></td><td>마스터·워커 두 대 모두 같은 작업을 반복</td></tr>
+    <tr><td class="nowrap">계정</td><td><code>root</code>(설치·hosts 수정) → <code>sparkuser</code>(Spark 전용 일반 사용자: 키·환경변수·환경설정)</td><td>root로 하면 안 되는 작업(사용자별 설정)은 sparkuser로</td></tr>
+    <tr><td class="nowrap">설치 버전</td><td>Spark <code>3.5.9</code>(bin-hadoop3), Java <code>17</code>(OpenJDK, 이미 설치된 상태), Scala <code>2.12.18</code></td><td>Scala·JDK 값은 <code>spark-submit --version</code> 출력에서 확인</td></tr>
+    <tr><td class="nowrap">Spark 포트</td><td><code>7077</code> 마스터 / <code>8080</code> Master WEB UI / <code>8081</code> Worker WEB UI</td><td>포트 역할 비교: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-cluster">2장</a>. <code>8888</code>은 Jupyter(<a href="#" class="xref" data-go="s-spark-spark-cluster">2장</a>)</td></tr>
+    <tr><td class="nowrap">SSH 포트</td><td>두 서버 모두 <code>22</code></td><td>실무에서는 서버마다 다르게 설정 — 그때는 <code>ssh-copy-id -p 포트</code>처럼 포트를 함께 지정</td></tr>
+    <tr><td class="nowrap">선행 지식</td><td><code>useradd</code>·<code>su</code>·<code>chown</code>·<code>find</code>·<code>tar</code>·<code>ssh</code></td><td>계정: <a href="#" class="xref" data-open="linux|s-linux-sec-useradd">Linux 9장</a> / 권한: <a href="#" class="xref" data-open="linux|s-linux-sec-perm">Linux 11장</a> / 아카이브: <a href="#" class="xref" data-open="linux|s-linux-sec-archive">Linux 8장</a> / SSH 키: <a href="#" class="xref" data-open="linux|s-linux-sec-sync">Linux 16장</a> / 검색: <a href="#" class="xref" data-open="linux|s-linux-sec-find">Linux 7장</a></td></tr>
+    </tbody></table></div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>순서</th><th>작업</th><th>누가</th></tr></thead><tbody>
+    <tr><td class="nowrap">1</td><td><code>sparkuser</code> 사용자·그룹 만들기</td><td>root</td></tr>
+    <tr><td class="nowrap">2</td><td><code>sparkuser</code>로 SSH 키 생성</td><td>sparkuser</td></tr>
+    <tr><td class="nowrap">3</td><td><code>/etc/hosts</code>에 마스터·워커 IP·이름 등록</td><td>root</td></tr>
+    <tr><td class="nowrap">4</td><td><code>ssh-copy-id</code>로 키 전송 → 이름만으로 접속 확인</td><td>sparkuser</td></tr>
+    <tr><td class="nowrap">5</td><td><code>/opt</code>에 Spark 내려받기·압축 해제·이름 변경</td><td>root</td></tr>
+    <tr><td class="nowrap">6</td><td>소유권을 sparkuser로 변경(<code>chown -R</code>)</td><td>root</td></tr>
+    <tr><td class="nowrap">7</td><td><code>~/.bashrc</code>에 환경변수 추가 → <code>source</code> 적용</td><td>sparkuser</td></tr>
+    <tr><td class="nowrap">8</td><td><code>spark-submit --version</code>으로 확인</td><td>sparkuser</td></tr>
+    <tr><td class="nowrap">9</td><td><code>spark-env.sh</code>·<code>workers</code> 템플릿 복사 후 설정(마스터)</td><td>sparkuser</td></tr>
+    <tr><td class="nowrap">10</td><td>설정 파일 2개를 워커로 <code>scp</code> 전송(마스터)</td><td>sparkuser</td></tr>
+    <tr><td class="nowrap">11</td><td><code>start-all.sh</code>로 클러스터 실행 → 웹 UI 확인(마스터)</td><td>sparkuser</td></tr>
+    <tr><td class="nowrap">12</td><td><code>stop-all.sh</code>로 종료(마스터)</td><td>sparkuser</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-vm-setup-h2">사용자·그룹 만들기</h3>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · root · 두 서버 모두]</span>
+useradd sparkuser             <span class="c"># Spark 전용 일반 사용자 생성 (홈 /home/sparkuser 함께 생성)</span>
+passwd sparkuser              <span class="c"># 비밀번호 설정 — 없으면 키 전송·로그인 불가</span>
+usermod -aG wheel sparkuser   <span class="c"># wheel(관리자 그룹) 추가, -aG=기존 보조 그룹 유지한 채 추가</span>
+su sparkuser                  <span class="c"># root → sparkuser 전환 (두 서버 모두)</span>
+<span class="c"># [마스터·워커 공통 · sparkuser]</span>
+cd /home/sparkuser            <span class="c"># 홈으로 이동</span>
+pwd                           <span class="c"># 두 서버의 경로가 같은지 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">두 서버 동일</td><td>마스터·워커에 같은 이름·같은 그룹 설정으로 계정 생성</td><td>한쪽만 만들면 이후 키·설정 전송·클러스터 연결 단계에서 실패</td></tr>
+    <tr><td class="nowrap">그룹까지 동일</td><td><code>wheel</code> 추가 여부까지 맞춤</td><td>계정 이름만 같고 권한이 다르면 서버마다 실행 결과가 달라짐</td></tr>
+    <tr><td class="nowrap">홈 경로</td><td><code>/home/sparkuser</code></td><td>두 서버의 경로가 같아야 <code>scp</code> 목적지·<code>.bashrc</code> 작업을 같은 명령으로 처리</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-vm-setup-h3">SSH 키 생성</h3>
+    <ul class="facts"><li><strong>키 인증 원리</strong><div>공개 키·개인 키·<code>authorized_keys</code>·<code>known_hosts</code>의 동작과 <code>ssh-keygen</code>·<code>ssh-copy-id</code> 일반 절차: <a href="#" class="xref" data-open="linux|s-linux-sec-sync">Linux 16장</a> — 이 장은 클러스터에서 달라지는 점만</div></li></ul>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · sparkuser · 각 서버에서 자기 키]</span>
+ssh-keygen -t rsa -b 3072   <span class="c"># RSA 방식(-t), 3072비트(-b) 키 생성</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">생성 위치</td><td><b>각 서버가 자기 서버에서</b> sparkuser로 생성</td><td>마스터에서 만든 키를 워커에 복사해 주는 방식이 아님 — 서버마다 자기 개인 키·공개 키 쌍 필요</td></tr>
+    <tr><td class="nowrap">비트 수</td><td><code>-b 3072</code> (화면 입력값은 <code>4090</code>)</td><td>RSA는 최소 1024비트이고 기본값 3072비트(3072면 충분), 관례값 3072 또는 4096. 4090은 비표준 값이라 3072·4096으로 생성 (출처: man ssh-keygen)</td></tr>
+    <tr><td class="nowrap">패스프레이즈</td><td>첫 생성 때 지정 (값은 기록하지 않음)</td><td>키 파일 자체를 보호하는 암호. 생성 후 질문에 답하면 <code>~/.ssh/id_rsa</code>·<code>id_rsa.pub</code> 생성</td></tr>
+    <tr><td class="nowrap">재생성</td><td>질문이 나오면 <b>Enter만</b> 계속 입력, <code>overwrite?</code>가 나올 때만 <code>y</code></td><td>패스프레이즈를 비우고 다시 만들 때의 절차 — 아무 값도 넣지 않음</td></tr>
+    <tr><td class="nowrap">실수 사례</td><td>먼저 만들어 둔 키로 접속이 안 되다가 다시 만들자 바로 작동</td><td>키는 지우고 다시 만들어도 됨 — 원인을 찾느라 시간을 쓰기 전에 재생성이 빠름</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-vm-setup-h4">키 전송 (ssh-copy-id)</h3>
+    <p>Spark가 마스터·워커를 IP가 아닌 이름으로 찾아야 하므로 <code>/etc/hosts</code> 등록(아래)과 키 배포가 한 쌍. hosts가 등록된 상태에서 키가 서로 오갈 수 있음. 순서는 <b>자기 서버 먼저 → 상대 서버</b>.</p>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · 워커에서도 sparkuser로 똑같이 실행]</span>
+ssh-copy-id sparkuser@spark-master   <span class="c"># 자기 서버에 내 공개 키 등록 (자기 자신도 키 인증 대상)</span>
+ssh-copy-id sparkuser@spark-worker   <span class="c"># 상대 서버 sparkuser의 authorized_keys에 공개 키 추가</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>화면</th><th>의미</th><th>다음 조치</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>Continue connecting (yes/no)?</code></td><td>그 서버에 처음 접속해 호스트 키를 모르는 상태</td><td><code>yes</code> 입력 → 이어서 비밀번호 입력. 한 번 넣으면 이후엔 키로 접속</td></tr>
+    <tr><td class="nowrap"><code>Number of key(s) added: 1</code></td><td>공개 키 1개가 등록됨</td><td>정상 전송 — 이 문구가 확인 기준</td></tr>
+    <tr><td class="nowrap"><code>[spark-master]:9022</code> 표시</td><td>예전에 다른 포트로 접속한 기록(<code>known_hosts</code>)이 함께 보임</td><td>이번 접속은 22번 — 예전 기록 때문에 실패한 것은 아님</td></tr>
+    <tr><td class="nowrap">비밀번호를 계속 물음</td><td>키 등록 실패(패스워드 로그인 상태)</td><td>키 생성 위치·계정·<code>authorized_keys</code> 확인 후 재전송</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-vm-setup-h5">이름으로 접속 확인</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser]</span>
+ssh sparkuser@spark-worker   <span class="c"># IP 대신 /etc/hosts에 등록한 이름으로 워커 접속</span>
+exit                         <span class="c"># 접속 종료, 원래 서버로 복귀</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <p><code>/etc/hosts</code>에 등록해 두면 <b>IP 대신 이름만</b> 넣어도 해당 IP 서버로 접속 — 이름이 주소의 별칭 역할. 비밀번호를 묻지 않고 프롬프트가 뜨면 키 인증까지 정상.</p>
+
+    <h3 id="s-spark-spark-vm-setup-h6">hosts 설정 (/etc/hosts)</h3>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · /etc/hosts 파일 안 · root · 두 서버 모두]</span>
+<span class="c"># 기존 두 줄(127.0.0.1 localhost …, ::1 localhost …)은 손대지 않고 그 아래에 추가</span>
+<span class="c"># 형식: IP 한 칸 띄우고 이름</span>
+192.168.222.2 spark-master
+192.168.222.3 spark-worker</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · root]</span>
+vi /etc/hosts   <span class="c"># root로 편집 (두 서버 모두 root로 전환해서 진행)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">이름</td><td>앞서 바꿔 둔 호스트네임과 맞춤(<code>spark-master</code>·<code>spark-worker</code>)</td><td>이름이 어긋나면 <code>workers</code> 파일·<code>SPARK_MASTER_HOST</code>와 연결되지 않음</td></tr>
+    
+    <tr><td class="nowrap">양쪽 등록</td><td>마스터·워커 두 서버 모두 같은 두 줄 입력</td><td>한쪽에만 있으면 그 방향 통신만 실패</td></tr>
+    <tr><td class="nowrap">적용</td><td>저장하면 끝, 재시작(restart) 불필요</td><td>파일을 읽을 때마다 조회 — 서비스 재시작과 무관</td></tr>
+    <tr><td class="nowrap">위험</td><td>처음 만지는 파일이라 신중히 편집</td><td>잘못 수정하면 이름 접속뿐 아니라 서버 접속 자체가 안 될 수 있음</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">/etc/hosts — 두 서버 모두에 같은 두 줄, 127.0.0.1·::1 기존 줄은 유지. 저장만으로 적용되고 재시작 불필요. 이름은 호스트네임과 일치, IP는 각자 자기 서버</div>
+
+    <h3 id="s-spark-spark-vm-setup-h7">클라우드(VPC)에서의 전제</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>구분</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">같은 VPC</td><td>AWS·GCP에서도 <b>같은 VPC 안</b>의 서버끼리는 사설 IP로 Spark 통신 가능</td><td>마스터·워커가 같은 네트워크 그룹에 있어야 하는 조건이 VPC</td></tr>
+    <tr><td class="nowrap">다른 VPC</td><td>VPC 피어링(VPC Peering)을 만들면 서로 다른 VPC도 사설 IP로 통신</td><td>피어링 없이 다른 VPC에 있는 서버는 사설 IP 직접 통신 불가 (출처: AWS VPC Peering 문서)</td></tr>
+    </tbody></table></div>
+    <ul class="facts"><li><strong>자세한 실습</strong><div>계정·그룹 관리: <a href="#" class="xref" data-open="linux|s-linux-sec-useradd">Linux 9장</a> / <code>su</code>·wheel: <a href="#" class="xref" data-open="linux|s-linux-sec-perm">Linux 11장</a> / SSH 키 인증 원리·<code>rsync</code>: <a href="#" class="xref" data-open="linux|s-linux-sec-sync">Linux 16장</a> / 컨테이너 네트워크로 같은 클러스터 구성: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-image">4·6장</a></div></li></ul>
+  
+
+  </section>
+<section class="sec" id="s-spark-kx-install">
+    <h2>Spark 설치 — tarball 직접 설치와 Docker 이미지</h2>
+<span id="s-spark-spark-vm-install"></span><h3 id="s-spark-kx-install-h1">Spark tarball 설치: 다운로드·전송·압축 해제·소유권 <span class="sn-env">VM</span></h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — /opt에 설치하고 sparkuser 소유로</p><div class="dg-flow"><div class="dg-node"><h4>① /opt</h4><p class="sub">root 소유 → 설치도 root</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 다운로드</h4><p class="sub">383M 바이너리</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 전송</h4><p class="sub">워커 → 마스터</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 해제·이름</h4><p class="sub">tar -xvzf → spark</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 소유권</h4><p class="sub">sparkuser로</p></div></div></div>
+
+    <h3 id="s-spark-kx-install-h2">/opt 디렉토리 <span class="sn-env">VM</span></h3>
+    <p>리눅스의 <b>OPT = 선택(optional) 패키지</b>를 설치하는 디렉토리. 서드파티·애플리케이션 설치 공간이고, <code>/</code> 최상위 바로 아래라 <b>root 소유</b> — 일반 사용자(sparkuser)는 쓰기 접근 불가. 그래서 설치는 root로.</p>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · sparkuser]</span>
+ls -al /opt   <span class="c"># 소유자 확인 — root 소유라 sparkuser는 쓸 수 없음</span>
+exit          <span class="c"># sparkuser에서 나와 root로 복귀</span>
+<span class="c"># [마스터·워커 공통 · root]</span>
+cd /opt       <span class="c"># 설치 위치로 이동 (두 서버 모두)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">/opt와 /tmp</td><td><code>/opt</code>는 패키지·앱을 설치하는 곳, <code>/tmp</code>는 임시 파일 공간</td><td>설치 대상은 <code>/opt</code> — 재부팅·정리 정책에 지워지지 않는 위치</td></tr>
+    <tr><td class="nowrap">소유자</td><td><code>root:root</code></td><td>일반 사용자 설치가 막히는 이유 — 설치·소유권 변경은 root, 이후 설정은 sparkuser</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-install-h3">배포본 고르기 <span class="sn-env">VM</span></h3>
+    <p>Apache Spark 사이트 Downloads에서 Spark <code>3.5.9</code> 선택 → "Choose a package type"에서 <code>bin-hadoop3</code> 계열. <b>300MB 이상</b> 파일이 바이너리 배포본(선택값 <code>spark-3.5.9-bin-hadoop3.tgz</code> 383MB)이고, 30MB대 파일은 소스(source) 배포본이라 설치용이 아님.</p>
+    <div class="table-wrap"><table>
+    <thead><tr><th>파일 (다운로드 페이지)</th><th>크기</th><th>성격</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>spark-3.5.9-bin-hadoop3.tgz</code></td><td>383M</td><td>바이너리 배포본 — 이 실습에서 받는 파일</td></tr>
+    <tr><td class="nowrap">bin-hadoop3-scala2.13</td><td>391M</td><td>Scala 2.13 빌드 바이너리</td></tr>
+    <tr><td class="nowrap">bin-without-hadoop</td><td>300M</td><td>Hadoop 없이 쓰는 바이너리</td></tr>
+    <tr><td class="nowrap"><code>spark-3.5.9.tgz</code></td><td>34MB</td><td>소스 배포본 — 압축을 풀면 빌드가 필요해 설치용이 아님</td></tr>
+    <tr><td class="nowrap">pyspark</td><td>303M</td><td>PySpark 전용 배포본</td></tr>
+    </tbody></table></div>
+    <p><strong>받는 방법</strong> — 공식 다운로드 페이지 대신 <b>아카이브 주소</b> <code>https://archive.apache.org/dist/spark/spark-3.5.9/</code>를 쓰면 빠름(300Mbps). 아카이브에는 0.x부터 4.2까지 모든 버전과 Kubernetes 버전이 있고 그룹 아이디가 maven 형태. 파일 링크에서 마우스 오른쪽 → 링크 주소 복사.</p>
+
+    <h3 id="s-spark-kx-install-h4">wget 다운로드와 실패 사례 <span class="sn-env">VM</span></h3>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · root · /opt]</span>
+wget &lt;링크&gt;   <span class="c"># URL의 파일 다운로드 (붙여넣기는 Shift+Insert)</span>
+ls -al        <span class="c"># 파일 생성 여부·크기 확인 (필수 — 크기가 이상하면 다음 단계 무의미)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · root · /opt]</span>
+tar -xvzf spark-3.5.9-bin-hadoop3.tgz   <span class="c"># 받은 파일의 압축 해제 시도</span>
+<span class="c"># 실행 결과 (에러)</span>
+gzip: stdin: not in gzip format
+tar: Error is not recoverable</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">원인</td><td>처음 복사한 <code>.../dyn/closer.lua/spark/spark-3.5.9/spark-3.5.9-bin-hadoop3.tgz</code> 링크가 파일이 아닌 <b>미러 선택 HTML 페이지</b>를 내려받음</td><td>wget 응답이 text/html 약 21KB — <code>ls -al</code>에서 파일 크기가 약 21K인 것으로 확인. gzip 형식이 아니라는 tar 에러와 일치</td></tr>
+    <tr><td class="nowrap">해결 방향</td><td>파일을 직접 주는 링크(<code>action=download</code> 형식) 또는 아카이브 주소 사용</td><td>미러 선택 페이지는 지역 미러로 안내하는 HTML이라 tar가 풀 수 없음</td></tr>
+    <tr><td class="nowrap">효과 없던 시도</td><td>옵션 순서 변경(<code>xfz</code> → <code>xzf</code>), <code>dnf update</code>(마스터 121개·워커 99개 패키지 업데이트)</td><td>파일 자체가 HTML이므로 옵션·패키지 상태와 무관 — 실패 원인을 파일로 먼저 좁히는 것이 순서</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-install-h5">다시 받기와 서버 간 전송 (scp) <span class="sn-env">VM</span></h3>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · root · /opt]</span>
+rm spark-3.5.9-bin-hadoop3.tgz   <span class="c"># 잘못 받아 둔 작은(21K) HTML 파일 삭제</span>
+<span class="c"># [워커 · root · /opt]</span>
+<span class="c"># 아카이브 주소로 383MB 정상 배포본 다운로드</span>
+wget https://archive.apache.org/dist/spark/spark-3.5.9/spark-3.5.9-bin-hadoop3.tgz
+<span class="c"># 긴 파일명을 spark.tgz로 줄여 이후 명령을 짧게</span>
+mv spark-3.5.9-bin-hadoop3.tgz spark.tgz</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <p>서버 속도 때문에 <b>최종 다운로드는 워커에서만</b> 하고 <b>마스터는 워커에서 scp로 받음</b> — 두 서버가 동시에 383MB를 받으면 회선을 나눠 써 느려짐.</p>
+    <div class="code"><pre><code><span class="c"># [워커 · root · /opt]</span>
+<span class="c"># 워커 → 마스터 sparkuser 홈으로 전송 (-P 대문자 = ssh 포트)</span>
+scp -P 22 spark.tgz sparkuser@spark-master:/home/sparkuser/
+<span class="c"># [마스터 · root]</span>
+mv /home/sparkuser/spark.tgz /opt   <span class="c"># 전송받은 파일을 설치 위치 /opt로 이동</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">scp 형식</td><td><code>사용자ID@서버주소:목적지디렉토리</code></td><td>서버주소는 <code>/etc/hosts</code>에 등록한 이름 사용, 비밀번호 입력 후 전송. <code>ssh</code> 프로토콜로 서버 간 파일을 바로 전송</td></tr>
+    <tr><td class="nowrap">실수 사례</td><td>root로 <code>/opt</code>에 바로 전송(<code>root@spark-master:/opt</code>)은 IP로 바꿔도 실패</td><td>root 원격 접속 설정을 바꾸는 것은 보안상 좋지 않아 변경하지 않음 → sparkuser 홈으로 받은 뒤 root가 <code>/opt</code>로 이동</td></tr>
+    <tr><td class="nowrap">결과</td><td>383MB가 5초 만에 전송(74.4MB/s)</td><td>같은 가상 네트워크라 이 속도 — 실무 회선에서는 훨씬 오래 걸림</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-install-h6">압축 해제·이름 변경·소유권 <span class="sn-env">VM</span></h3>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · root · /opt]</span>
+tar -xvzf spark.tgz                 <span class="c"># gzip 압축 tar 해제 (x 풀기 / v 과정 출력 / z gzip / f 파일 지정)</span>
+ls -al                              <span class="c"># spark-3.5.9-bin-hadoop3 디렉토리 생성 확인</span>
+mv spark-3.5.9-bin-hadoop3 spark     <span class="c"># 이름이 길어 /opt/spark로 단순화 (이후 모든 경로가 이 이름 기준)</span>
+chown -R sparkuser:sparkuser spark  <span class="c"># 하위 포함(-R) 소유자·그룹을 sparkuser로 변경</span>
+ls -al                              <span class="c"># spark 및 하위 파일 소유자가 sparkuser인지 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">확장자</td><td><code>.tgz</code>와 <code>.tar.gz</code>는 같은 형식의 다른 표기</td><td>풀 때 옵션은 <code>xvzf</code> — <code>z</code>가 gzip을 뜻함</td></tr>
+    <tr><td class="nowrap">옵션 없이 풀기</td><td>GNU tar 1.15 이후는 압축 형식을 자동 인식해 <code>-z</code> 없이 <code>tar -xf</code>로도 gzip 해제</td><td>앞서 실패한 원인은 옵션이 아니라 받은 파일이 HTML이었기 때문(위 실패 사례). <code>xf</code>·<code>xvzf</code> 어느 쪽이든 정상 파일은 풀림</td></tr>
+    <tr><td class="nowrap">소유자가 apink로 보일 때</td><td><code>ls -al</code>에서 디렉토리 소유자가 <code>apink</code>로 표시됨</td><td>root로 tar를 풀면 아카이브에 기록된 소유자 정보(UID)가 그대로 적용되는 것이 기본 동작 — UID에 대응하는 계정이 apink로 표시된 것. 아카이브의 UID 자체는 확인하지 못함</td></tr>
+    <tr><td class="nowrap">변경 확인</td><td><code>spark</code> 디렉토리·하위 파일 전부 sparkuser</td><td>다른 소유자로 남아 있으면 sparkuser가 설정 파일을 고치거나 실행하지 못해 이후 단계가 꼬임</td></tr>
+    <tr><td class="nowrap">단계 완료</td><td>여기까지가 설치(압축 해제) 완료</td><td>설치만으로는 실행되지 않음 → 다음은 환경변수(<a href="#" class="xref" data-go="s-spark-spark-vm-env">5장</a>)</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">설치 후 소유권 — <code>chown -R sparkuser:sparkuser /opt/spark</code>를 두 서버 모두에서 실행. 소유자가 root나 다른 계정으로 남으면 sparkuser가 <code>conf</code> 수정·스크립트 실행 불가. 설치는 root, 사용은 sparkuser</div>
+    <ul class="facts"><li><strong>자세한 실습</strong><div><code>tar</code> 옵션·gzip: <a href="#" class="xref" data-open="linux|s-linux-sec-archive">Linux 8장</a> / <code>chown -R</code>·권한: <a href="#" class="xref" data-open="linux|s-linux-sec-perm">Linux 11장</a> / <code>wget</code>·패키지: <a href="#" class="xref" data-open="linux|s-linux-sec-package">Linux 13장</a> / 컨테이너에 같은 설치를 Dockerfile로: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-image">4장</a></div></li></ul>
+  
+
+  <span id="s-spark-spark-image"></span><h3 id="s-spark-kx-install-h7">[컨테이너] Spark 3.5.3 이미지: Dockerfile 작성·빌드·검증 <span class="sn-env">컨테이너</span></h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — Spark를 이미지에 미리 설치</p><div class="dg-flow"><div class="dg-node"><h4>① 기존 파일 백업</h4><p class="sub">mv Dockerfile Dockerfile_backup</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 베이스 점검</h4><p class="sub">java -version → 없음이 정상</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ Dockerfile</h4><p class="sub">Java 17 · Spark 3.5.3</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 빌드</h4><p class="sub">docker build -t spark-rocky9:3.5.3 .</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>⑤ 검증</h4><p class="sub">java -version · python3 --version</p></div></div></div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+    <tr><td><strong>선행 작업</strong></td><td>마스터·워커·Jupyter가 이름으로 통신할 사용자 정의 네트워크 <code>spark-net</code>을 먼저 생성 → 자세한 실습: <a href="#" class="xref" data-open="docker|s-docker-docker-network">Docker 7장</a></td></tr>
+    <tr><td><strong>구축 순서</strong></td><td><ul><li>① 전용 네트워크 생성 → ② Dockerfile 작성·이미지 빌드·검증 → ③ 마스터 컨테이너 기동·확인 → ④ 워커 2개 추가</li><li>컨테이너 3개 구성(마스터 1 + 워커 2), 마스터를 먼저 올려야 워커를 붙일 수 있음</li></ul></td></tr>
+    <tr><td><strong>실습 환경</strong></td><td><ul><li>Rocky 9 VM 호스트 전용 IP <code>192.168.222.5</code>, PuTTY 접속, 작업 경로 <code>/root/docker</code></li></ul></td></tr>
+    <tr><td><strong>기존 파일</strong></td><td>이전 용도의 Dockerfile → <code>Dockerfile_backup</code>으로 이름 변경 후 새 <code>Dockerfile</code> 작성</td></tr>
+    <tr><td><strong>베이스 점검 결과</strong></td><td><ul><li><code>java -version</code> → Java 없음이 정상 (Java 11이 있어도 17 설치)</li><li><code>/etc/ssh/sshd_config</code> 있음 → SSH 추가 설치 불필요</li><li><code>/etc/vsftpd</code> 유지, httpd 설치됨, nginx·MySQL 등 DB 없음</li></ul></td></tr>
+    <tr><td><strong>이미지화 이유</strong></td><td>Dockerfile = 이미지 정의, Spark 설치는 빌드 과정에서 진행 → OS 컨테이너에 매번 직접 설치하지 않고 Spark 이미지로 재사용, 실무는 Docker Hub에 올려 버전 관리</td></tr>
+    </tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+cd /root/docker
+mv Dockerfile Dockerfile_backup                      <span class="c"># 기존 파일 보존 + 새 기본 파일명 확보</span>
+ls -al                                               <span class="c"># 이름 변경 확인</span>
+docker run --rm -it mzleejh/apink_rocky:9 /bin/bash  <span class="c"># 임시 컨테이너에서 베이스 점검 (--rm: 나오면 삭제)</span>
+exit                                                 <span class="c"># 점검 후 임시 컨테이너 종료·삭제</span>
+
+<span class="c"># [호스트 리눅스 · /root/docker/Dockerfile 파일 안]</span>
+<span class="c"># 기반 OS 이미지 (각자 만든 Rocky 9 이미지)</span>
+<span class="c"># FROM·RUN·ENV·WORKDIR·CMD 지시어의 일반 의미·문법: <a href="#" class="xref" data-open="docker|s-docker-image-dockerfile">Docker 3장</a> — 아래 주석은 Spark 구성에 필요한 값·이유만</span>
+FROM mzleejh/apink_rocky:9
+<span class="c"># -y 자동 승인 / --allowerasing: 의존성 충돌 시 기존 패키지 제거·교체 허용 (Rocky 9의 curl-minimal ↔ curl 충돌 사례)</span>
+<span class="c"># java-17-openjdk-devel: Java 17 + 개발 도구 javac / curl·tar: 다운로드·압축 해제 / python3·python3-pip: PySpark·Jupyter용</span>
+<span class="c"># 여러 줄은 역슬래시로 연결, &amp;&amp; 앞뒤 공백 / dnf clean all: 캐시 정리로 이미지 크기 감소</span>
+RUN dnf install -y --allowerasing java-17-openjdk-devel \
+ curl tar python3 python3-pip &amp;&amp; dnf clean all
+<span class="c"># Java 설치 경로 (설치 후 /usr/lib/jvm 아래에서 찾아 확인하는 값)</span>
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+<span class="c"># 받을 배포본 선택값 (버전을 바꿀 때는 이 값만 바꿔 URL 관리)</span>
+ENV SPARK_VERSION=3.5.3
+ENV HADOOP_VERSION=3
+<span class="c"># Spark 설치 경로</span>
+ENV SPARK_HOME=/opt/spark
+<span class="c"># Spark·Java의 bin을 PATH에 추가 → 어느 경로에서나 실행. ENV 이름=값은 등호 주변을 붙여 씀</span>
+ENV PATH=$SPARK_HOME/bin:$JAVA_HOME/bin:$PATH
+<span class="c"># 아카이브를 받아(curl -sL) 파이프로 압축 해제 (x 풀기, z gzip, -C 대상 경로) → spark-3.5.3-bin-hadoop3를 /opt/spark로 이동</span>
+<span class="c"># ${변수}: 뒤에 다른 글자가 이어질 때 변수 경계 표시 (독립 변수는 $변수)</span>
+RUN curl -sL https://archive.apache.org/dist/spark/spark-${SPARK_VERSION}/spark-${SPARK_VERSION}-bin-hadoop${HADOOP_VERSION}.tgz | tar -xz -C /opt/ &amp;&amp; mv /opt/spark-${SPARK_VERSION}-bin-hadoop${HADOOP_VERSION} $SPARK_HOME
+<span class="c"># 컨테이너 기본 작업 경로</span>
+WORKDIR $SPARK_HOME</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+    <tr><td><strong>Java 버전</strong></td><td>Spark 3.5.3은 Java 8·11·17 지원 → Java 11이 반드시 오류를 내는 것은 아님, 이 구성은 17 선택 (출처: Spark 3.5.3 문서)</td></tr>
+    <tr><td><strong>패키지 설치 옵션</strong></td><td><ul><li><code>--allowerasing</code>: 충돌하는 기존 패키지를 제거·교체하고 필요한 의존 패키지까지 함께 설치 — 게임 실행 전 Visual C++ 런타임처럼 선행 프로그램이 없으면 설치가 에러로 멈추는 상황을 Docker가 대신 정리</li><li><code>curl</code>·<code>tar</code>는 이미 있으면 삭제 없이 업그레이드됨</li></ul></td></tr>
+    <tr><td><strong>javac 포함</strong></td><td><code>java-17-openjdk-devel</code> = JDK 전체(컴파일러 <code>javac</code> 포함). <code>java-17-openjdk</code>(JRE)만 넣으면 <code>javac</code>가 없어 검증 단계에서 실패 → 패키지명은 <code>dnf search java-17</code>로 찾아 기입</td></tr>
+    <tr><td><strong>ENV 작성</strong></td><td><ul><li><code>SPARK_VERSION</code>은 Spark 배포판에 실제로 있는 버전만 — 다운로드 사이트에서 확인 후 기입</li><li><code>SPARK_HOME</code>은 홈 디렉터리 아래도 가능하지만 선택 패키지 공간 <code>/opt</code>에 고정</li><li>변수 이름은 알아볼 수 있게 짧게 써도 되고 값이 중요, <code>이름=값</code> 사이 공백 금지</li></ul></td></tr>
+    <tr><td><strong>아카이브 URL 찾기</strong></td><td>Spark 다운로드 페이지 → Archived releases → 3.5.3 선택 (최신 목록의 더 높은 버전과 구분) → 버전 폴더의 <code>spark-3.5.3-bin-hadoop3.tgz</code> 링크로 URL 작성 → 버전 숫자는 <code>${SPARK_VERSION}</code>·<code>${HADOOP_VERSION}</code>으로 치환</td></tr>
+    <tr><td><strong>작성 요령</strong></td><td><code>vi</code>에서 <code>set number</code>로 행 번호 표시, 터미널 붙여넣기는 Shift+Insert</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">Spark Dockerfile — <code>--allowerasing</code>=충돌 패키지 교체 허용(curl-minimal↔curl), <code>-devel</code>=javac 포함, <code>${변수}</code>=문자열 뒤 경계 표시, <code>tar -xz -C</code>=gzip 풀어 대상 경로로. 설치를 이미지에 넣어 재사용</div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · /root/docker]</span>
+docker build -t spark-rocky9:3.5.3 .                <span class="c"># 현재 경로 Dockerfile로 이름:버전 이미지 빌드</span>
+docker images                                        <span class="c"># 이미지 목록·크기 확인</span>
+docker run --rm spark-rocky9:3.5.3 java -version     <span class="c"># Java 런타임 확인</span>
+docker run --rm spark-rocky9:3.5.3 javac -version    <span class="c"># 컴파일러 확인</span>
+docker run --rm spark-rocky9:3.5.3 python3 --version <span class="c"># Python 3 확인 (python -V는 실행 파일이 없어 오류)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+    <tr><td><strong>빌드 진행</strong></td><td>빌드 중에는 다른 작업을 하지 않고 결과를 기다림 → 이미지 목록에 결과가 없으면 빌드 실패</td></tr>
+    <tr><td><strong>태그·크기</strong></td><td><ul><li><code>-t</code> 태그 = 이미지명 <code>spark-rocky9</code> + Spark 버전 <code>3.5.3</code></li><li>실습 결과 약 2.73GB (CONTENT SIZE 932MB), 베이스는 1.55GB</li><li>이미지가 안 보이면 빌드 실패 확인</li></ul></td></tr>
+    <tr><td><strong>정상 출력</strong></td><td><ul><li>Java <code>openjdk 17.0.21</code>, javac <code>17.0.21</code>(javac의 c = compiler), Python <code>3.9.25</code> (실습 출력값)</li><li><code>python -V</code>는 실행 파일이 없어 오류 → <code>python3</code>으로 확인</li></ul></td></tr>
+    <tr><td><strong>검증 실패 시</strong></td><td>컨테이너에서 반복 설치하지 않음 → Dockerfile 수정 → 실패 이미지 제거 후 재빌드. 세팅을 전부 마친 이미지를 검증한 뒤에 컨테이너에 들어가야 반복 작업이 줄어듬</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">Dockerfile 구성 순서 — <code>FROM</code> → <code>RUN dnf install</code> → <code>ENV</code> → <code>RUN curl | tar</code> + <code>mv</code> → <code>WORKDIR</code>. 빌드 후 <code>java -version</code>·<code>javac -version</code>·<code>python3 --version</code> 세 가지 검증이 필수, 실패하면 컨테이너에서 재설치하지 않고 이미지 삭제 후 리빌딩</div>
+    <ul class="facts"><li><strong>다른 설치 방식</strong><div>서버 2대에 tarball로 직접 설치(<code>sparkuser</code>·SSH 키·hosts·<code>/opt</code>·<code>.bashrc</code>·<code>spark-env.sh</code>): 이 파일 <a href="#" class="xref" data-go="s-spark-spark-vm-setup">3~5·9장</a></div></li></ul>
+  
+
+  </section>
+<section class="sec" id="s-spark-kx-env">
+    <h2>환경변수(~/.bashrc)와 설정 파일(spark-env.sh·workers)</h2>
+<span id="s-spark-spark-vm-env"></span><h3 id="s-spark-kx-env-h1">환경변수 설정 (~/.bashrc·Java 경로)</h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 경로 3개를 확인해 .bashrc에 등록</p><div class="dg-flow"><div class="dg-node"><h4>① 숨김 파일</h4><p class="sub">ls -al · .bashrc</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 경로 확인</h4><p class="sub">bin · sbin</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ Java 경로</h4><p class="sub">find로 검색</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ export 3줄</h4><p class="sub">SPARK_HOME·PATH</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 확인</h4><p class="sub">버전 두 개</p></div></div></div>
+
+    <h3 id="s-spark-kx-env-h2">홈 디렉토리 숨김 파일</h3>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · sparkuser · /home/sparkuser]</span>
+ls -al   <span class="c"># 사용자를 만들면 자동 생성되는 숨김 파일 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>파일</th><th>역할</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>.bash_history</code></td><td>그 사용자가 터미널(PuTTY 등)에서 친 명령 기록</td><td>셸이 종료될 때 명령 목록이 HISTFILE에 저장되는 파일</td></tr>
+    <tr><td class="nowrap"><code>.bash_logout</code></td><td>로그인 셸이 종료될 때 실행되는 스크립트</td><td>로그아웃 시각을 자동 기록하는 파일이 아님 — 종료 시 실행할 명령을 담는 파일 (출처: bash 매뉴얼)</td></tr>
+    <tr><td class="nowrap"><code>.bash_profile</code></td><td>경로·알리아스·명령 줄여 쓰기 등 사용자 개인 특성 설정</td><td>로그인 셸이 시작할 때 읽는 파일</td></tr>
+    <tr><td class="nowrap"><code>.bashrc</code></td><td><b>가장 중요</b>. 환경변수·경로 설정에 사용, 사용자마다 다름</td><td>이 장에서 편집하는 파일</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-env-h3">.bashrc의 위치와 주의</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">윈도우 대응</td><td>윈도우의 환경 변수(내 PC 우클릭 → 속성 → 고급 시스템 설정 → 환경 변수, 자바 경로 세팅 등)</td><td>개념 비교용 — 리눅스는 <b>사용자별</b> <code>.bashrc</code>로 각자 다름</td></tr>
+    <tr><td class="nowrap">편집 주체</td><td>해당 사용자(sparkuser) 본인</td><td><b>root가 하면 안 됨</b> — root의 설정을 바꾸면 sparkuser 환경에 반영되지 않음</td></tr>
+    <tr><td class="nowrap">이미 있는 문법</td><td><code>unset</code>, <code>if … fi</code> 같은 셸 문법</td><td>배운 Bash 문법이 그대로 들어 있는 파일 — 지우지 않고 <b>맨 아래에 추가</b></td></tr>
+    
+    <tr><td class="nowrap">로그인 영향</td><td>잘못 건드리면 로그인이 안 될 수 있음</td><td>저장 전 줄 단위 확인</td></tr>
+    </tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · sparkuser]</span>
+vi ~/.bashrc   <span class="c"># 본인 환경변수 파일 편집 → :set nu로 줄 번호 표시</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    
+
+    <h3 id="s-spark-kx-env-h4">필요한 경로 확인 (작성 전 준비)</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>경로</th><th>설명</th></tr></thead><tbody>
+    <tr><td class="nowrap">Spark 설치 위치</td><td><code>/opt/spark</code></td><td>압축 푼 곳 — 자동으로 생기지 않고 <a href="#" class="xref" data-go="s-spark-spark-vm-install">4장</a>에서 <code>mv</code>로 정한 이름 그대로 써야 함</td></tr>
+    <tr><td class="nowrap">실행 파일</td><td><code>/opt/spark/bin</code></td><td><code>spark-submit</code> 같은 실행 파일 위치 (WAS의 <code>bin</code>·<code>startup.sh</code>처럼 <code>pwd</code>로 확인)</td></tr>
+    <tr><td class="nowrap">sbin</td><td><code>/opt/spark/sbin</code></td><td>bin에서 한 단계 나가 <code>ls</code>로 보면 있는 디렉토리. <code>start-master.sh</code>·<code>start-worker.sh</code>·<code>start-all.sh</code>·<code>stop-all.sh</code>가 여기 있음. <b>bin과 sbin 두 개 다 PATH에 필요</b></td></tr>
+    <tr><td class="nowrap">Java(JVM)</td><td><code>/usr/lib/jvm/java-17-openjdk</code></td><td>JVM이 어디 있는지 <code>find</code>로 찾아야 함 — 배포판·설치 방식에 따라 경로가 다름</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-env-h5">Java 경로 찾기</h3>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · sparkuser]</span>
+find / -name "*jvm*"                    <span class="c"># JVM 위치 검색 — 결과가 너무 많음</span>
+find /usr/lib -name "java-17-openjdk"   <span class="c"># usr/lib 안으로 범위를 좁힌 검색</span>
+java -version                           <span class="c"># Java 17(openjdk) 설치 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">결과</td><td><code>/usr/lib/jvm/java-17-openjdk</code></td><td>이 경로를 그대로 복사해 <code>JAVA_HOME</code>·<code>spark-env.sh</code>에 사용</td></tr>
+    <tr><td class="nowrap">결과가 너무 많을 때</td><td>share·library 등 비슷한 이름이 함께 잡힘 → <code>jdk</code>처럼 더 좁은 이름으로 재검색</td><td>일반 사용자는 일부 경로에서 <code>Permission denied</code> — 검색 실패가 아니라 권한 안내</td></tr>
+    <tr><td class="nowrap">다른 경로</td><td>Java가 다른 위치에 설치돼 있으면 경로가 달라 에러</td><td><code>java -version</code>이 나오는데 <code>java-17-openjdk</code> 디렉토리가 없을 수 있음 → <a href="#" class="xref" data-go="s-spark-spark-vm-ts">9장</a></td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-env-h6">.bashrc에 추가할 내용</h3>
+    <p>순서: sparkuser로 <code>vi ~/.bashrc</code> → <code>:set nu</code> → <b>제일 아래</b>(<code>unset rc</code> 아래)에 추가 → ESC → <code>:wq</code>.</p>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · /home/sparkuser/.bashrc 파일 안 · sparkuser]</span>
+<span class="c"># Spark 설치 경로를 변수로 지정 (<a href="#" class="xref" data-go="s-spark-spark-vm-install">4장</a>에서 정한 /opt/spark)</span>
+export SPARK_HOME=/opt/spark
+<span class="c"># 기존 PATH는 유지하고 뒤에 Spark bin·sbin을 이어 붙임 → 어느 경로에서나 spark-submit·start-all.sh 실행</span>
+export PATH=$PATH:$SPARK_HOME/bin:$SPARK_HOME/sbin
+<span class="c"># Java 17 홈 지정 (spark-class가 이 경로의 java를 찾음)</span>
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>$PATH</code></td><td>이미 쓰던 값을 유지한 채 뒤에 이어 붙임</td><td><code>PATH=</code>로 새로 지정하면 기존 기본 명령 경로가 사라져 <code>ls</code>·<code>vi</code>도 못 쓰게 됨</td></tr>
+    <tr><td class="nowrap">워커 적용</td><td>워커도 sparkuser 홈의 <code>.bashrc</code> 제일 아래에 같은 줄 추가</td><td>경로는 환경에 따라 달라질 수 있음(Linux 종류·dnf 설치 위치) — 자기 서버의 <code>find</code> 결과를 사용</td></tr>
+    <tr><td class="nowrap">등호</td><td><code>변수=값</code> 형태로 공백 없이</td><td>등호 앞뒤 공백이 있으면 값이 달라져 인식 실패</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-env-h7">적용과 확인</h3>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 공통 · sparkuser]</span>
+source ~/.bashrc          <span class="c"># 수정한 .bashrc를 현재 셸에 즉시 반영</span>
+spark-submit --version    <span class="c"># Spark·JDK 버전 출력 (두 서버 모두 확인)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">정상</td><td><code>source</code>에서 아무 에러 없이 프롬프트 복귀</td><td>에러가 나면 "줄 N" 위치를 알려줌 → 그 줄 확인</td></tr>
+    <tr><td class="nowrap">출력값 (마스터)</td><td>Spark <code>version 3.5.9</code>, Scala <code>2.12.18</code>, OpenJDK 64-Bit Server VM <code>17.0.20.1</code></td><td>Spark 버전과 JDK 버전 <b>두 가지 모두</b> 확인돼야 정상</td></tr>
+    <tr><td class="nowrap">에러 시</td><td><code>spark-class: 줄 71: …/bin/java: 그런 파일이나 디렉터리가 없습니다</code></td><td><code>JAVA_HOME</code> 경로 문제 → <a href="#" class="xref" data-go="s-spark-spark-vm-ts">9장</a> 트러블슈팅</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">환경변수 확인 — <code>source ~/.bashrc</code> 후 <code>spark-submit --version</code>에서 Spark 3.5.9와 OpenJDK 17이 <b>둘 다</b> 나와야 완료. <code>PATH</code>는 기존 값 뒤에 덧붙이고, <code>JAVA_HOME</code>은 <code>find</code>로 확인한 실제 경로</div>
+    <ul class="facts"><li><strong>자세한 실습</strong><div><code>find</code> 옵션: <a href="#" class="xref" data-open="linux|s-linux-sec-find">Linux 7장</a> / <code>vi</code> 편집 키: <a href="#" class="xref" data-open="linux|s-linux-sec-vi">Linux 5장</a> / 컨테이너 이미지에서는 <code>ENV</code>로 같은 값 지정: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-image">4장</a></div></li></ul>
+  
+
+  <span id="s-spark-spark-vm-conf"></span><h3 id="s-spark-kx-env-h8">환경설정(spark-env.sh·workers)과 클러스터 기동</h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 마스터에서 설정하고 워커로 복사</p><div class="dg-flow"><div class="dg-node"><h4>① 템플릿 복사</h4><p class="sub">conf에서 cp</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 설정 2개</h4><p class="sub">IP·포트·호스트</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 워커로 scp</h4><p class="sub">두 파일 모두</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ start-all</h4><p class="sub">8080·8081 확인</p></div></div><p class="dg-foot"><strong>spark-env.sh</strong>(Java·IP·포트)와 <strong>workers</strong>(호스트 목록)를 마스터에서 만들어 워커로 복사 — Standalone 모드 기준. 서버를 끄기 전에는 stop-all.sh</p></div>
+
+    <h3 id="s-spark-kx-env-h9">설정 파일 준비</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /opt/spark/conf]</span>
+cd /opt/spark/conf                       <span class="c"># 설정 폴더로 이동</span>
+cp spark-env.sh.template spark-env.sh    <span class="c"># 템플릿 복사 — 원본(template)은 백업용으로 남김</span>
+cp workers.template workers              <span class="c"># 템플릿 복사 — 원본은 그대로 둠</span>
+ls -al                                   <span class="c"># 두 파일이 생겼는지 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <h3 id="s-spark-kx-env-h10">spark-env.sh 설정</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 · /opt/spark/conf/spark-env.sh 파일 안 · sparkuser]</span>
+<span class="c"># Java 홈 — <a href="#" class="xref" data-go="s-spark-spark-vm-env">5장</a> .bashrc의 JAVA_HOME과 같은 경로 (spark-class가 이 경로의 java 사용)</span>
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+<span class="c"># 마스터 자신의 IP (수강생은 자기 서버 IP). 등호 앞뒤 공백 금지</span>
+export SPARK_MASTER_HOST=192.168.222.2
+<span class="c"># 마스터-워커 통신 포트</span>
+export SPARK_MASTER_PORT=7077
+<span class="c"># Master Web UI 포트</span>
+export SPARK_MASTER_WEBUI_PORT=8080</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">공백 (X)</td><td><code>SPARK_MASTER_HOST= 192.168.222.2</code></td><td>등호 뒤 공백이 값의 일부로 읽혀 주소 인식 실패</td></tr>
+    <tr><td class="nowrap">공백 (O)</td><td><code>SPARK_MASTER_HOST=192.168.222.2</code></td><td>등호 양쪽을 붙여 씀</td></tr>
+    <tr><td class="nowrap">넣는 위치</td><td>파일 <b>마지막 줄에 추가</b></td><td>기존 export 줄과 이름이 겹치면 나중 줄이 이김 → 같은 이름이 이미 있는지 먼저 확인</td></tr>
+    <tr><td class="nowrap">편집</td><td><code>vi spark-env.sh</code> → 마지막 줄로 이동 → 입력</td><td>파일은 sparkuser 소유(<a href="#" class="xref" data-go="s-spark-spark-vm-install">4장</a> <code>chown</code>)라 sparkuser로 편집 가능</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-env-h11">workers 설정</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 · /opt/spark/conf/workers 파일 안 · sparkuser]</span>
+<span class="c"># 기본 localhost 줄(19번째 줄)은 주석 처리 → 마스터 자신을 워커로 쓰지 않게 함</span>
+#localhost
+<span class="c"># 클러스터에 넣을 호스트 이름 — /etc/hosts에 등록한 이름과 같아야 해석됨</span>
+spark-master
+spark-worker</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">localhost</td><td><code>#localhost</code>로 주석 처리</td><td>남겨 두면 마스터 자신도 워커로 기동해 구성이 달라짐</td></tr>
+    <tr><td class="nowrap">호스트 이름</td><td><code>spark-master</code>·<code>spark-worker</code>를 마지막 줄 아래에 추가</td><td>IP가 아닌 이름 — <a href="#" class="xref" data-go="s-spark-spark-vm-setup">3장</a> <code>/etc/hosts</code> 등록이 전제</td></tr>
+    <tr><td class="nowrap">편집</td><td><code>vi workers</code></td><td>마스터에서만 작성하고 워커에는 복사</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-env-h12">설정 파일을 워커로 복사</h3>
+    <p><code>spark-env.sh</code>·<code>workers</code> <b>둘 다</b> 복사. 하나만 보내면 워커의 Java 경로·호스트 목록 중 빠진 쪽 때문에 기동이 어긋남.</p>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /opt/spark/conf]</span>
+<span class="c"># spark-env.sh 전송 (Java·IP·포트 설정)</span>
+scp /opt/spark/conf/spark-env.sh sparkuser@spark-worker:/opt/spark/conf/
+<span class="c"># workers 전송 (호스트 목록)</span>
+scp /opt/spark/conf/workers sparkuser@spark-worker:/opt/spark/conf/</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /opt/spark/conf]</span>
+<span class="c"># scp가 안 될 때 예전 SCP 프로토콜(-O)로 두 파일 모두 전송</span>
+scp -O /opt/spark/conf/spark-env.sh sparkuser@spark-worker:/opt/spark/conf/
+scp -O /opt/spark/conf/workers sparkuser@spark-worker:/opt/spark/conf/</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>-O</code></td><td>SFTP 대신 예전 SCP 프로토콜 사용</td><td>새 OpenSSH의 scp가 상대 서버와 맞지 않아 실패할 때의 우회</td></tr>
+    <tr><td class="nowrap">목적지</td><td><code>sparkuser@spark-worker:/opt/spark/conf/</code></td><td><a href="#" class="xref" data-go="s-spark-spark-vm-install">4장</a> <code>chown</code>으로 <code>/opt/spark</code>가 sparkuser 소유라 쓰기 가능</td></tr>
+    <tr><td class="nowrap">확인</td><td>워커에서 <code>ls -al /opt/spark/conf</code></td><td>전송 후 파일 존재·수정 시각 확인</td></tr>
+    </tbody></table></div>
+
+    </section>
+<div class="sn-part" id="s-spark-part3"><p class="sn-part-no">3부</p><p class="sn-part-t">클러스터 기동·운영</p></div>
+<section class="sec" id="s-spark-kx-run">
+    <h2>클러스터 기동·정지·워커 증감</h2>
+<h3 id="s-spark-kx-run-h1">클러스터 실행 <span class="sn-env">VM</span></h3>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /opt/spark/sbin]</span>
+cd /opt/spark/sbin   <span class="c"># 실행 스크립트 위치로 이동</span>
+./start-all.sh       <span class="c"># 마스터 + workers 목록의 워커를 한 번에 실행</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <p><code>start-all.sh</code>는 실무에서 잘 쓰지 않고 보통 마스터·워커를 따로 올림 — 학습 단계에서는 한 번에 띄워 전체 구성을 확인하는 용도.</p>
+
+    <h3 id="s-spark-kx-run-h2">웹 UI 확인 (브라우저) <span class="sn-env">VM</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>주소</th><th>대상</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>http://192.168.222.2:8080</code></td><td>마스터 웹 UI — 클러스터 전체 상태</td><td><b>반드시 마스터 IP</b>로 접속. 워커 IP:8080은 화면이 뜨지 않음</td></tr>
+    <tr><td class="nowrap"><code>http://&lt;각 서버 IP&gt;:8081</code></td><td>워커 웹 UI — 자기 자신 정보만</td><td>서버마다 자기 IP로 접속</td></tr>
+    <tr><td class="nowrap"><code>7077</code></td><td>마스터-워커 통신 포트</td><td>브라우저로 열면 아무것도 뜨지 않는 것이 정상 — HTTP 서비스가 아님</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-run-h3">종료 <span class="sn-env">VM</span></h3>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser]</span>
+/opt/spark/sbin/stop-all.sh   <span class="c"># 마스터·워커 종료 — 서버 전원을 끄기 전에 꼭 실행</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="dg-bar warn">클러스터 확인 — 8080은 마스터 IP, 8081은 각 서버 IP로 접속. 7077은 통신 전용이라 브라우저로 열리지 않는 것이 정상. 종료는 <code>stop-all.sh</code>로 먼저 하고 서버 전원 차단</div>
+    <ul class="facts"><li><strong>자세한 실습</strong><div>포트 역할·자원 설계: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-cluster">2장</a> / 같은 클러스터를 컨테이너로 구성한 사례: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-image">4·6장</a></div></li></ul>
+  
+
+  <span id="s-spark-spark-standalone"></span><h3 id="s-spark-kx-run-h4">Standalone 클러스터 운영: 기동·정지·워커 증감 <span class="sn-env">VM</span></h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 마스터 먼저, 워커는 상태를 보며 하나씩</p><div class="dg-flow"><div class="dg-node"><h4>① 마스터 기동</h4><p class="sub">start-master.sh</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② Workers 0 확인</h4><p class="sub">8080 UI · 정상</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 워커 기동</h4><p class="sub">start-worker.sh</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ ALIVE</h4><p class="sub">코어·메모리 합산</p></div></div><p class="dg-foot">마스터는 무조건 먼저, 워커는 상태를 보며 하나씩 — start-all로 한 번에 올리면 어느 워커가 어떤 상태인지 알 수 없음</p></div>
+
+    <h3 id="s-spark-kx-run-h5">시작·정지 스크립트 <span class="sn-env">VM</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>스크립트</th><th>실행 위치</th><th>하는 일</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>start-master.sh</code></td><td>마스터</td><td>마스터만 기동 — 워커는 올리지 않음</td></tr>
+    <tr><td class="nowrap"><code>start-worker.sh spark://192.168.222.2:7077</code></td><td>워커</td><td>워커를 띄우고 마스터 주소로 접속</td></tr>
+    <tr><td class="nowrap"><code>stop-worker.sh</code></td><td>워커</td><td>워커 정지 — 마스터 UI에서 DEAD 표시</td></tr>
+    <tr><td class="nowrap"><code>start-all.sh</code>·<code>stop-all.sh</code></td><td>마스터</td><td>전체 기동·정지 — 실무에서는 쓰지 않음</td></tr>
+    </tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /opt/spark/sbin]</span>
+cd /opt/spark/sbin   <span class="c"># 시작·정지 스크립트가 모인 디렉터리 (마스터·워커 공통)</span>
+ls -a                <span class="c"># .sh 스크립트 확인</span>
+./start-master.sh    <span class="c"># 마스터만 기동 — 워커는 따로 올림</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [워커 · sparkuser · /opt/spark/sbin]</span>
+./start-worker.sh spark://192.168.222.2:7077   <span class="c"># 워커 기동 + 마스터 주소로 접속 (IP 대신 spark://spark-master:7077 가능)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <h3 id="s-spark-kx-run-h6">실행 순서와 결과 확인 <span class="sn-env">VM</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>단계</th><th>할 일</th><th>정상 확인</th></tr></thead><tbody>
+    <tr><td class="nowrap">1</td><td>마스터에서 <code>./start-master.sh</code></td><td><code>192.168.222.2:8080</code> UI에서 <b>Workers 0</b> — 워커를 안 올렸으니 정상</td></tr>
+    <tr><td class="nowrap">2</td><td>워커에서 <code>./start-worker.sh spark://192.168.222.2:7077</code></td><td>마스터 UI 새로고침 → Worker <b>ALIVE</b></td></tr>
+    <tr><td class="nowrap">3</td><td>마스터 UI에서 자원 합산 확인</td><td>워커가 붙으면 전체 코어·메모리가 합산되어 늘어남 (원래 4코어에서 증가, 메모리 2.6GB 등)</td></tr>
+    <tr><td class="nowrap">4</td><td>마스터 로그 확인</td><td><code>/opt/spark/logs/…Master….out</code> — 기동·등록 기록</td></tr>
+    <tr><td class="nowrap">5</td><td>워커 정지 후 UI 확인</td><td><code>stop-worker.sh</code> → <b>DEAD</b>, 재기동하면 다시 ALIVE — 이력은 계속 기록</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">호스트 이름 접속</td><td><code>spark://spark-master:7077</code></td><td><code>/etc/hosts</code>에 등록한 이름이면 IP 대신 사용 가능 (<a href="#" class="xref" data-go="s-spark-spark-vm-setup">3장</a>)</td></tr>
+    <tr><td class="nowrap">포트 개방</td><td>워커가 7077로 접속할 수 있어야 함</td><td>마스터 기동 시 <code>7077</code>이 열림 — 방화벽·다른 서비스가 잡고 있으면 워커가 붙지 않음</td></tr>
+    <tr><td class="nowrap">실수 사례</td><td>이미 떠 있는 워커에 <code>start-worker.sh</code>를 다시 실행</td><td><code>running as process … stop it first</code> 오류 — 기존 프로세스를 먼저 <code>stop-worker.sh</code>로 정지</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-run-h7">start-all을 쓰지 않는 이유 <span class="sn-env">VM</span></h3>
+    <p>워커가 몇 대인지, 어떤 상태인지 알 수 없는 채로 전체를 올리게 됨 → 마스터는 무조건 기동하고 워커는 상태를 보며 하나씩 기동. <code>start-all.sh</code>는 전체 구성을 한 번에 확인하는 학습·점검용 (<a href="#" class="xref" data-go="s-spark-spark-vm-conf">5장</a>).</p>
+    
+
+    <h3 id="s-spark-kx-run-h8">워커 증감 운영 <span class="sn-env">VM</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>상황</th><th>하는 일</th><th>이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">작업이 몰릴 때</td><td>작업이 많은 마스터 B 쪽으로 워커를 옮김 — A 마스터에 붙은 워커 4개 중 2개를 <code>stop</code>하고 B 마스터 주소로 <code>start-worker.sh</code></td><td>마스터별로 처리 자원을 재배치</td></tr>
+    <tr><td class="nowrap">작업이 끝났을 때</td><td>워커 2개를 다시 A 마스터로 복귀</td><td>이 이동을 매우 빠르게 반복하는 것이 실무 운영</td></tr>
+    <tr><td class="nowrap">처리량 변화</td><td>더 이상 처리하지 않으면 워커를 다 떼어 쉬게 하고, 처리량이 늘면 다시 붙임</td><td>놀고 있는 서버 자원을 낭비하지 않음</td></tr>
+    <tr><td class="nowrap">자원 조절 수단</td><td>워커 수로 처리 자원을 조절</td><td>Spark 운영의 가장 기본 베이스 — 모르고 쓰면 안 되는 부분</td></tr>
+    <tr><td class="nowrap">Running Applications</td><td>작업 중인 앱 — 실시간으로 확인</td><td>제출 직후 상태 확인 (<a href="#" class="xref" data-go="s-spark-spark-submit">8장</a>)</td></tr>
+    <tr><td class="nowrap">Completed Applications</td><td>대용량 처리 후 끝난 앱</td><td>완료 시간·자원 사용량 확인</td></tr>
+    </tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 각 서버 · sparkuser]</span>
+jps   <span class="c"># 실행 중인 Java 프로세스 확인 — 마스터는 Master+Worker, 워커 서버는 Worker만</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="dg-bar warn">운영 원칙 — 마스터 먼저·워커는 하나씩, 상태는 8080 UI의 ALIVE/DEAD로 확인. 워커는 stop·start로 다른 마스터에 붙여 자원을 재배치. 마스터가 놀면 워커를 겸해 <code>jps</code>에 Master+Worker로 보임</div>
+
+    <ul class="facts"><li><strong>기동 설정</strong><div><code>spark-env.sh</code>·<code>workers</code>와 <code>start-all</code>: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-vm-conf">5장</a></div></li><li><strong>작업 제출</strong><div><code>spark-submit</code> 옵션·자원 실험: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-submit">8장</a></div></li><li><strong>메모리·프로세스 확인</strong><div><code>free -h</code>·<code>df -h</code>로 남은 자원 확인: <a href="#" class="xref" data-open="linux|s-linux-sec-sysinfo">Linux 12장</a></div></li></ul>
+  <span id="s-spark-spark-master"></span><h3 id="s-spark-kx-run-h9">마스터·워커 컨테이너 기동·재시작과 볼륨 연결 <span class="sn-env">컨테이너</span></h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 마스터를 사용자 정의 네트워크에서 기동</p><div class="dg-flow"><div class="dg-node"><h4>① 점유 확인</h4><p class="sub">docker ps</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② docker run</h4><p class="sub">--network spark-net · -p 7077:7077</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ spark-class Master</h4><p class="sub">--host spark-master</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 확인</h4><p class="sub">UI Status ALIVE · 버전 3.5.3</p></div></div></div>
+
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+docker ps                                            <span class="c"># 기존 이름·포트 점유 확인</span>
+<span class="c"># 순서: Docker 옵션 → 이미지명 → 실행 명령 (이미지명을 빼면 그 자리를 실행 명령으로 읽어 에러)</span>
+<span class="c"># -d 백그라운드 / --name 컨테이너 이름 / --hostname 컨테이너 내부 호스트명 / --network 사용자 정의 네트워크 연결 / -p 호스트:컨테이너</span>
+<span class="c"># -p 8888은 주피터(PySpark)가 쓸 포트라 마스터 기동 때 함께 게시</span>
+<span class="c"># spark-class가 JVM으로 Master 클래스를 실행 (전체 경로·대문자 Master 정확히)</span>
+<span class="c"># --host: 이름 DNS로 찾을 주소 (--ip는 deprecated) / --port 7077: 기본값이라 생략 가능하지만 명시 / --webui-port 8080: UI 포트</span>
+docker run -d --name spark-master --hostname spark-master --network spark-net \
+ -p 8080:8080 -p 7077:7077 -p 8888:8888 \
+ spark-rocky9:3.5.3 \
+ /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master \
+<span class="c"> --host spark-master --port 7077 --webui-port 8080</span>
+docker ps                                            <span class="c"># Up과 포트 게시 확인</span>
+docker stop spark-master                             <span class="c"># 자동 재기동 확인을 위한 중지</span>
+docker start spark-master                            <span class="c"># 시작 명령으로 지정된 마스터가 자동 기동</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+    <tr><td><strong>임시 실행</strong></td><td>이번 실행은 CPU·메모리 옵션을 넣기 전 연습 → 완료본 아님. 같은 이름 컨테이너가 있으면 <code>docker run</code>이 이름 충돌로 실패 → 기존 것 먼저 삭제. 생성은 몇 초(약 5초) 안에 끝나 지웠다 만들었다 반복해도 부담이 없음</td></tr>
+    <tr><td><strong>시작 명령</strong></td><td><code>spark-class ... Master</code>를 컨테이너 시작 명령으로 지정 → <code>docker start</code> 때 마스터 자동 기동. 넣지 않으면 컨테이너에 들어가 <code>./start-master.sh</code>를 매번 직접 실행해야 함 — 클라우드 구성과 온프레미스 수동 기동이 직접 실행 여부로 갈리는 지점</td></tr>
+    <tr><td><strong>spark-class</strong></td><td><ul><li>Spark는 항상 JVM이 자바 클래스를 실행하는 구조 → 기동할 클래스를 직접 지정</li><li>설치 경로가 <code>/opt/spark</code>라 전체 경로로 써야 인식, 클래스 이름 <code>Master</code>는 대문자 M까지 정확히</li><li>자바 클래스 = <code>public class Master</code> 아래에 메서드가 있는 그 클래스 → 파이썬에서 <code>import</code>로 라이브러리를 불러 쓰는 것과 같은 개념</li></ul></td></tr>
+    <tr><td><strong>마스터 주소</strong></td><td>사용자 정의 네트워크 DNS에서 <code>spark-master</code>로 찾음 → 화면 주소 <code>spark://spark-master:7077</code> (출처: Spark Standalone 문서)</td></tr>
+    <tr><td><strong>주소 표기</strong></td><td><code>--host</code>에 호스트 이름을 넣으면 UI 제목이 <code>spark://spark-master:7077</code>로 표시 → IP로 보이게 하려면 <code>--host</code>에 IP를 넣거나 컨테이너 <code>/etc/hosts</code>를 수정, 바꾸는 데 오래 걸리지 않는 변경</td></tr>
+    <tr><td><strong>공식 문서</strong></td><td>Standalone 모드 문서(<code>spark-standalone.html</code>)에 실행 모드·API·보안·워커 실행 방법이 정리 — <code>https://spark.apache.org/docs/3.5.3/spark-standalone.html</code></td></tr>
+    <tr><td><strong>정상 확인</strong></td><td><ul><li><code>docker ps</code>에서 <code>spark-master</code> Up + 7077·8080·8888 게시</li><li><code>http://192.168.222.5:8080</code> → Spark Master, 버전 3.5.3, Status ALIVE, Workers 0·Alive Workers 0이면 성공</li><li><code>stop</code> 뒤 UI 접속 불가, <code>start</code> 뒤 자동 복구 확인. 컨테이너 생성은 수 초 내 완료</li><li><code>docker start</code>만으로 마스터가 다시 뜨는 것이 수동 <code>start-master.sh</code>와 같은 동작 → 이 방식으로 클라우드 환경 구성이 완성됨</li></ul></td></tr>
+    <tr><td><strong>AWS 비교</strong></td><td><ul><li>수강생 계정은 VPC·서브넷이 없는 상태 → AWS 실습은 하지 않고, 운영 계정의 VPC·서브넷·flow 구성은 필요한 구축 범위를 확인하는 화면 시연</li><li>MFA 로그인 설정의 MFA 기기·설정은 삭제 금지 (관리자가 설정, 삭제하면 계정 접속 불가)</li></ul></td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">마스터 기동 — <code>docker run</code> 옵션 → 이미지 → 실행 명령 순서. <code>--ip</code>는 deprecated라 <code>--host spark-master</code>, 주소는 <code>spark://spark-master:7077</code>. 정상 = UI에서 Status ALIVE, 버전 3.5.3</div>
+
+    <h3 id="s-spark-kx-run-h10">볼륨 연결(-v)을 넣어 클러스터 다시 만들기 <span class="sn-env">컨테이너</span></h3>
+    <ul class="facts"><li><strong>상황</strong><div>csv를 마스터에서 처리해야 하는데 호스트에는 <code>/opt/spark</code>가 없음 — 마스터 컨테이너 안에만 존재. 로컬에 올린 파일이 마스터로 자동 전달되고 마스터 작업물을 로컬에서 바로 가져오게 하려면 호스트 폴더와 컨테이너 폴더를 <code>-v</code>로 연결(bind mount)</div></li><li><strong>제약</strong><div>볼륨은 생성 시점에만 붙음 → 마스터·워커1·워커2 정지·삭제 후 재생성. <code>docker run</code> 명령을 적어 둔 메모장은 재생성 때 그대로 붙여 넣는 원본이라 지우지 않음</div></li><li><strong>원리·규칙</strong><div>bind mount의 정체, 바인드·이름 볼륨·<code>:ro</code> 구분, <code>-v</code> 위치 규칙(이미지 이름 앞): <a href="#" class="xref" data-open="docker|s-docker-volume-config">Docker 8장</a></div></li></ul>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+<span class="c"># 호스트 볼륨 폴더 생성 — root 기준 절대 경로 (일반 사용자 홈 안이 아님)</span>
+mkdir /home/spark-data
+<span class="c"># 실행 중인 컨테이너는 생성 옵션을 바꿀 수 없으므로 정지 → 삭제 → 재생성 순서</span>
+docker stop spark-master spark-worker1 spark-worker2
+docker rm spark-master
+docker rm spark-worker1
+docker rm spark-worker2
+<span class="c"># 남은 spark 컨테이너가 없는지 확인</span>
+docker ps</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+<span class="c"># -v 호스트경로:컨테이너경로 — 콜론이 두 경로의 구분자, 이미지 이름 바로 앞에 두면 눈에 잘 띔</span>
+<span class="c"># 이번 run에는 -p 8888을 넣지 않음 — 주피터 포트는 <a href="#" class="xref" data-go="s-spark-spark-jupyter-container">8장</a>에서 hostconfig.json으로 추가</span>
+<span class="c"># --host spark-master: 이름 DNS로 찾을 주소 (메모장 원문은 --ip이며 Spark가 deprecated로 표시)</span>
+docker run -d --name spark-master --hostname spark-master --network spark-net \
+    -p 8080:8080 -p 7077:7077 \
+    -v /home/spark-data:/opt/spark/data \
+    spark-rocky9:3.5.3 /opt/spark/bin/spark-class \
+    org.apache.spark.deploy.master.Master --host spark-master --port 7077 --webui-port 8080</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+<span class="c"># 워커1 — 마스터와 같은 호스트 폴더를 같은 컨테이너 경로에 연결 (한 칸 띄우고 호스트경로:컨테이너경로)</span>
+<span class="c"># -v 위치는 -p·-e 뒤 어디든 가능하지만 이미지 이름 바로 앞이 가장 읽기 쉬움</span>
+docker run -d --name spark-worker1 --hostname spark-worker1 --network spark-net \
+    -p 8081:8081 -e 8081:8081 -e SPARK_WORKER_CORES=1 -e SPARK_WORKER_MEMORY=2G \
+    -v /home/spark-data:/opt/spark/data \
+    spark-rocky9:3.5.3 /opt/spark/bin/spark-class \
+    org.apache.spark.deploy.worker.Worker spark://spark-master:7077 --webui-port 8081
+<span class="c"># 이미지 이름이 길어 메모장에서 명령을 통째로 복사해 붙여넣음 (복사 Ctrl+C / 붙여넣기 Shift+Insert)</span>
+<span class="c"># 워커2 — 이름·호스트명만 spark-worker2, 포트만 8082로 바꾸고 나머지는 동일</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+<span class="c"># 마운트 검증 — 컨테이너에서 만든 파일이 호스트에, 호스트에서 지운 파일이 컨테이너에 즉시 반영되는지</span>
+docker ps                                              <span class="c"># 마스터·워커1·워커2가 모두 Up인지 확인</span>
+docker exec -it spark-master /bin/bash                 <span class="c"># 마스터 컨테이너 접속 (컨테이너 안에서는 root)</span>
+<span class="c"># [spark-master 컨테이너 · root]</span>
+cd /opt/spark/data                                     <span class="c"># 볼륨으로 연결된 디렉터리 — 처음에는 비어 있음</span>
+vi test.txt                                            <span class="c"># 파일 하나 생성 후 저장</span>
+exit                                                   <span class="c"># 호스트로 복귀</span>
+<span class="c"># [호스트 리눅스 · root]</span>
+ls -a /home/spark-data                                 <span class="c"># 컨테이너에서 만든 test.txt 확인 (컨테이너 → 호스트)</span>
+rm /home/spark-data/test.txt                           <span class="c"># 호스트에서 삭제</span>
+docker exec -it spark-master ls -al /opt/spark/data    <span class="c"># 컨테이너 안에서도 사라짐 (호스트 → 컨테이너)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>확인</th><th>정상 결과</th><th>이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">컨테이너 → 호스트</td><td>컨테이너 <code>/opt/spark/data</code>에 만든 파일이 호스트 <code>/home/spark-data</code>에 그대로 존재</td><td>두 경로가 같은 폴더를 가리킴</td></tr>
+    <tr><td class="nowrap">호스트 → 컨테이너</td><td>호스트에서 지운 파일이 컨테이너 안에서도 사라짐</td><td>복사본이 아니라 하나의 폴더 — 양방향 반영</td></tr>
+    <tr><td class="nowrap">워커 검증</td><td><code>docker exec -it spark-worker1 /bin/bash</code> → <code>cd /opt/spark/data</code> → <code>vi 123.txt</code> 저장 → 호스트 <code>ls -l</code>로 반영 확인 후 삭제</td><td>워커도 같은 호스트 폴더를 같은 경로에 연결했기 때문</td></tr>
+    <tr><td class="nowrap">워커 환경</td><td><code>SPARK_WORKER_CORES=1</code>, <code>SPARK_WORKER_MEMORY=2G</code></td><td>워커가 쓸 코어·메모리 상한 (<a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-jupyter-submit">PySpark 8장</a>)</td></tr>
+    <tr><td class="nowrap">활용 사례</td><td>볼륨 폴더를 실시간으로 감시해 위험한 파일을 강제 삭제</td><td>csv에 심은 악성코드가 서버에서 실행되면 서버 정보가 외부로 유출 → 업로드 자체를 차단. 막은 사유는 파일에 악성코드가 있다는 설명으로 충분</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">볼륨 연결 — <code>-v 호스트경로:컨테이너경로</code>의 콜론이 구분자이고 옵션은 이미지 이름 <b>앞</b>에 둠. 볼륨은 생성 시점에만 붙으므로 빠뜨렸으면 정지·삭제 후 재생성. <code>-v</code>가 없으면 아키텍처의 공유 볼륨 요구가 충족되지 않아 재구축으로 이어짐</div>
+
+    <ul class="facts"><li><strong>원리·포트 추가</strong><div>바인드 마운트의 정체, hostconfig.json, 서비스와 소켓의 차이: <a href="#" class="xref" data-open="docker|s-docker-volume-config">Docker 8장</a></div></li><li><strong>다음 단계</strong><div>이 클러스터에서 셸 실행·주피터 연동: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-shell">8장</a></div></li><li><strong>이미지</strong><div>Dockerfile·빌드·검증: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-image">4장</a></div></li></ul>
+
+  </section>
+<section class="sec" id="s-spark-spark-api-port">
+    <h2>실행 중인 컨테이너에 API 포트 추가</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 만든 뒤에는 못 바꾸는 포트를 설정 파일로 추가</p><div class="dg-flow"><div class="dg-node"><h4>① 전부 정지</h4><p class="sub">컨테이너 3개 · docker</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② ID 폴더</h4><p class="sub">/var/lib/docker/containers</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ PortBindings</h4><p class="sub">11111/tcp 추가</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 재기동</h4><p class="sub">마스터 먼저</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 5개 포트</h4><p class="sub">0.0.0.0:11111-&gt;11111/tcp</p></div></div><p class="dg-foot">컨테이너를 다시 만들지 않고 <code>hostconfig.json</code> 을 직접 고쳐 포트를 하나 더 여는 절차 — Docker 데몬이 멈춰 있을 때만 수정이 반영됨</p></div>
+
+    <h3 id="s-spark-spark-api-port-h1">필요한 포트와 위치</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">이미 연 포트</td><td>마스터 생성 시 <code>7077</code>(마스터 통신)·<code>8080</code>(마스터 UI)·<code>8888</code>(주피터) 등</td><td>API 를 올릴 포트는 없음 — 그래서 추가가 필요(<a href="#" class="xref" data-go="s-spark-spark-master">6장</a>)</td></tr>
+    <tr><td class="nowrap">API 포트</td><td><code>11111</code></td><td>이 번호로 <code>hostconfig.json</code> 에 블록을 하나 더 넣음</td></tr>
+    <tr><td class="nowrap">API 위치</td><td>마스터 컨테이너에만 올림</td><td>워커에는 올리지 않음 — DB 연결·API 응답은 마스터의 파이썬이 담당</td></tr>
+    <tr><td class="nowrap">다른 환경</td><td>Kubernetes 는 포트를 여는 방식이 달라 이 방법을 쓰지 않음</td><td>컨테이너 정의를 파일로 직접 고치는 방식은 Docker 단독 환경의 수단</td></tr>
+    <tr><td class="nowrap">원리</td><td>컨테이너 정의는 <code>/var/lib/docker/containers/&lt;컨테이너ID&gt;/hostconfig.json</code> 에 저장</td><td>서비스·소켓의 관계와 백업 절차: <a href="#" class="xref" data-open="docker|s-docker-volume-config">Docker 8장</a>, 8888 때의 같은 절차: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-jupyter-container">8장</a></td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-api-port-h2">컨테이너 정지와 설정 폴더 진입</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+docker stop mariadb11                <span class="c"># DB → 워커 → 마스터 순서로 정지</span>
+docker stop spark-worker1
+docker stop spark-master
+systemctl stop docker                <span class="c"># Docker 서비스 정지 — 데몬이 멈춰야 파일 수정이 반영</span>
+docker ps -a                         <span class="c"># 마스터 컨테이너 ID 확인 (이 명령을 치면 Docker 가 다시 켜짐)</span>
+cd /var/lib/docker/containers        <span class="c"># 컨테이너별 설정 폴더</span>
+ls -a                                <span class="c"># 컨테이너 ID 이름의 폴더 목록</span>
+cd f0f24                             <span class="c"># 마스터 ID 앞자리 + Tab 자동완성 (이 환경 ID 는 f0f24…)</span>
+ls -a                                <span class="c"># hostconfig.json 확인</span>
+vi hostconfig.json                   <span class="c"># 내용 확인용 — 수정은 메모장에서</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <ul class="facts"><li><strong>소켓 재활성화</strong><div><code>docker.service</code>는 <code>docker.socket</code>에 의해 다시 활성화될 수 있음 → <code>docker ps</code>를 치는 순간 Docker가 다시 작동하며 수정이 원복 → 다시 정지해 <b>완전히 정지된 상태</b>에서 수정 (서비스·소켓 관계표: <a href="#" class="xref" data-open="docker|s-docker-volume-config">Docker 8장</a>)</div></li><li><strong>ID 확인</strong><div>정지 상태라 <code>docker ps -a</code>로 마스터 ID를 먼저 확인 — 폴더 이름이 컨테이너 ID. ID 전체를 외우지 않고 앞자리 몇 글자 + <code>Tab</code> (환경마다 달라 화면의 <code>f0f24…</code>는 예시)</div></li></ul>
+
+    <h3 id="s-spark-spark-api-port-h3">PortBindings 에 11111 블록 추가</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · /var/lib/docker/containers/&lt;마스터 ID&gt;/hostconfig.json 파일 안 · root]</span>
+<span class="c"># 파일 전체가 이름:값 쌍을 중괄호로 감싼 JSON 객체 — PortBindings 안에 포트마다 "포트/tcp" 블록이 들어 있음</span>
+<span class="c"># 7077 블록을 쉼표까지 복사해 앞에 하나 더 넣고 포트 값만 11111 로 변경</span>
+<span class="c"># 쉼표·따옴표·중괄호 하나만 틀려도 컨테이너가 아예 뜨지 않음</span>
+"PortBindings":{"11111/tcp":[{"HostIp":"","HostPort":"11111"}],"7077/tcp":[{"HostIp":"","HostPort":"7077"}],"8080/tcp":[{"HostIp":"","HostPort":"8080"}],"8888/tcp":[{"HostIp":"","HostPort":"8888"}]}</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <ul class="facts"><li><strong>편집 절차</strong><div>[호스트 리눅스 · vi] 내용 전체 복사 후 <code>:q!</code>로 저장 없이 나옴 → [윈도우 · 메모장] <code>PortBindings</code> 맨 앞에 11111 블록 추가(원본은 다른 이름으로 백업) → [호스트 리눅스 · vi] 기존 내용 전부 삭제 → <code>i</code> → <code>Shift+Insert</code> → <code>Esc</code> → <code>:wq</code>. 남은 글자가 있으면 JSON 문법 오류로 컨테이너 미기동, vi에서 마우스 오른쪽 클릭 붙여넣기는 원치 않는 위치에 붙어 파일이 깨질 수 있음</div></li><li><strong>원리·백업</strong><div>hostconfig.json 구조(<code>Binds</code>·<code>PortBindings</code>): <a href="#" class="xref" data-open="docker|s-docker-volume-config">Docker 8장</a></div></li></ul>
+
+    <h3 id="s-spark-spark-api-port-h4">재기동과 포트 확인</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+docker ps                      <span class="c"># Docker 소켓을 다시 열어 서비스 기동</span>
+docker start spark-master      <span class="c"># 마스터 먼저 — 바꾼 포트부터 확인</span>
+docker ps                      <span class="c"># PORTS 에 0.0.0.0:11111-&gt;11111/tcp 확인</span>
+docker start spark-worker1
+docker start mariadb11
+docker ps                      <span class="c"># 3개 컨테이너가 모두 Up 인지 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">정상 결과</td><td>마스터 PORTS 에 <code>7077</code>·<code>8080</code>·<code>8888</code>·<code>11111</code> 등 5개 포트 표시</td><td><code>0.0.0.0:11111-&gt;11111/tcp</code> 한 줄이 보이면 성공</td></tr>
+    <tr><td class="nowrap">11111 이 안 보이면</td><td>Docker 전체 정지 → <code>hostconfig.json</code> 에 다시 추가 → 같은 순서로 재기동</td><td>파일이 원복됐거나 블록 위치가 틀린 경우</td></tr>
+    <tr><td class="nowrap">확인 순서</td><td>마스터를 먼저 올려 포트를 확인한 뒤 워커·DB</td><td>전체를 올린 뒤 찾으면 어느 단계에서 틀렸는지 알 수 없음</td></tr>
+    <tr><td class="nowrap">UI 확인</td><td>8080 마스터 UI 새로고침 → 워커까지 모두 Alive</td><td>포트를 고친 뒤에도 클러스터가 정상인지 함께 확인</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">포트 추가 — 컨테이너 정지 → <code>docker</code>·<code>docker.socket</code> 까지 정지 → <code>PortBindings</code> 에 새 블록 → <code>docker ps</code> 로 소켓 재연결 → <code>start</code>. 소켓을 살려 두면 수정이 원복되고</div>
+
+    <h3 id="s-spark-spark-api-port-h5">터미널·주피터 준비</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+docker exec -it spark-master bash   <span class="c"># 마스터 컨테이너 진입 — API 코드를 올릴 곳</span>
+<span class="c"># [spark-master 컨테이너 · root]</span>
+pyspark                             <span class="c"># 주피터 기동 — 이 창은 이후 입력 불가, PuTTY 를 하나 더 열어 사용</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">PuTTY 2개</td><td>하나는 주피터·PySpark 전용, 다른 하나는 파일·API 실행용</td><td>주피터를 띄운 창은 다른 명령을 받지 않음(<a href="#" class="xref" data-go="s-spark-spark-jupyter-container">8장</a>)</td></tr>
+    <tr><td class="nowrap">확인</td><td>마스터 UI(8080) 새로고침 → 워커까지 모두 Alive, 주피터(8888)도 새로고침해 정상 동작</td><td>포트를 고친 뒤 클러스터 전체 상태를 한 번에 확인</td></tr>
+    </tbody></table></div>
+
+    <ul class="facts"><li><strong>포트 추가 원리</strong><div>hostconfig.json·서비스와 소켓·백업: <a href="#" class="xref" data-open="docker|s-docker-volume-config">Docker 8장</a></div></li><li><strong>8888 때의 절차</strong><div>같은 방법으로 주피터 포트를 연 기록: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-jupyter-container">8장</a></div></li><li><strong>클러스터 포트</strong><div>7077·8080·8888 의 역할: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-cluster">2장</a></div></li><li><strong>다음 단계</strong><div>연 포트로 API 실행(<code>--port 11111</code>): <a href="#" class="xref" data-open="fastapi|s-fastapi-fa-travel-api">FastAPI 15장</a></div></li></ul>
+  </section>
+<div class="sn-part" id="s-spark-part4"><p class="sn-part-no">4부</p><p class="sn-part-t">작업 실행과 앱 관리</p></div>
+<section class="sec" id="s-spark-kx-submit">
+    <h2>작업 실행 — spark-submit·pyspark 셸·주피터·고스트 세션</h2>
+<span id="s-spark-spark-submit"></span><h3 id="s-spark-kx-submit-h1">spark-submit: 작업 제출과 자원 배분 <span class="sn-env">VM</span></h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 주소·클래스·자원을 정해 던지고 UI로 확인</p><div class="dg-flow"><div class="dg-node"><h4>① 마스터 주소</h4><p class="sub">spark://IP:7077</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 클래스·jar</h4><p class="sub">jars에서 실행</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 자원 지정</h4><p class="sub">메모리 · 코어</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ UI 확인</h4><p class="sub">Running → Completed</p></div></div><p class="dg-foot">같은 명령도 <code>--master</code>에 주소를 주지 않으면 로컬 실행 — 클러스터를 쓰려면 주소·클래스·자원을 함께 지정</p></div>
+
+    <h3 id="s-spark-kx-submit-h2">기본 형태 — SparkPi 예제 <span class="sn-env">VM</span></h3>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /opt/spark/examples/jars]</span>
+<span class="c"># --master: 작업을 던질 마스터 주소 (빼면 로컬 실행)</span>
+<span class="c"># --class: 실행할 클래스 — org.apache.spark.examples.SparkPi, 대소문자까지 정확히</span>
+<span class="c"># --executor-memory: executor 하나의 메모리. 지정하지 않으면 서버 메모리를 거의 다 잡아 감당 불가</span>
+<span class="c"># --total-executor-cores: 클러스터 전체에서 쓸 코어 총합 — 코어 수는 반드시 지정</span>
+<span class="c"># --executor-cores: executor 하나가 쓸 코어 (마스터·워커 코어를 나눠 지정할 때)</span>
+<span class="c"># 마지막 인자 20: 예제의 연산 반복 횟수</span>
+spark-submit \
+  --master spark://192.168.222.2:7077 \
+  --class org.apache.spark.examples.SparkPi \
+  --executor-memory 1g \
+  --total-executor-cores 2 \
+  ./spark-examples_2.12-3.5.9.jar 20</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">jar 위치</td><td><code>/opt/spark/examples/jars</code>에서 실행</td><td><code>/opt/spark/bin</code> 같은 잘못된 경로에서 실행하면 <code>Missing application resource</code> 오류 — jar를 찾지 못한 것</td></tr>
+    <tr><td class="nowrap">SparkPi</td><td>대규모 샘플 연산으로 파이(π) 값을 계산하는 예제</td><td>실무에서 쓸 일은 거의 없음 — 인프라 구축 직후 클러스터가 도는지 테스트하는 용도</td></tr>
+    <tr><td class="nowrap">클래스 이름</td><td><code>org.apache.spark.examples.SparkPi</code></td><td>대소문자 구분 — 틀리면 클래스를 찾지 못해 실패</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-submit-h3">로컬 실행과 클러스터 제출의 차이 <span class="sn-env">VM</span></h3>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /opt/spark/examples/jars]</span>
+<span class="c"># --master local[1]: 서버 한 대의 1코어로만 실행 — 클러스터를 쓰지 않는 로컬 실행</span>
+<span class="c"># time: 실행에 걸린 시간만 측정 (real 전체 / user·sys CPU 사용 시간)</span>
+time spark-submit --master local[1] --class org.apache.spark.examples.SparkPi ./spark-examples_2.12-3.5.9.jar 20</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /opt/spark/examples/jars]</span>
+<span class="c"># 같은 예제를 마스터 주소로 제출 — 8080 UI의 Running Applications에 나타남</span>
+spark-submit --master spark://192.168.222.2:7077 --class org.apache.spark.examples.SparkPi ./spark-examples_2.12-3.5.9.jar 20</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>구분</th><th>화면·결과</th><th>차이</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>--master local[1]</code></td><td>Running Applications에 뜨지 않음, <code>time</code>으로 real·user·sys만 확인</td><td>Spark 클러스터를 안 쓰고 단일 서버가 도는 것과 같음 — 반복 실행하면 서버가 죽을 수 있음</td></tr>
+    <tr><td class="nowrap"><code>--master spark://…:7077</code></td><td>8080 UI에서 Running → 완료 후 Completed Applications로 이동</td><td>워커가 나눠 처리, 앱 이름·완료 시간·메모리·코어 사용량 확인</td></tr>
+    <tr><td class="nowrap">앱 이름</td><td>Spark Pi — 원하는 이름으로 지정 가능</td><td>완료 후 Finish 시간(총 18초)과 자원 사용량을 앱 상세에서 확인</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-submit-h4">자원 설정 실험 — 코어·메모리를 바꿔 보기 <span class="sn-env">VM</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>시도</th><th>옵션</th><th>결과</th><th>원인</th></tr></thead><tbody>
+    <tr><td class="nowrap">1</td><td>메모리 4g, 코어 4</td><td>WAITING 상태·WARN "resources 부족", 응답 없음 → Ctrl+C로 중단</td><td>메모리는 할당되지만 코어를 할당하지 못함 — 워커 코어가 2뿐</td></tr>
+    <tr><td class="nowrap">2</td><td>마스터에서도 <code>start-worker.sh</code> 실행 후 같은 옵션 재시도</td><td>Workers 2개로 표시되나 또 죽음(코어 0 = KILLED)</td><td>서버마다 코어 4씩 요구 — 서버별 코어를 지정해야 함</td></tr>
+    <tr><td class="nowrap">3</td><td><code>--executor-cores</code> 지정(마스터 2 + 워커 2 = 합 4코어)</td><td>마스터 쪽 메모리 부족으로 못 버팀</td><td>마스터에 다른 서비스가 같이 돌아 메모리 부족</td></tr>
+    <tr><td class="nowrap">4</td><td>메모리 2g, 코어 1(마스터 1 + 워커 1)</td><td>겨우 성공, 일부 0코어는 KILLED</td><td>최소 설정으로는 가능</td></tr>
+    <tr><td class="nowrap">5</td><td>메모리 2g, 코어 2, 반복 5</td><td>성공</td><td>2코어 사용 — 앱 상세에서 executor 확인</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>해석</th><th>내용</th></tr></thead><tbody>
+    <tr><td class="nowrap">코어 배분</td><td>코어를 1/1로 나눠 씀 — 앱 상세 페이지에서 executor가 워커별로 코어·메모리를 얼마나 썼는지 확인</td></tr>
+    <tr><td class="nowrap">메모리 사용</td><td>2g 지정이면 서버마다 2g씩 전부 잡음(실제 사용도 2g)</td></tr>
+    <tr><td class="nowrap">워커 주소</td><td>워커 포트(예: <code>40991</code>)는 진짜 워커, 다른 하나는 마스터가 도와 돌린 것 — <a href="#" class="xref" data-go="s-spark-spark-cluster">2장</a>의 랜덤 포트</td></tr>
+    <tr><td class="nowrap">실패 시 정리</td><td>시도 2·3의 원인은 서버별 코어 요구 → 서버마다 코어를 <code>--executor-cores</code>로 나눠 지정</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">자원 옵션 — <code>--total-executor-cores</code>=전체 코어 합, <code>--executor-cores</code>=executor 하나의 코어. <code>--executor-cores</code>·메모리를 한 워커가 가진 것보다 크게 잡으면 executor가 뜨지 않아 WAITING으로 멈추고(kill하면 KILLED), <code>--total-executor-cores</code>는 상한이라 크게 잡아도 있는 만큼만 받으며, 메모리는 지정한 만큼 서버마다 잡힘</div>
+
+    <h3 id="s-spark-kx-submit-h5">메모리 캐시 초기화 <span class="sn-env">VM</span></h3>
+    <p>Spark를 몇 번 돌리면 free가 줄고 buff/cache가 커짐 — 캐시는 필요하면 커널이 알아서 비우므로 부족 판단은 <code>free -h</code>의 <code>available</code>로 함. 측정·실험 전에 깨끗한 상태가 필요할 때만 마스터·워커 모두 아래처럼 초기화.</p>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 각 서버 · root]</span>
+free -h                               <span class="c"># 초기화 전 메모리 확인 — used/free·buff/cache 비교 기준</span>
+sync                                  <span class="c"># 캐시에 남은 쓰기를 디스크에 반영 (더티 페이지 먼저 정리)</span>
+echo 3 &gt; /proc/sys/vm/drop_caches     <span class="c"># 페이지 캐시 비우기 — root만 가능, 1=페이지 캐시 2=dentry·inode 3=둘 다</span>
+free -h                               <span class="c"># 초기화 후 여유 메모리가 늘었는지 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">등록 위치</td><td>강의에서는 <code>crontab</code>(root) 정기 실행(보통 1시간에 한 번, 배치 처리가 많은 시스템은 30분에 한 번)을 소개했지만 정기 실행은 권장하지 않음 — 비운 캐시를 디스크에서 다시 읽어 성능이 떨어짐(아래 커널 문서)</td><td>스케줄 문법: <a href="#" class="xref" data-open="shell|s-shell-sec-cron">Shell 7장</a></td></tr>
+    <tr><td class="nowrap">커널 문서</td><td><code>drop_caches</code>는 테스트·디버깅 환경 밖에서의 사용을 권장하지 않고 성능 문제가 생길 수 있다고 안내</td><td>운영 서버에서는 서비스 영향 확인 후 적용 (출처: kernel.org admin-guide/sysctl/vm)</td></tr>
+    <tr><td class="nowrap">root 권한</td><td><code>sync</code>·<code>echo 3 &gt; …</code>는 root로 실행</td><td>일반 사용자는 <code>/proc/sys</code>에 쓰기 불가 → <code>su</code>로 전환</td></tr>
+    <tr><td class="nowrap">작업 후 복귀</td><td><code>su sparkuser</code>로 돌아가 <code>/opt/spark</code>에서 계속 작업</td><td>root 세션에 남아 있으면 이후 파일 소유자가 root로 바뀜</td></tr>
+    </tbody></table></div>
+
+    <ul class="facts"><li><strong>기동·워커 상태</strong><div>ALIVE/DEAD·워커 증감: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-standalone">6장</a></div></li><li><strong>예제 프로그램</strong><div>WordCount·PySpark 집계와 코어 상한: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-examples">PySpark 7장</a></div></li><li><strong>메모리 확인</strong><div><code>free -h</code>의 used·buff/cache 해석: <a href="#" class="xref" data-open="linux|s-linux-sec-sysinfo">Linux 12장</a></div></li></ul>
+  <span id="s-spark-spark-shell"></span><h3 id="s-spark-kx-submit-h6">Spark 셸 실행과 앱 상태 <span class="sn-env">컨테이너</span></h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 셸을 띄우면 마스터 UI에 앱이 대기 상태로 뜸</p><div class="dg-flow"><div class="dg-node"><h4>① pyspark 실행</h4><p class="sub">spark://…:7077</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 셸 프롬프트</h4><p class="sub">&gt;&gt;&gt; · 라이선스 문구</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ jps</h4><p class="sub">Master 프로세스 확인</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ exit</h4><p class="sub">앱 종료·UI에서 사라짐</p></div></div><p class="dg-foot">셸이 떠 있는 동안 = 마스터 UI의 Running Applications에 앱이 표시되는 <b>대기 상태</b>. 셸을 나가면 앱도 끝나 목록에서 사라짐 — 누가 앱을 띄웠는지 보는 것이 관제의 기본</p></div>
+
+    <h3 id="s-spark-kx-submit-h7">이 구성의 환경 <span class="sn-env">컨테이너</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>값</th></tr></thead><tbody>
+    <tr><td class="nowrap">서버</td><td>Rocky Linux 9 VM(VirtualBox), PuTTY로 서버 IP·22번 포트 접속</td></tr>
+    <tr><td class="nowrap">컨테이너</td><td><code>spark-master</code>·<code>spark-worker1</code>·<code>spark-worker2</code> (Docker 네트워크 <code>spark-net</code>)</td></tr>
+    <tr><td class="nowrap">이미지</td><td><code>spark-rocky9:3.5.3</code> — Spark 3.5.3, 컨테이너 안 Python 3.9.25 (<a href="#" class="xref" data-go="s-spark-spark-image">4장</a>)</td></tr>
+    <tr><td class="nowrap">포트</td><td>마스터 UI 8080 · 마스터 통신 7077 · 워커 UI 8081(워커1)·8082(워커2) · 주피터 8888(<a href="#" class="xref" data-go="s-spark-spark-jupyter-container">8장</a>에서 추가)</td></tr>
+    <tr><td class="nowrap">호스트 폴더</td><td><code>/home/spark-data</code> ↔ 컨테이너 <code>/opt/spark/data</code> (<a href="#" class="xref" data-go="s-spark-spark-master">6장</a>)</td></tr>
+    <tr><td class="nowrap">윈도우 PC</td><td>VS Code 작업 경로 <code>D:\py</code>, 브라우저, 메모장(긴 <code>docker run</code> 명령 백업용)</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-submit-h8">pyspark 셸 실행 <span class="sn-env">컨테이너</span></h3>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+<span class="c"># 셸을 띄우는 가장 단순한 방법 — 주피터 설치·환경변수 없이 바로 실행</span>
+<span class="c"># --master: 작업을 넘길 마스터 주소 (이름 DNS — spark-net 안에서 spark-master로 찾음)</span>
+pyspark --master spark://spark-master:7077
+<span class="c"># 실행 결과: 라이선스·카피라이트 문구 → 자바 클래스 처리 → 셸 프롬프트(&gt;&gt;&gt;)</span>
+jps                                                   <span class="c"># 자바 프로세스 확인 (JVM Process Status)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>확인</th><th>결과</th><th>이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">배너</td><td>라이선스 문구가 지나가고 <code>&gt;&gt;&gt;</code> 프롬프트가 뜨면 셸 정상</td><td>Python REPL이 Spark 세션(<code>sc</code>·<code>spark</code>)을 만들고 대기</td></tr>
+    <tr><td class="nowrap"><code>jps</code></td><td>마스터 컨테이너에서는 <b>Master</b> 프로세스 하나만 보임</td><td>워커 프로세스는 각자 워커 컨테이너 안에서 실행 — 마스터 컨테이너에 있을 이유가 없음</td></tr>
+    
+    <tr><td class="nowrap">마스터만으로 실행</td><td>워커를 띄우지 않아도 같은 셸이 뜸</td><td>작동 테스트가 목적이면 워커 필수 아님 — 다만 실제 연산은 워커 자원이 필요</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-submit-h9">셸과 마스터 UI의 관계 <span class="sn-env">컨테이너</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>상황</th><th>마스터 UI(8080) Running Applications</th><th>의미</th></tr></thead><tbody>
+    <tr><td class="nowrap">셸을 띄운 직후</td><td>앱이 하나 표시됨 (새로고침 필요)</td><td>대기 상태 — 작업이 떨어지면 그때 워커에서 실행</td></tr>
+    <tr><td class="nowrap">셸에 코드 입력 전</td><td>앱은 계속 표시, 워커는 움직이지 않음</td><td>세션만 만든 상태라 자원을 쓰는 연산은 없음</td></tr>
+    <tr><td class="nowrap"><code>exit</code>로 셸 종료</td><td>앱이 사라짐</td><td>셸이 곧 드라이버 프로세스 — 셸을 나가면 앱도 끝남</td></tr>
+    <tr><td class="nowrap">UI에 앱이 보일 때</td><td>누군가 테스트 중이라고 판단</td><td>관제 관점 — 남의 작업을 끊거나 자원을 빼앗지 않도록 확인하는 습관</td></tr>
+    <tr><td class="nowrap">이 방식의 위치</td><td>Spark를 설치만 하고 쓰는 방식</td><td>실무에서는 쓰지 않음 — 코드를 파일로 만들어 제출하는 방식(<a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-py-submit">PySpark 10장</a>)이 기본</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">셸과 앱은 함께 살고 함께 죽음 — <code>pyspark</code> 셸이 떠 있으면 8080 UI에 앱이 Running으로 보이고, <code>exit</code>하면 사라짐. UI의 앱 = 누군가 대화형 세션을 열어 둔 상태라는 신호</div>
+
+    <ul class="facts"><li><strong>클러스터 기동</strong><div>마스터·워커 컨테이너와 볼륨 연결: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-master">6장</a></div></li><li><strong>이미지</strong><div>Spark 3.5.3 Dockerfile·빌드: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-image">4장</a></div></li><li><strong>파일 제출</strong><div><code>spark-submit</code>으로 코드 실행: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-py-submit">PySpark 10장</a></div></li><li><strong>대화형 노트북</strong><div>pyspark를 주피터로 띄우기: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-jupyter-container">8장</a></div></li></ul>
+  <span id="s-spark-spark-jupyter-container"></span><h3 id="s-spark-kx-submit-h10">컨테이너에 주피터 설치와 PySpark 연동 <span class="sn-env">컨테이너</span></h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 설치 → 환경변수 3줄 → pyspark가 주피터로</p><div class="dg-flow"><div class="dg-node"><h4>① 포트 확인</h4><p class="sub">8888 게시</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② notebook 설치</h4><p class="sub">pip3 install notebook</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ .bashrc 3줄</h4><p class="sub">PYSPARK_* 설정</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ pyspark</h4><p class="sub">셸 대신 주피터 서버</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 토큰 로그인</h4><p class="sub">서버IP:8888</p></div></div><p class="dg-foot">주피터는 열려 있는 포트에만 접속되므로 <b>8888 게시가 먼저</b> — 포트가 없으면 컨테이너를 다시 만들지 않고 설정 파일로 추가(<a href="#" class="xref" data-go="s-spark-spark-master">6장</a>·<a href="#" class="xref" data-open="docker|s-docker-volume-config">Docker 8장</a>)</p></div>
+
+    <h3 id="s-spark-kx-submit-h11">8888 포트 열기 <span class="sn-env">컨테이너</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>단계</th><th>명령</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap">1</td><td><code>docker ps</code>로 마스터 포트 확인</td><td>7077·8080만 보이면 8888이 없는 상태</td></tr>
+    <tr><td class="nowrap">2</td><td>컨테이너 정지 → <code>hostconfig.json</code>에 8888 블록 추가</td><td><code>PortBindings</code>의 기존 블록을 복사해 <code>8888/tcp</code>·<code>HostPort</code> 8888로</td></tr>
+    <tr><td class="nowrap">3</td><td><code>systemctl stop docker docker.socket</code> → 붙여넣기 → <code>docker ps</code> → <code>docker start</code></td><td>소켓을 살려 두면 수정이 원복됨</td></tr>
+    <tr><td class="nowrap">4</td><td><code>0.0.0.0:8888-&gt;8888/tcp</code> 표시 확인</td><td>다른 포트(예: 8889)를 깜빡 빠뜨렸을 때도 같은 방법</td></tr>
+    </tbody></table></div>
+    <ul class="facts"><li><strong>자세한 절차</strong><div>hostconfig.json 수정·소켓 정지·서비스와 소켓의 차이: <a href="#" class="xref" data-open="docker|s-docker-volume-config">Docker 8장</a></div></li></ul>
+
+    <h3 id="s-spark-kx-submit-h12">notebook 설치 <span class="sn-env">컨테이너</span></h3>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+<span class="c"># notebook 패키지가 주피터 본체 — 설치 중 Collecting … 이 이어짐</span>
+pip3 install notebook
+jupyter --version                                      <span class="c"># 설치된 주피터 구성 요소 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>출력</th><th>설명</th></tr></thead><tbody>
+    <tr><td><code>IPython 8.18.1</code> / <code>ipykernel 6.31.0</code></td><td>커널 — 파이썬 코드를 실행하는 엔진</td></tr>
+    <tr><td><code>jupyter_client 8.6.3</code> / <code>jupyter_core 5.8.1</code> / <code>jupyter_server 2.18.2</code></td><td>클라이언트·서버 — 필수 확인 항목</td></tr>
+    <tr><td><code>jupyterlab 4.5.11</code> / <code>notebook 7.5.8</code></td><td>랩·노트북 — 필수 확인 항목</td></tr>
+    <tr><td><code>nbclient</code> / <code>nbconvert</code> / <code>nbformat</code> / <code>traitlets</code></td><td>부가 패키지</td></tr>
+    <tr><td><code>ipywidgets</code> / <code>qtconsole</code> : not installed</td><td>없어도 무방 — 필요할 때 <code>pip3 install</code></td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>패키지</th><th>정체</th><th>필요성</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>ipywidgets</code></td><td>슬라이드·버튼·체크박스·입력창 같은 UI 요소를 코드 셀에 넣는 대화형 위젯</td><td>없어도 노트북 실행에 지장 없음</td></tr>
+    <tr><td class="nowrap"><code>qtconsole</code></td><td>Qt 기반 <b>그래픽(GUI) 콘솔</b> — 터미널 프로그램이 아님</td><td>따로 다룰 필요 없음</td></tr>
+    <tr><td class="nowrap">root 설치</td><td>root로 설치하면 경고가 나와도 무관</td><td>일반 사용자 환경이 아니라 컨테이너 안 root</td></tr>
+    <tr><td class="nowrap">pip3 없음</td><td><code>dnf install</code>로 python3-pip 설치</td><td>이 이미지는 python3·pip가 미리 들어 있어 바로 진행 (<a href="#" class="xref" data-go="s-spark-spark-image">4장</a>)</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-submit-h13">~/.bashrc 세 줄 — pyspark를 주피터로 <span class="sn-env">컨테이너</span></h3>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root · ~/.bashrc 파일 안]</span>
+<span class="c"># PYSPARK_PYTHON: PySpark가 실제 연산에 쓸 파이썬 — 이 컨테이너의 python3(3.9.25)</span>
+<span class="c"># Spark 3.5.x는 Python 3.8~3.11을 지원 (출처: Spark 3.5 요구 사항)</span>
+export PYSPARK_PYTHON=python3
+<span class="c"># PYSPARK_DRIVER_PYTHON: pyspark 실행 시 드라이버 대신 띄울 프로그램 → jupyter</span>
+export PYSPARK_DRIVER_PYTHON=jupyter
+<span class="c"># PYSPARK_DRIVER_PYTHON_OPTS: 위 프로그램에 넘길 실행 옵션 (한 줄, 등호 양옆 공백 없이)</span>
+<span class="c"># notebook=노트북 서버 / --ip=0.0.0.0=모든 주소 허용 / --port=8888=접속 포트</span>
+<span class="c"># --no-browser=서버라 브라우저를 띄우지 않음 / --allow-root=root 실행 허용</span>
+export PYSPARK_DRIVER_PYTHON_OPTS="notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root"</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+source ~/.bashrc                                       <span class="c"># 저장한 값은 현재 셸에 자동 적용되지 않음 → 즉시 반영</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <ul class="facts">
+      <li><strong>세 변수의 의미</strong><div><code>PYSPARK_PYTHON</code>(연산용 파이썬)·<code>PYSPARK_DRIVER_PYTHON</code>(드라이버 대신 띄울 프로그램)·<code>PYSPARK_DRIVER_PYTHON_OPTS</code>(그 프로그램 옵션, 따옴표 전체가 한 값)의 정의와 <code>export</code>·<code>source</code> 원리: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-jupyter">PySpark 4장</a></div></li>
+      <li><strong>이 컨테이너의 값</strong><div><code>python3</code>(경로가 아닌 이름 — 컨테이너 PATH)·<code>jupyter</code>·<code>"notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root"</code> — 서버 2대 환경의 <code>/usr/bin/python3</code>·<code>lab</code>과 다른 점</div></li>
+    </ul>
+    <ul class="facts">
+      <li><strong>주의</strong><div><code>export VAR = 값</code>처럼 등호를 띄우면 변수 지정으로 읽지 않음 — 줄 나눔 점검은 <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-jupyter">PySpark 4장</a></div></li>
+      <li><strong>워커 쪽</strong><div>워커 컨테이너에는 따로 설정할 것이 없음 — <code>PYSPARK_PYTHON</code>만 맞으면 됨</div></li>
+    </ul>
+
+    <h3 id="s-spark-kx-submit-h14">주피터 접속 <span class="sn-env">컨테이너</span></h3>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+<span class="c"># .bashrc가 적용된 상태에서는 pyspark가 셸이 아니라 주피터 서버를 띄움</span>
+pyspark
+<span class="c"># 실행 결과: 주피터 주소와 ?token=… 값이 출력 → 이 터미널은 계속 점유됨</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>단계</th><th>동작</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap">1</td><td>브라우저에서 <code>http://서버IP:8888</code></td><td>이 실습은 VM IP 사용</td></tr>
+    <tr><td class="nowrap">2</td><td>로그에 찍힌 URL의 <code>?token=</code> 값을 복사해 로그인</td><td>토큰은 실행마다 달라짐</td></tr>
+    <tr><td class="nowrap">3</td><td><code>View</code> → <code>Open JupyterLab</code></td><td>랩 화면에서 노트북·터미널 사용</td></tr>
+    <tr><td class="nowrap">4</td><td>작업할 터미널은 PuTTY를 새로 열어 사용</td><td>주피터를 띄운 터미널은 입력 불가</td></tr>
+    <tr><td class="nowrap">5</td><td>윈도우 IP로 접속하려면 VirtualBox 포트 포워딩 필요</td><td>열지 않으면 리눅스(VM) IP로만 접속</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>주의</th><th>내용</th><th>이유</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>Ctrl+C</code> 금지</td><td>주피터를 띄운 터미널에서 <code>Ctrl+C</code>를 누르면 서버가 꺼짐</td><td>껐다 다시 켜면 토큰도 새로 발급</td></tr>
+    <tr><td class="nowrap">작업 위치</td><td>랩에서는 컨테이너의 전체 디렉터리가 보임 → <code>/opt/spark</code>에서 시작해 <code>data</code> 폴더로 이동</td><td>아무 파일이나 고치지 않도록 정해진 위치에서만 작업. 컨테이너 안이므로 영향 범위는 컨테이너까지</td></tr>
+    <tr><td class="nowrap">재실행</td><td>주피터를 내린 뒤 <code>pwd</code>가 <code>/opt/spark</code>면 그 자리에서 <code>pyspark</code>를 다시 실행</td><td>경로를 옮겨 실행하면 파일 브라우저 기준 경로도 바뀜</td></tr>
+    <tr><td class="nowrap">노트북 셀 실행</td><td><code>Shift+Enter</code>(엔터만 치면 셀 안 줄바꿈), Tab 자동완성</td><td>화면 사용법: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-jupyter-use">PySpark 5장</a></td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">주피터 접속 3요소 — ① 8888 포트가 <code>docker ps</code>에 게시되어 있을 것 ② <code>?token=</code> 값으로 로그인 ③ 주피터 터미널에서 <code>Ctrl+C</code> 금지. 토큰은 재기동마다 바뀌고, 랩은 컨테이너 전체 디렉터리가 보이므로 작업 위치를 정해 둠</div>
+
+    <ul class="facts"><li><strong>포트 추가</strong><div>hostconfig.json·소켓 정지·서비스와 소켓: <a href="#" class="xref" data-open="docker|s-docker-volume-config">Docker 8장</a></div></li><li><strong>API 포트</strong><div>같은 방법으로 11111 을 여는 실습: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-api-port">7장</a></div></li><li><strong>다른 설치 방식</strong><div>서버 2대에 직접 설치한 환경의 <code>PYSPARK_*</code>·JupyterLab(옵션 <code>lab</code>): <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-jupyter">PySpark 4장</a></div></li><li><strong>화면·커널</strong><div>노트북 저장·<code>.ipynb</code>→<code>.py</code>·커널 정리: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-jupyter-use">PySpark 5장</a></div></li><li><strong>셸 모드 전환</strong><div>주피터를 내리지 않고 셸로 돌아가기: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-csv-shell">PySpark 9장</a></div></li></ul>
+  <span id="s-spark-spark-ghost"></span><h3 id="s-spark-kx-submit-h15">고스트 세션 — Running Application이 남는 현상 <span class="sn-env">컨테이너</span></h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 끝났는데 살아 있는 앱이 코어를 잡고 있다</p><div class="dg-flow"><div class="dg-node"><h4>① globals 제거</h4><p class="sub">주석 처리</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② Running 유지</h4><p class="sub">코어 점유</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 무응답</h4><p class="sub">출력만 됨</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ kill 후 복구</h4><p class="sub">정상 생성</p></div></div><p class="dg-foot">종료되지 않은 세션이 워커의 코어·CPU·메모리를 계속 잡고 있는 상태 = 고스트 세션. kill(강제 정지)로만 정리되고, <code>spark.stop()</code>을 위·아래 모두 걸어야 생기지 않음</p></div>
+
+    <h3 id="s-spark-kx-submit-h16">현상 — 세 가지 실험 <span class="sn-env">컨테이너</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>실험</th><th>결과</th><th>의미</th></tr></thead><tbody>
+    <tr><td class="nowrap">템플릿 그대로 (globals 체크 + stop)</td><td>정상 종료, Spark 웹 Completed Applications에 앱 이름이 생김</td><td>정상 처리 — 자원 반환까지 완료</td></tr>
+    <tr><td class="nowrap"><code>if 'spark' in globals()</code> 부분을 <code>#</code>으로 주석 처리</td><td>시작·종료·배열은 출력되나 Spark 웹에 <b>Running Application이 계속 남음</b></td><td>종료되지 않은 세션이 코어를 계속 점유, CPU·메모리 할당 유지</td></tr>
+    <tr><td class="nowrap">그 상태에서 <code>spark.stop()</code>만 달고 실행</td><td>시작·종료까지만 나오고 이후 아예 안 뜸</td><td><b>작동이 안 된 것</b> — 에러 난 앱이 고스트처럼 떠다니기 때문</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>정리 방법</th><th>동작</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap">kill (강제 정지)</td><td>Spark 웹에서 앱을 강제 종료 — 고스트는 이 방법으로만 종료 가능</td><td>강제로 죽이면 빨간색으로 표시됨 (강제로 죽였다는 뜻)이고, 다시 실행해도 계속 돌고 있음 — 완전히 컷된 뒤에야 정상</td></tr>
+    <tr><td class="nowrap">해결 순서</td><td>떠다니는 앱을 모두 컷한 뒤 globals 체크 문구를 살려 실행</td><td>순식간에 사라지고 정상 처리, 새로고침하면 앱 하나가 정상 생성됨</td></tr>
+    <tr><td class="nowrap">재실행</td><td>실행 중이던 앱은 재실행하면 날아감(죽고 정리됨)</td><td>단 끝에 stop을 안 걸면 무조건 계속 돌아감 (고스트)</td></tr>
+    <tr><td class="nowrap">차이</td><td>globals 체크 + stop 문구가 있고 없고의 차이가 매우 큼</td><td>그래서 템플릿에 주석 처리해 둔 것이며 뜻을 알아야 함</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-submit-h17">왜 문제인가 — 실무 연결 <span class="sn-env">컨테이너</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>지점</th><th>일어나는 일</th><th>결과</th></tr></thead><tbody>
+    <tr><td class="nowrap">워커</td><td>일이 끝나면 종료돼야 하는데 놓아주지 않음</td><td>계속 대기 상태 — 코스트가 계속 발생하고 코어를 제대로 활용하지 못함</td></tr>
+    <tr><td class="nowrap">실무 지적</td><td>자원 낭비·종료를 안 했다는 지적의 원인</td><td>stop을 안 건 것</td></tr>
+    <tr><td class="nowrap">증상</td><td>프로그램이 계속 에러가 나거나 워커가 안 돌아감</td><td>고스트로 물려 있는 앱이 원인일 수 있음</td></tr>
+    <tr><td class="nowrap">AI에게 맡길 때</td><td>디버그 코드만 고치고 고스트 컷은 못 함</td><td>서버가 점점 느려지고 "코어가 없다" 에러가 뜸</td></tr>
+    <tr><td class="nowrap">코어 부족</td><td>이미 코어를 점유한 앱이 도는 상태에서 또 코어를 요청</td><td>남는 코어가 없어 에러 (남의 코어 없음)</td></tr>
+    <tr><td class="nowrap">설정값 예</td><td>워커에 코어 2개를 지정해 쓰고 있는 상태에서 같은 2코어를 또 요청</td><td>남는 코어가 없어 연산 불가 — 자원 확보가 먼저</td></tr>
+    </tbody></table></div>
+    
+
+    <h3 id="s-spark-kx-submit-h18">stop은 위·아래 둘 다 <span class="sn-env">컨테이너</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>위치</th><th>하는 일</th><th>빠뜨리면</th></tr></thead><tbody>
+    <tr><td class="nowrap">위 (시작 전)</td><td>globals 체크로 살아 있는 세션을 모두 종료</td><td>이전 세션이 남은 채 새 앱이 떠서 코어 부족</td></tr>
+    <tr><td class="nowrap">아래 (작업 끝)</td><td><code>spark.stop()</code>으로 워커 노드 회수</td><td>대기 상태로 남고, 다시 실행하면 죽었다 재생성되지만 또 살아 있음 → 반복</td></tr>
+    <tr><td class="nowrap">하나만 걸면</td><td>동작은 하지만 하나를 깜빡하면 위 문제가 계속됨</td><td>둘 다 걸어야 안정적 — 그래서 stop은 항상 끝에도 넣고 시작에도 넣음</td></tr>
+    <tr><td class="nowrap">같은 원리</td><td>개발자가 DB 커넥션 <code>close</code>를 쓰는 이유와 같음</td><td>종료하지 않으면 계속 살아서 작동</td></tr>
+    <tr><td class="nowrap">용어</td><td>이 종료·정리 습관을 가리키는 말로 "스코프"를 쓰지 않음</td><td>scope = 이름이 직접 접근 가능한 프로그램 영역을 뜻하는 용어</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-submit-h19">안전 종료 — try/except <span class="sn-env">컨테이너</span></h3>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · JupyterLab 노트북 첫 셀 · root]</span>
+<span class="c"># running APP 상태에서 state 또는 delay 상태 강제 정지</span>
+<span class="c"># spark 에서 작업시 running이 있는 부분을 모두 안전하게 객체를 확인 후 종료</span>
+if 'spark' in globals():      <span class="c"># 커널이 spark를 계속 잡고 있어 런이 계속 걸리는 현상을 막는 문구 (탭 자동완성)</span>
+    try:                      <span class="c"># 종료 중 문제가 생길 수 있음 — 작업 중 종료되면 큰일</span>
+        spark.stop()
+    except:                   <span class="c"># exception 처리</span>
+        pass                  <span class="c"># 객체가 없으면 그냥 넘어감</span></code></pre><button class="copy" aria-label="코드 복사" type="button">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap">목적</td><td>종료하다가 문제가 생길 수 있어 안전장치로 예외처리 사용</td><td>작업 중인데 종료되면 큰일</td></tr>
+    <tr><td class="nowrap">흐름</td><td><code>try</code> 실행 → <code>except</code>(exception)에서 <code>pass</code>로 넘김</td><td>에러 메시지를 숨기는 것이 아니라 종료 실패만 넘김</td></tr>
+    <tr><td class="nowrap">결과</td><td>globals 체크에 걸리지 않으면(객체 없음) <code>pass</code>, 고스트처럼 살아 있는 세션이 있으면 모두 종료</td><td>한 번의 실행으로 이전 앱까지 정리</td></tr>
+    <tr><td class="nowrap">필요성</td><td>원래는 없어도 되는 문구이나 실습 편의상 필요하고 실무에서도 씀</td><td>있고 없고가 중요 — 위 실험은 이 부분을 주석 처리한 상태</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-submit-h20">Spark 웹 UI에서 확인 <span class="sn-env">컨테이너</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>화면</th><th>확인 항목</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap">Completed Applications</td><td>앱 이름, 실행 사용자(<code>root</code>), 사용 메모리, 시작 시각</td><td>항목을 클릭해 상세 확인</td></tr>
+    <tr><td class="nowrap">Executors 탭</td><td>로그, 사용 코어 수, 메모리 사용</td><td>워커별 할당 확인</td></tr>
+    <tr><td class="nowrap">Running Applications</td><td>남아 있는 앱 = 고스트 후보</td><td>오른쪽 <code>(kill)</code> 링크로 정지</td></tr>
+    <tr><td class="nowrap">시각</td><td>처리 시각이 무조건 안 맞아 보임</td><td>컨테이너 시간대 문제 — 이 파일 <a href="#" class="xref" data-go="s-spark-spark-time-sync">9장</a></td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">고스트 세션 — globals 체크를 빼면 출력은 그대로인데 Running Application이 남아 코어·메모리를 계속 점유. kill로만 정리되고, stop은 위(시작 전)·아래(작업 끝) 둘 다 걸어야 함. "코어가 없다" 에러의 흔한 원인</div>
+
+    <ul class="facts"><li><strong>템플릿</strong><div>globals 체크·builder 전체 코드: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-template">PySpark 11장</a></div></li><li><strong>커널 정리</strong><div>Restart Kernel·Shut Down Kernel·<code>(kill)</code>: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-jupyter-use">PySpark 5장</a></div></li><li><strong>자원 한계 실험</strong><div>코어를 점유해 <code>WAITING</code>이 되는 사례: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-jupyter-submit">PySpark 8장</a></div></li></ul>
+  </section>
+<div class="sn-part" id="s-spark-part5"><p class="sn-part-no">5부</p><p class="sn-part-t">문제 해결</p></div>
+<section class="sec" id="s-spark-kx-trouble">
+    <h2>트러블슈팅 — 워커 Java 경로·컨테이너 시간대</h2>
+<span id="s-spark-spark-vm-ts"></span><h3 id="s-spark-kx-trouble-h1">트러블슈팅: 워커에서 Java 경로 에러 <span class="sn-env">VM</span></h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — spark-class 에러에서 JDK 설치까지</p><div class="dg-flow"><div class="dg-node"><h4>① 증상</h4><p class="sub">spark-class 줄 71 java 없음</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 경로 재확인</h4><p class="sub">find 결과 없음</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 원인</h4><p class="sub">JRE만 설치</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 해결</h4><p class="sub">dnf install java-17*</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 확인</h4><p class="sub">3.5.9 출력</p></div></div></div>
+
+    <h3 id="s-spark-kx-trouble-h2">증상 <span class="sn-env">VM</span></h3>
+    <div class="code"><pre><code><span class="c"># [워커 · sparkuser]</span>
+spark-submit --version   <span class="c"># 워커에서 Spark 버전 확인 시도</span>
+<span class="c"># 실행 결과 (에러)</span>
+/opt/spark/bin/spark-class: 줄 71: /usr/lib/jvm/java-17-openjdk/bin/java: 그런 파일이나 디렉터리가 없습니다
+/opt/spark/bin/spark-class: 줄 97: CMD: 잘못된 배열 첨자</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <p>의미는 하나 — <code>JAVA_HOME</code>이 가리키는 경로에 <code>java</code> 실행 파일이 없음.</p>
+
+    <h3 id="s-spark-kx-trouble-h3">원인 <span class="sn-env">VM</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>확인</th><th>결과</th><th>판단</th></tr></thead><tbody>
+    
+    <tr><td class="nowrap"><code>find /usr/lib -name "java-17-openjdk"</code></td><td>워커에서 결과 없음</td><td>디렉토리 자체가 없음</td></tr>
+    <tr><td class="nowrap"><code>java -version</code></td><td>정상 출력</td><td>실행 환경(JRE)은 있음</td></tr>
+    <tr><td class="nowrap"><code>/usr/lib/jvm</code> 목록</td><td><code>jre-17</code> 계열 링크만 있음</td><td>JDK(<code>java-17-openjdk-devel</code>)가 아닌 <b>JRE만 설치</b>된 상태 — 설치 오류가 아니라 설치 범위 차이</td></tr>
+    </tbody></table></div>
+    <p><code>java-17-openjdk</code> 디렉토리는 JDK 패키지가 만들고, JRE만 있으면 그 이름의 디렉토리가 생기지 않음 → <code>JAVA_HOME</code> 경로가 비어 있는 것과 같은 상태.</p>
+
+    <h3 id="s-spark-kx-trouble-h4">해결 <span class="sn-env">VM</span></h3>
+    <div class="code"><pre><code><span class="c"># [워커 · root]</span>
+dnf install java-17*   <span class="c"># java-17로 시작하는 패키지 전부 설치 (별표 = 와일드카드)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">설치 결과</td><td><code>java-17-openjdk-devel</code> 추가 설치(4.7M)</td><td>이 패키지가 <code>/usr/lib/jvm/java-17-openjdk</code> 경로를 만듦</td></tr>
+    <tr><td class="nowrap">별표의 뜻</td><td>이름이 <code>java-17</code>로 시작하는 패키지를 모두 설치</td><td>관련 패키지가 한 번에 깔리는 것이 정상 — 일부만 깔려 있던 상태였다는 뜻</td></tr>
+    <tr><td class="nowrap">Spark 영향</td><td>JRE만으로는 Spark 기동 불가</td><td><code>spark-class</code>가 <code>JAVA_HOME/bin/java</code>를 직접 실행하기 때문</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-trouble-h5">확인 <span class="sn-env">VM</span></h3>
+    <div class="code"><pre><code><span class="c"># [워커 · sparkuser]</span>
+find /usr/lib -name "java-17-openjdk"   <span class="c"># 경로가 생겼는지 재확인</span>
+spark-submit --version                  <span class="c"># 에러 없이 버전 출력되는지 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <p>워커에서도 <code>version 3.5.9</code>가 나오면 <b>마스터·워커 모두 작동</b>하는 상태 — 이후 클러스터 기동(<a href="#" class="xref" data-go="s-spark-spark-vm-conf">5장</a>)으로 진행.</p>
+    <div class="dg-bar warn">Java 경로 에러 — <code>java -version</code>이 되는데 <code>java-17-openjdk</code> 디렉토리가 없으면 JRE만 설치된 상태. <code>dnf install java-17*</code>로 <code>-devel</code>(JDK)까지 설치해야 <code>JAVA_HOME</code> 경로가 생김</div>
+    <ul class="facts"><li><strong>자세한 실습</strong><div><code>dnf</code> 설치·와일드카드: <a href="#" class="xref" data-open="linux|s-linux-sec-package">Linux 13장</a> / <code>find -name</code>: <a href="#" class="xref" data-open="linux|s-linux-sec-find">Linux 7장</a></div></li></ul>
+  
+
+  <span id="s-spark-spark-time-sync"></span><h3 id="s-spark-kx-trouble-h6">컨테이너 시간대·시계 동기화 <span class="sn-env">컨테이너</span></h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — UTC로 뜬 시계를 서울로 맞추는 순서</p><div class="dg-flow"><div class="dg-node"><h4>① date</h4><p class="sub">UTC 확인</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② hwclock 실패</h4><p class="sub">클럭 접근 불가</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ chrony</h4><p class="sub">NTP 서버 지정</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>④ systemctl 불가</h4><p class="sub">PID 1·권한</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ localtime 링크</h4><p class="sub">KST 전환</p></div></div><p class="dg-foot">Spark 웹의 처리 시각이 안 맞아 시작된 실습 — 컨테이너는 호스트 시계를 공유하고 시간대만 이미지 기본값(UTC)으로 보이는 상태. chrony로는 권한이 없어 실패하고, 마지막에 <code>/etc/localtime</code> 링크로 해결</p></div>
+
+    <h3 id="s-spark-kx-trouble-h7">증상과 확인 <span class="sn-env">컨테이너</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap">증상</td><td>Spark 웹의 처리 시간·실행 시각이 안 맞음</td><td>컨테이너 시간을 먼저 확인하게 되는 계기</td></tr>
+    <tr><td class="nowrap">작업 위치</td><td>주피터는 정지하지 않고(계속 저장 중) 마스터 컨테이너 터미널에서 진행</td><td>주피터 서버는 그대로 두고 다른 터미널 사용</td></tr>
+    <tr><td class="nowrap">확인 시점</td><td><b>컨테이너 생성 후 무조건 <code>date</code>로 시간부터 확인</b></td><td>확인 없이 DB 등을 설치하면 시간이 엉망이 되어 문제가 터짐</td></tr>
+    <tr><td class="nowrap">방치 위험</td><td>시간이 안 맞는 상태로 두면 큰일</td><td>기록·로그·DB 시각이 모두 어긋남</td></tr>
+    </tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+<span class="c"># 현재 시간 확인 — 시간대까지 함께 보임</span>
+date
+<span class="c"># 실행 결과: Tue Nov 10 01:25:19 UTC 2026 (UTC로 잡혀 있음)</span></code></pre><button class="copy" aria-label="코드 복사" type="button">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>원리</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">시계</td><td>컨테이너는 호스트 커널의 시계를 공유 — 시간대만 이미지 기본값(UTC)으로 보임</td><td>리눅스에서 시간 정렬을 안 한 것이 아니라 표시 기준이 UTC인 상태</td></tr>
+    <tr><td class="nowrap">파일 변경</td><td>컨테이너 안 파일 변경은 stop/start 후에도 유지되고 컨테이너를 삭제할 때 사라짐</td><td>설정을 파일에 넣으면 재시작에도 유지됨</td></tr>
+    <tr><td class="nowrap">윈도우 쪽</td><td>로컬(윈도우)은 윈도우 시계를 따라 정상</td><td>컨테이너만 UTC로 보이는 상태</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-trouble-h8">hwclock 시도 (실패) <span class="sn-env">컨테이너</span></h3>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+<span class="c"># 하드웨어 클럭과 시스템 시간을 맞추는 시도 (컨테이너에서는 불가)</span>
+hwclock --systohc
+<span class="c"># 실행 결과: Cannot access the Hardware clock via any known method.</span></code></pre><button class="copy" aria-label="코드 복사" type="button">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>옵션·상황</th><th>의미</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>--systohc</code></td><td>시스템 시간을 하드웨어 클럭에 기록</td><td>반대 방향 옵션은 <code>--hctosys</code> (하드웨어 클럭 → 시스템 시간)</td></tr>
+    <tr><td class="nowrap">실패 이유</td><td>컨테이너 상태라 하드웨어 클럭을 로드할 수 없음</td><td>어떤 방법으로도 접근 불가 메시지</td></tr>
+    <tr><td class="nowrap">로컬(물리·VM)</td><td>두 옵션 모두 동작 — 하드웨어(윈도우) 시간을 가져와 바로 맞춤</td><td>컨테이너와 다른 점</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-trouble-h9">chrony 설치·설정 <span class="sn-env">컨테이너</span></h3>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+<span class="c"># chrony(NTP) 설치 — 마스터 컨테이너는 완전 깡통 서버라 미설치 상태</span>
+dnf install chrony
+<span class="c"># 설치가 오래 걸림: 파일 용량은 작은데 base 저장소 로드를 거치기 때문</span></code></pre><button class="copy" aria-label="코드 복사" type="button">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+<span class="c"># 설정 파일 편집 — :set number 로 줄 번호 확인</span>
+vi /etc/chrony.conf</code></pre><button class="copy" aria-label="코드 복사" type="button">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · /etc/chrony.conf 파일 안 · root]</span>
+<span class="c"># 기본 NTP 풀 — 주석 처리해 사용하지 않음</span>
+#pool 2.rocky.pool.ntp.org iburst
+<span class="c"># 사용할 타임 서버 — 가장 많이 쓰는 서버 하나만 지정 (kornet 등 다른 서버도 있음)</span>
+server time.bora.net iburst</code></pre><button class="copy" aria-label="코드 복사" type="button">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap">적용 대상</td><td>마스터에 잡으면 <b>워커에도 똑같이</b> 해야 함</td><td>한쪽만 맞으면 Spark 웹 시각이 다시 어긋남</td></tr>
+    <tr><td class="nowrap">설정 유지</td><td><code>/etc/chrony.conf</code>에 넣으면 컨테이너를 껐다 켜도 초기화되지 않고 그 서버로 동기화</td><td>파일 변경은 stop/start 후에도 유지</td></tr>
+    <tr><td class="nowrap">윈도우 대응</td><td>[윈도우 · 설정] 날짜 및 시간 → 자동 표준 시간대 설정 켬/끔, 동기화 → 시간 서버 변경</td><td>윈도우에도 같은 기능이 있음</td></tr>
+    <tr><td class="nowrap">타임존만 바꾸기</td><td>chrony 대신 타임존을 강제로 잡는 방법도 있음 (아래)</td><td>동기화가 막힌 환경의 우회</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-trouble-h10">서비스 재시작 실패 — 시도별 결과 <span class="sn-env">컨테이너</span></h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>시도</th><th>결과</th></tr></thead><tbody>
+    <tr><td><code>systemctl restart chronyd</code>, <code>timedatectl set-time "2026-11-10.10:40:22"</code>, <code>timedatectl set-ntp yes</code></td><td><code>System has not been booted with systemd as init system (PID 1). Can't operate. Failed to connect to bus: Host is down</code> — 시스템 컨트롤이 없어 <code>set-ntp yes</code>도 안 됨</td></tr>
+    <tr><td><code>chronyd</code> 직접 실행</td><td><code>adjtimex(0x8001) failed : Operation not permitted</code> → <code>pkill chronyd</code>(프로세스 kill) 후 재확인해도 동기화 안 됨</td></tr>
+    <tr><td><code>chronyc makestep</code>, <code>chronyc sources</code></td><td><code>506 Cannot talk to daemon</code> — 데몬과 대화 불가</td></tr>
+    <tr><td><code>chronyd</code> 재실행 (이미 한 번 실행한 뒤)</td><td><code>Another chronyd may already be running (pid=1460), check /run/chrony/chronyd.pid</code></td></tr>
+    <tr><td>호스트에서 <code>docker exec -it spark-master bash date -s "2026-11-10 10:43:44"</code></td><td>반영 안 됨. 호스트 <code>date</code>는 <code>Mon Nov 9 08:43:11 PM EST 2026</code> — 호스트(로컬) 시간도 안 맞음</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>원인</th><th>내용</th><th>결론</th></tr></thead><tbody>
+    <tr><td class="nowrap">systemd 없음</td><td>컨테이너를 만들 때 systemd(시스템 컨트롤)를 넣지 않아 <code>systemctl</code>·<code>timedatectl</code> 계열이 안 됨</td><td>안에서는 방법이 없음</td></tr>
+    <tr><td class="nowrap">CAP_SYS_TIME</td><td>systemd를 넣더라도 컨테이너에서 시계를 바꾸려면 <code>CAP_SYS_TIME</code> 권한이 필요 — 없으면 <code>adjtimex … Operation not permitted</code>로 chronyd가 실패</td><td>권한이 막으면 데몬 자체가 못 뜸</td></tr>
+    <tr><td class="nowrap">재생성</td><td>문제는 컨테이너 쪽 — 안에서 해결할 수 없어 컨테이너를 다시 만들어야 함</td><td>그래서 시간대 우회(localtime)를 씀</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-trouble-h11">Dockerfile의 CMD ["/sbin/init"] <span class="sn-env">컨테이너</span></h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root · 마스터 Dockerfile 백업본 파일 안]</span>
+<span class="c"># 베이스 이미지 — Rocky Linux 9</span>
+FROM rockylinux:9
+<span class="c"># systemd를 설치하고 저장소 캐시를 정리 — PID 1로 systemd를 띄우기 위한 준비</span>
+RUN dnf install -y systemd &amp;&amp; dnf clean all
+<span class="c"># 컨테이너 환경임을 알리는 환경변수</span>
+ENV container=docker
+<span class="c"># PID 1을 /sbin/init(systemd)으로 — systemctl 계열이 동작하는 조건</span>
+CMD ["/sbin/init"]</code></pre><button class="copy" aria-label="코드 복사" type="button">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap">마스터</td><td><code>/sbin/init</code>(CMD)을 넣어 둔 이유 = 시스템 컨트롤 불가 사태를 막기 위함</td><td>이미지 빌드 단계에서 결정 — 이미지·빌드: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-image">4장</a></td></tr>
+    <tr><td class="nowrap">워커</td><td>워커 Dockerfile(<code>worker.dl</code>)에는 <code>CMD ["/sbin/init"]</code> 줄이 빠짐 (앞서 빌드할 때 누락)</td><td>이 한 줄만 넣으면 됨</td></tr>
+    <tr><td class="nowrap">이후 활용</td><td>나중에 컨테이너 안에서 시간을 설정할 때는 위 명령을 쓰면 됨</td><td>systemd·권한이 갖춰진 컨테이너 기준</td></tr>
+    <tr><td class="nowrap">AWS</td><td>컨테이너는 호스트 시계를 쓰고, EC2는 Amazon Time Sync Service로 기본 동기화됨</td><td>시간 자체는 맞춰져 있고 시간대만 다를 수 있음</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-trouble-h12">로컬(호스트) 시간 맞추기 <span class="sn-env">컨테이너</span></h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+<span class="c"># 로컬은 systemd가 있어 컨테이너에서 안 되던 명령이 동작 — 컨테이너 쪽은 방법이 없어 로컬부터 맞춤</span>
+systemctl restart chronyd              <span class="c"># chrony 재시작 (설정 반영)</span>
+chronyc makestep                       <span class="c"># 즉시 시간 맞춤 실행</span>
+timedatectl set-timezone Asia/Seoul    <span class="c"># 타임존을 서울로 — 동기화가 안 될 때의 우회</span></code></pre><button class="copy" aria-label="코드 복사" type="button">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>시도</th><th>결과</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>server time.bora.net iburst</code>로 수정 후 재시작</td><td>동기화 안 됨</td><td>로컬에 chrony는 이미 설치된 상태 — <code>server</code> 줄만 수정</td></tr>
+    <tr><td class="nowrap"><code>chronyc makestep</code></td><td>응답은 <code>200 OK</code>이나 시간은 그대로</td><td>서버 응답과 실제 시각은 별개</td></tr>
+    <tr><td class="nowrap"><code>server ntp.kornet.net iburst</code>로 교체 후 재시작</td><td>여전히 동기화 안 됨</td><td>bora·kornet 둘 다 타임 서버가 막힌 것으로 추정</td></tr>
+    <tr><td class="nowrap"><code>timedatectl set-timezone Asia/Seoul</code> 후 <code>date</code></td><td><code>Tue Nov 10 10:47:39 AM KST 2026</code></td><td>최종 성공 — 동기화 대신 타임존을 강제로 서울로</td></tr>
+    <tr><td class="nowrap">수강생</td><td>각자 자기 환경에서 시간을 잡고 진행</td><td>같은 순서로 확인</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-trouble-h13">컨테이너 우회 — localtime 심볼릭 링크 <span class="sn-env">컨테이너</span></h3>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · /etc · root]</span>
+<span class="c"># /etc/localtime은 심볼릭 링크 — 링크 대상을 서울로 바꾸면 UTC가 KST로 바뀜</span>
+ln -sf /usr/share/zoneinfo/Asia/Seoul /etc/localtime
+<span class="c"># 실행 결과: 이후 코드 실행 시 시간이 한국 시간(KST)으로 표시</span></code></pre><button class="copy" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+<span class="c"># 워커도 같은 명령 — 마스터·워커 둘 다 시간이 안 맞았기 때문</span>
+docker exec -it spark-worker1 bash
+<span class="c"># [spark-worker1 컨테이너 · /etc · root]</span>
+ln -sf /usr/share/zoneinfo/Asia/Seoul /etc/localtime</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap">원리</td><td><code>/etc/localtime</code>이 심볼릭 링크라 링크 대상만 바꾸면 시간대가 바뀜</td><td>시계 자체가 아니라 표시 시간대를 바꾸는 방법</td></tr>
+    <tr><td class="nowrap">이미지에 넣기</td><td>Dockerfile에 <code>RUN ln -sf /usr/share/zoneinfo/Asia/Seoul /etc/localtime</code></td><td>이미지에서 처음부터 서울 시간</td></tr>
+    <tr><td class="nowrap">반영 조건</td><td>이미 물려 있는 세션이 있으면 안 바뀌므로 <b>주피터를 껐다 켜야</b> 함</td><td>노트북 커널도 다시 시작</td></tr>
+    <tr><td class="nowrap">적용 범위</td><td>마스터·워커 모두</td><td>컨테이너마다 각각 실행</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">컨테이너 시간 — 생성 후 <code>date</code> 확인이 먼저. 시계는 호스트 것을 쓰고 시간대만 UTC로 보이는 상태라 systemd·<code>CAP_SYS_TIME</code>이 없으면 chrony로 못 바꾸고, <code>/etc/localtime</code> 심볼릭 링크로 서울로 바꾼 뒤 주피터를 재시작. 마스터·워커 둘 다 적용</div>
+
+    <ul class="facts"><li><strong>이미지·Dockerfile</strong><div>Spark 이미지와 <code>CMD</code>·systemd: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-image">4장</a></div></li><li><strong>컨테이너 운영</strong><div>systemd와 PID 1, 서비스·소켓: <a href="#" class="xref" data-open="docker|s-docker-image-dockerfile">Docker 3장</a>·<a href="#" class="xref" data-open="docker|s-docker-volume-config">8장</a></div></li><li><strong>시간대 설정 이론</strong><div>컨테이너 시계와 타임존: <a href="#" class="xref" data-open="docker|s-docker-compose">Docker 5장</a></div></li></ul>
+  </section>
+<div class="sn-part" id="s-spark-part6"><p class="sn-part-no">6부</p><p class="sn-part-t">DB 연동</p></div>
+<section class="sec" id="s-spark-spark-api-mysql">
+    <h2>공공 API 데이터 확보와 MySQL 적재</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 키 발급 → URL 조회 → SQL 생성 → 적재 → 건수 확인</p><div class="dg-flow"><div class="dg-node"><h4>① 키 발급</h4><p class="sub">KOBIS · 무료</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② URL 조회</h4><p class="sub">key= · targetDt</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ SQL 생성</h4><p class="sub">AI로 50일치</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 적재</h4><p class="sub">붙여넣기</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 건수 확인</h4><p class="sub">500건</p></div></div><p class="dg-foot">CSV는 갱신이 안 되므로 JSON/XML API를 씀 — 키는 노출 금지, 조회는 집계가 끝난 어제 날짜까지</p></div>
+
+    <h3 id="s-spark-spark-api-mysql-h1">왜 API인가 — CSV의 한계</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">CSV</td><td>공공데이터포털(<code>data.go.kr</code>)에서 받은 CSV는 새 CSV가 올라오지 않으면 갱신이 안 됨</td><td>갱신하려면 CSV를 다시 넣어야 함 — 자동화가 어려움</td></tr>
+    <tr><td class="nowrap">JSON/XML API</td><td>날짜 파라미터로 계속 갱신할 수 있는 API</td><td>실시간 데이터에 적합 — 같은 주소에서 날짜만 바꿔 조회</td></tr>
+    <tr><td class="nowrap">AI 처리</td><td>AI도 JSON/XML 처리가 더 빠르고 좋음</td><td>PDF·MP4·JPG·HWP는 AI도 처리가 힘들어 피함</td></tr>
+    <tr><td class="nowrap">방침</td><td>CSV를 쓰지 않고 JSON 또는 XML 사용</td><td>데이터를 받은 뒤 파싱까지 AI에 맡기는 흐름</td></tr>
+    <tr><td class="nowrap">포털 가입</td><td>공공데이터포털은 클라우드·포트폴리오 때 필요 → 미리 회원가입</td><td>데이터 목록 검색 예: "부동산" → 서울시 부동산 실거래 정보</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-api-mysql-h2">키 발급과 URL 만들기 — 영화진흥위원회(KOBIS)</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>단계</th><th>할 일</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">1 회원가입</td><td>영화진흥위원회(KOBIS) Open API 사이트 회원가입 (무료)</td><td>하루 호출 1,000회 제한 — 넘으면 데이터를 못 받음</td></tr>
+    <tr><td class="nowrap">2 키 발급</td><td>사용 목적·관리자명 입력 (URL은 생략 가능) → 발급된 키를 메모장에 보관</td><td><b>키 유출 주의</b> — 다른 사람이 그 키로 호출할 수 있음</td></tr>
+    <tr><td class="nowrap">3 서비스 선택</td><td>Open API → 제공 서비스 → <b>REST 방식</b> 선택 → XML/JSON 중 JSON 선택</td><td>REST는 S3 등으로 API를 구성할 때도 필요한 개념</td></tr>
+    <tr><td class="nowrap">4 URL 만들기</td><td>샘플 URL 복사 → <code>key=</code> 뒤에 발급받은 키를 붙이고 <code>targetDt</code>(조회 날짜)를 변경 — 이번 값 <code>2026-10-27</code>(조회일 기준 어제)</td><td>날짜를 바꾸지 않으면 기본 샘플 날짜의 데이터가 나옴</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>화면에서 보이는 것</th><th>의미</th><th>이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">키 없이 연 경우</td><td>"유효하지 않은 키" 에러</td><td><code>key=</code> 값이 비었거나 틀린 상태 — 발급 키를 그대로 붙임</td></tr>
+    <tr><td class="nowrap">옛 영화가 나옴</td><td>기본 샘플 날짜가 2012년</td><td><code>targetDt</code>를 바꾸지 않은 결과</td></tr>
+    <tr><td class="nowrap">오늘 날짜</td><td>집계 중이라 데이터가 안 나오고 어제까지만 반영</td><td>실시간처럼 보여도 하루 늦은 데이터 — 조회는 어제 날짜로</td></tr>
+    <tr><td class="nowrap">내용 확인</td><td>극장 순위 등이 실제 CGV·메가박스 데이터와 동일하게 반영</td><td>API 응답이 실제 집계와 같은지 눈으로 대조</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">공공 API 3가지 — 갱신되는 JSON/XML을 쓰고 CSV는 쓰지 않음, 키는 메모장에 보관하되 유출 금지(다른 사람이 호출), 조회 날짜는 집계가 끝난 어제까지. 호출은 하루 1,000회 제한</div>
+
+    <h3 id="s-spark-spark-api-mysql-h3">AI로 INSERT SQL 만들기</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">프롬프트</td><td><code>@URL 해당 API로 접속하여 데이터를 확인 후 최대 50일 전 데이터 값을 가져와서 MySQL table with insert 값을 인서트 문으로 제작하시오</code></td><td>API 주소를 <code>@URL</code>로 지정 — AI가 응답 구조를 직접 확인</td></tr>
+    <tr><td class="nowrap">접속 허가</td><td>AI가 접속해도 되는지 물으면 <code>enter</code></td><td>날짜를 바꿔 50회 호출하므로 호출 수를 50만큼 씀 (하루 1,000회 제한)</td></tr>
+    <tr><td class="nowrap">생성물</td><td>실행 파일(<code>cobi2.sql.py</code> 비슷한 이름)과 SQL 파일</td><td>파일 이름은 AI가 정함 — 실제 생성된 이름 확인</td></tr>
+    <tr><td class="nowrap">복사 범위</td><td>생성된 SQL에서 <b><code>CREATE TABLE</code>부터 끝까지</b>만 복사</td><td><code>DROP</code>·<code>ENGINE=InnoDB</code> 줄은 이 실습에 불필요 — 그대로 실행하면 기존 테이블이 지워질 수 있음</td></tr>
+    <tr><td class="nowrap">서버로 옮기기</td><td>FTP가 없으면 Jupyter 터미널에서 mysql에 접속한 뒤 <b>Shift+Insert</b>로 붙여넣기, 끝에 <code>;</code></td><td>SQL 파일을 FTP로 올려 실행해도 결과는 동일</td></tr>
+    <tr><td class="nowrap">INSERT 투입</td><td>이어서 INSERT 문 전체를 한 번에 복사해 붙여넣음</td><td>나눠 넣으면 중간에 빠진 행이 생김</td></tr>
+    </tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /home/sparkuser]</span>
+mysql -u root -p   <span class="c"># 마스터 서버의 실제 DB 접속 — mysqld가 돌고 있어야 함</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c">-- [마스터 · MySQL 프롬프트 · root]</span>
+use testdb;   <span class="c">-- 적재할 DB 선택 — 테이블은 DB 안에만 만들어짐</span>
+<span class="c">-- AI가 만든 CREATE TABLE부터 마지막 ) ; 까지 붙여넣기 (Shift+Insert, DROP·ENGINE 줄 제외)</span>
+<span class="c">-- 이어서 INSERT 문 전체를 한 번에 붙여넣기</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="dg-bar warn">SQL 복사 범위 — AI가 만든 문장에서 <code>CREATE TABLE</code>부터 끝까지만 붙여넣고 <code>DROP TABLE</code>·<code>ENGINE=InnoDB</code> 줄은 제외. 기존 테이블에 잘못 넣으면 데이터가 섞임</div>
+
+    <h3 id="s-spark-spark-api-mysql-h4">적재 확인 — 건수와 접속 계정</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>확인 항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">계정·호스트</td><td>root로 <code>use mysql;</code> → <code>select * from user;</code>에서 계정과 접속 허용 호스트 확인</td><td>외부(웹·다른 서버)에서 접속하려면 사용자 호스트가 <code>%</code>인 계정 필요 (예: <code>hong</code>(<code>%</code>)) — 계정·권한: <a href="#" class="xref" data-open="mysql|s-mysql-least-privilege">MySQL 16장</a></td></tr>
+    <tr><td class="nowrap">적재 확인</td><td><code>hong</code> 계정으로 접속해 <code>use testdb;</code> → <code>show tables;</code> → <code>select count(*) from DailyBoxOffice;</code></td><td>테이블명 <code>DailyBoxOffice</code>는 AI가 정한 이름이라 사람마다 다름 — 자기 SQL 파일에서 확인</td></tr>
+    <tr><td class="nowrap">실행 결과</td><td><b>500건</b></td><td>작은 용량 — 빅데이터라 하려면 적어도 5만 건 필요</td></tr>
+    </tbody></table></div>
+    <div class="code"><pre><code><span class="c">-- [마스터 · MySQL 프롬프트 · root]</span>
+show databases;      <span class="c">-- DB 목록 — testdb가 있는지 확인</span>
+use mysql;           <span class="c">-- 계정 정보가 있는 시스템 DB</span>
+select * from user;  <span class="c">-- 계정과 접속 허용 호스트 확인 — 외부 접속은 host가 %인 계정</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /home/sparkuser]</span>
+mysql -u hong -p   <span class="c"># 위에서 확인한 계정으로 접속 — 권한이 있는 DB만 보임</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="code"><pre><code><span class="c">-- [마스터 · MySQL 프롬프트 · hong]</span>
+show databases;                      <span class="c">-- DB 목록</span>
+use testdb;                          <span class="c">-- testdb 사용</span>
+show tables;                         <span class="c">-- 테이블 목록 — AI가 만든 테이블 이름 확인</span>
+select count(*) from DailyBoxOffice; <span class="c">-- 적재 건수 확인 → 500</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="dg-bar warn">적재 확인 — <code>select count(*) from DailyBoxOffice</code>로 건수(500건)를 보고 테이블명이 AI마다 다르다는 점을 기억. 5만 건은 되어야 빅데이터 실습 규모</div>
+
+    <ul class="facts"><li><strong>테이블 생성·AI 활용</strong><div>CREATE TABLE 문 만들기: <a href="#" class="xref" data-open="mysql|s-mysql-sec-table-practice">MySQL 8장</a></div></li><li><strong>계정·호스트 권한</strong><div><code>hong</code>@<code>%</code>·최소 권한: <a href="#" class="xref" data-open="mysql|s-mysql-least-privilege">MySQL 16장</a></div></li><li><strong>Spark에서 읽기</strong><div>이 테이블을 JDBC로 조회: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-jdbc">11장</a></div></li><li><strong>API 창구로 노출</strong><div>수집·집계 결과를 FastAPI·uvicorn으로 외부에 내보내는 구성(포트 9999·경로 파라미터 접근 제어): <a href="#" class="xref" data-open="fastapi|s-fastapi-rest-fastapi">FastAPI 3·4장</a>·<a href="#" class="xref" data-open="fastapi|s-fastapi-routes">9장</a></div></li><li><strong>같은 테이블을 API에서 조회·삭제</strong><div><code>DailyBoxOffice</code>를 <code>pymysql</code>로 연결해 SELECT·DELETE 라우트로 제공하는 절차: <a href="#" class="xref" data-open="fastapi|s-fastapi-mysql-link">FastAPI 14장</a></div></li></ul>
+  </section>
+<section class="sec" id="s-spark-spark-jdbc">
+    <h2>Spark JDBC 연동: MySQL 테이블 읽기</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — JAR를 넣고 접속 옵션 6개로 읽기</p><div class="dg-flow"><div class="dg-node"><h4>① JAR 확보</h4><p class="sub">Connector/J · 9.7</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② jars에 배치</h4><p class="sub">sparkuser · wget</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ jdbc 옵션</h4><p class="sub">url · dbtable</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 제출</h4><p class="sub">spark-submit</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>⑤ 결과</h4><p class="sub">show(5)</p></div></div><p class="dg-foot">Spark는 Java 기반이라 DB 접속에 JDBC 드라이버(JAR)가 필요 — JAR가 없으면 드라이버 클래스를 찾지 못해 읽기 자체가 안 됨</p></div>
+
+    <h3 id="s-spark-spark-jdbc-h1">드라이버 JAR가 필요한 이유</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">실행 기반</td><td>Spark는 Java 기반 → DB 접속에 JDBC 드라이버(JAR) 필요</td><td>파이썬 코드라도 접속은 JVM 쪽 라이브러리가 담당</td></tr>
+    <tr><td class="nowrap">기본 상태</td><td><code>/opt/spark/jars</code>에 Java 라이브러리가 있고, 처음엔 mysql JAR가 <b>없음</b></td><td>PostgreSQL 드라이버도 없음 — DB 연동 전에 항상 확인</td></tr>
+    <tr><td class="nowrap">다른 DB</td><td>같은 방식으로 JAR를 추가</td><td>Spark에 라이브러리가 없으므로 DB마다 드라이버를 넣어야 연동</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>DB</th><th>필요한 드라이버</th></tr></thead><tbody>
+    <tr><td class="nowrap">PostgreSQL</td><td>PostgreSQL JDBC</td></tr>
+    <tr><td class="nowrap">Oracle</td><td>Oracle JDBC</td></tr>
+    <tr><td class="nowrap">MariaDB</td><td>MySQL Connector/J와 동일</td></tr>
+    <tr><td class="nowrap">MongoDB</td><td>해당 드라이버</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-jdbc-h2">Maven에서 JAR 받아 jars 폴더에 넣기</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>순서</th><th>할 일</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">1</td><td>Maven Repository(<code>mvnrepository.com</code>) → "MySQL Connector/J" 검색</td><td>옛 이름 "Connector Java"가 아님 — 다른 라이브러리</td></tr>
+    <tr><td class="nowrap">2</td><td>버전 선택 — Java 17 환경에서 <code>9.7</code></td><td>Java 8 이상이면 9.x가 동작하므로 상위 버전도 가능 (아래 표)</td></tr>
+    <tr><td class="nowrap">3</td><td><code>jar</code> 링크 우클릭 → 링크 주소 복사</td><td>페이지 주소가 아니라 파일 주소를 복사해야 wget이 JAR를 받음</td></tr>
+    <tr><td class="nowrap">4</td><td><b>spark 사용자</b>로(root 아님) <code>/opt/spark/jars</code>에서 <code>wget</code> 실행</td><td>root로 받으면 소유자가 root가 되어 Spark가 읽지 못할 수 있음 (<a href="#" class="xref" data-go="s-spark-spark-vm-install">4장</a>)</td></tr>
+    </tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /opt/spark/jars]</span>
+cd /opt/spark/jars                      <span class="c"># Spark가 기본으로 읽는 라이브러리 폴더로 이동</span>
+<span class="c"># Maven에서 복사한 파일 주소로 MySQL 드라이버 내려받기 — 받은 파일의 소유자가 sparkuser인지 확인</span>
+wget &lt;복사한 JAR 링크&gt;</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>버전 기준</th><th>내용</th><th>근거·기준</th></tr></thead><tbody>
+    <tr><td class="nowrap">Java 요구사항</td><td>MySQL Connector/J 9.x는 Java 8 이상이면 동작</td><td>Connector/J 공식 문서 시스템 요구사항 — "Java 17이라 9.7까지만 쓸 수 있다"는 버전 제한 근거가 아님</td></tr>
+    <tr><td class="nowrap">이번 선택</td><td><code>9.7</code> — Java 17 환경에서 검증된 조합</td><td>클러스터가 Java 17이므로 무리 없이 동작</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">JDBC 드라이버 — Spark의 <code>/opt/spark/jars</code>에 mysql 드라이버가 없음 — Maven에서 "MySQL Connector/J" JAR를 받아 sparkuser로 넣고, MariaDB는 같은 드라이버를 씀</div>
+
+    <h3 id="s-spark-spark-jdbc-h3">JDBC 읽기 코드 — test_table.py</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 · /home/sparkuser/test_table.py 파일 안 · sparkuser]</span>
+#!/usr/bin/env python3
+<span class="c"># ↑ 셰뱅 — 파일 첫 줄, python3로 직접 실행할 때 사용</span>
+from pyspark.sql import SparkSession
+
+spark = (SparkSession.builder
+    .appName("rdbms")                          <span class="c"># 마스터 웹 UI에 뜨는 앱 이름</span>
+    .master("spark://&lt;마스터IP&gt;:7077")          <span class="c"># 클러스터 마스터 주소</span>
+    .config("spark.executor.memory", "2g")     <span class="c"># 연산용 메모리</span>
+    .config("spark.driver.memory", "1g")       <span class="c"># 드라이버 메모리 — show·collect 결과를 받는 드라이버 전체</span>
+    .config("spark.cores.max", "1")            <span class="c"># 쓸 코어 수</span>
+    .getOrCreate())
+
+mysql_df = (spark.read
+    .format("jdbc")                                        <span class="c"># DB 연결용 포맷</span>
+    .option("url", "jdbc:mysql://&lt;DB서버IP&gt;:3306/testdb")  <span class="c"># jdbc:mysql://IP:포트/DB명 — 테이블명이 아님</span>
+    .option("dbtable", "DailyBoxOffice")                   <span class="c"># 읽을 테이블명</span>
+    .option("user", "hong")                                <span class="c"># 계정</span>
+    .option("password", "A1234")                           <span class="c"># 비밀번호 (연습값)</span>
+    .option("driver", "com.mysql.cj.jdbc.Driver")          <span class="c"># JDBC 드라이버 클래스 — JAR가 있어야 작동</span>
+    .load())
+mysql_df.show(5)                                           <span class="c"># 5건 출력</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>옵션</th><th>값</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>url</code></td><td><code>jdbc:mysql://IP:3306/testdb</code></td><td>DB까지 지정하고 테이블명은 넣지 않음 — 테이블은 <code>dbtable</code></td></tr>
+    <tr><td class="nowrap"><code>dbtable</code></td><td><code>DailyBoxOffice</code></td><td><a href="#" class="xref" data-go="s-spark-spark-api-mysql">10장</a>에서 적재한 테이블 — 이름이 다르면 자기 테이블명으로</td></tr>
+    <tr><td class="nowrap"><code>user</code>·<code>password</code></td><td><code>hong</code> / 연습값 암호</td><td>권한이 있는 계정. 외부 접속이면 host가 <code>%</code>인 계정 필요 (<a href="#" class="xref" data-go="s-spark-spark-api-mysql">10장</a>)</td></tr>
+    <tr><td class="nowrap"><code>driver</code></td><td><code>com.mysql.cj.jdbc.Driver</code></td><td>Connector/J 9.x의 클래스 이름 — JAR가 없으면 여기서 실패</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-jdbc-h4">접속 정보 확인과 실행</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">접속 정보</td><td>외울 필요 없음 — DBeaver 연결 편집 화면에서 URL·포트·DB명을 보고 그대로 복사</td><td>연결 정보 확인: <a href="#" class="xref" data-open="mysql|s-mysql-sec-user-grant">MySQL 15장</a></td></tr>
+    <tr><td class="nowrap">IP</td><td>실습은 <code>192.168.2.x</code> 대역 — 이 노트 클러스터는 <code>192.168.222.2</code>·<code>192.168.222.3</code> (<a href="#" class="xref" data-go="s-spark-spark-vm-setup">3장</a>)</td><td>남의 IP를 그대로 입력하면 접속이 막힘</td></tr>
+    <tr><td class="nowrap">실행 위치</td><td><code>cd ~</code>로 홈 디렉터리로 이동한 뒤 <code>spark-submit</code></td><td>파일이 홈에 있으므로 경로를 맞춤</td></tr>
+    <tr><td class="nowrap">실행 결과</td><td>5건 출력</td><td>로그는 Standalone → Warehouse → 파일 읽기 → DB 체크 → 블록 등록 순서로 진행</td></tr>
+    <tr><td class="nowrap">세션 만드는 방식</td><td><code>SparkSession</code>은 빌더 체인으로 만들든 변수 <code>spark</code>에 담든 모두 동작</td><td>한 방식만 써야 하는 것이 아님</td></tr>
+    <tr><td class="nowrap">CSV 읽기</td><td>따로 공부할 영역 (아프리카TV 방송에서 다룸)</td><td>실무는 DB를 다루므로 CSV를 쓸 일이 거의 없음</td></tr>
+    </tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [마스터 · sparkuser · /home/sparkuser]</span>
+cd ~                         <span class="c"># 홈 디렉터리로 이동 — test_table.py가 있는 곳</span>
+spark-submit test_table.py   <span class="c"># JDBC 읽기 실행 — show(5) 결과가 터미널에 출력</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="dg-bar warn">JDBC 읽기 6옵션 — <code>format("jdbc")</code>에 <code>url</code>(<code>jdbc:mysql://IP:3306/DB명</code>)·<code>dbtable</code>·<code>user</code>·<code>password</code>·<code>driver</code>. url에 테이블명을 넣으면 실패하고, JAR가 없으면 드라이버 클래스에서 실패</div>
+
+    <ul class="facts"><li><strong>테이블·적재</strong><div>읽을 테이블을 만든 과정: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-api-mysql">10장</a></div></li><li><strong>세션 설정</strong><div><code>executor.memory</code>·<code>driver.memory</code>·<code>cores.max</code>: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-pandas-udf">PySpark 19장</a></div></li><li><strong>DBeaver 연결</strong><div>호스트·포트·DB명 확인: <a href="#" class="xref" data-open="mysql|s-mysql-sec-user-grant">MySQL 15장</a></div></li><li><strong>pymysql 방식</strong><div>JDBC 대신 커넥터로 읽고 데이터 프레임으로 변환: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-mariadb-link">PySpark 21·22장</a></div></li></ul>
+  </section>
+<section class="sec" id="s-spark-spark-movie-agg">
+    <h2>응용: 박스오피스 집계와 셔플 파티션</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 테이블을 분산 처리해 두 가지 집계</p><div class="dg-flow"><div class="dg-node"><h4>① 누적 관객수 합</h4><p class="sub">기간별 영화 집계</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 7일 평균</h4><p class="sub">영화별 관객수</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 셔플</h4><p class="sub">partitions 8</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 옵션 제거</h4><p class="sub">4종 삭제</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ JAR 지정</h4><p class="sub">경로 또는 패키지</p></div></div><p class="dg-foot">집계는 조인·group by·window 함수처럼 데이터를 재배치하는 연산을 씀 — 그 조각 수를 정하는 설정이 <code>spark.sql.shuffle.partitions</code></p></div>
+
+    <h3 id="s-spark-spark-movie-agg-h1">목표와 테이블 구조</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">집계 1</td><td>기간별 누적 관객수 합으로 영화 집계</td><td>조회일자 구간을 잡아 영화별 합계</td></tr>
+    <tr><td class="nowrap">집계 2</td><td>영화별 관객수 7일 평균 출력</td><td>window 함수로 영화별 7일 구간 평균</td></tr>
+    <tr><td class="nowrap">필요 컬럼</td><td>조회일자, 순번, 박스오피스 순위, 영화코드, 개봉일, 전일, 누적 관객수, 누적 매출액, 전일 대비 증감 % 등</td><td>이 컬럼이 있어야 해당 집계가 가능 — 없으면 다른 집계로 바꿔야 함</td></tr>
+    <tr><td class="nowrap">테이블</td><td><a href="#" class="xref" data-go="s-spark-spark-api-mysql">10장</a>에서 적재한 박스오피스 테이블</td><td>테이블 구조는 <a href="#" class="xref" data-go="s-spark-spark-api-mysql">10장</a>의 SQL 파일 기준</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-movie-agg-h2">코드 지시와 빈칸 채우기</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">프롬프트</td><td><code>@movie.py MySQL 접속하여 테이블에 저장된 값을 이용하여 다음과 같이 분산 처리 코드를 작성해주세요. 1. ... 2. ...</code> + 테이블 구조는 <code>@cobis_박스오피스.sql</code> 파일 기준으로 지정</td><td>테이블 구조 파일을 함께 지정해야 컬럼명이 맞는 코드가 나옴</td></tr>
+    <tr><td class="nowrap">AI가 비워 두는 값</td><td>호스트·계정 등을 비워 두는 경우가 있음 → DB IP, 포트 <code>3306</code>, DB명 <code>testdb</code>, 유저 <code>hong</code>, 패스워드, 앱 이름(박스오피스), 마스터 주소를 직접 채움</td><td>빈칸을 그대로 두면 접속 단계에서 실패 — <a href="#" class="xref" data-go="s-spark-spark-jdbc">11장</a> 코드의 옵션 값과 같은 형식</td></tr>
+    <tr><td class="nowrap">자원 설정</td><td>앞서 쓴 config(executor 메모리·코어·driver 메모리)를 그대로 붙임</td><td>새로 계산하지 않고 검증된 값 재사용 (<a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-pandas-udf">PySpark 19장</a>)</td></tr>
+    <tr><td class="nowrap">실행</td><td><code>spark-submit movie.py</code></td><td>결과는 두 집계의 출력으로 확인</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-movie-agg-h3">spark.sql.shuffle.partitions — 셔플 조각 수</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">의미</td><td>조인·<code>group by</code>·window 함수 등 <b>데이터를 재배치하는 연산(셔플)</b>에서 데이터를 몇 조각으로 쪼개 병렬 처리할지 정하는 값</td><td>조각이 적으면 코어를 놀리고, 너무 많으면 작은 작업이 늘어남</td></tr>
+    <tr><td class="nowrap">이번 값</td><td><b>8조각</b></td><td>CPU·메모리가 적은 실습 클러스터 기준 — 자원이 많으면 더 크게</td></tr>
+    <tr><td class="nowrap">같은 효과</td><td><code>distinct</code> 등 함수도 데이터 재배치를 일으킴</td><td>중복 제거도 셔플이라는 뜻 — 파티션 수 설정이 함께 영향</td></tr>
+    <tr><td class="nowrap">선행 지식</td><td>MySQL의 <code>join</code>·<code>group by</code>를 알아야 이해됨</td><td>이후 더 다루는 내용 — 여기서는 셔플의 조각 수로만 이해</td></tr>
+    </tbody></table></div>
+    <div class="code"><pre><code><span class="c"># [마스터 · /home/sparkuser/movie.py 파일 안 · sparkuser]</span>
+<span class="c"># 셔플(조인·group by·window)에서 데이터를 8조각으로 나눠 병렬 처리 — 실습 클러스터 자원 기준</span>
+    .config("spark.sql.shuffle.partitions", "8")</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="dg-bar warn">셔플 파티션 — <code>spark.sql.shuffle.partitions</code>는 조인·<code>group by</code>·window 함수·<code>distinct</code>처럼 데이터를 재배치할 때 쓸 조각 수. 이 환경은 코어·메모리가 적어 <code>8</code>, 자원이 많으면 크게</div>
+
+    <h3 id="s-spark-spark-movie-agg-h4">에러: numPartitions와 분할 컬럼</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">증상</td><td>RDD에서 "레코드 수 / 파티션 수가 안 맞는다"는 에러 — 81~82번 줄 <code>df</code> read 부분</td><td>읽기 단계에서 터지므로 코드 아래쪽 집계는 실행되지 않음</td></tr>
+    <tr><td class="nowrap">원인</td><td>AI가 만든 JDBC 읽기에 <code>numPartitions</code>·<code>partitionColumn</code>·<code>lowerBound</code>·<code>upperBound</code>가 있는데 <b>분할 기준 컬럼(<code>id</code>)이 테이블에 없음</b></td><td>박스오피스 테이블에는 <code>id</code> 컬럼이 없음 — AI가 일반적인 예제를 그대로 넣은 경우</td></tr>
+    <tr><td class="nowrap">해결</td><td>위 4개 옵션을 삭제하면 정상 동작</td><td>우선 <b>작동 여부</b>가 중요 — 병렬 읽기 튜닝은 그 뒤</td></tr>
+    <tr><td class="nowrap">옵션 규칙</td><td><code>numPartitions</code>를 쓰려면 <code>partitionColumn</code>(숫자·날짜 컬럼)·<code>lowerBound</code>·<code>upperBound</code>가 <b>같이</b> 지정돼야 함</td><td>Spark JDBC 데이터소스 문서 — 하나라도 빠지면 병렬 읽기 구성이 성립하지 않음</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">JDBC 병렬 읽기 — <code>numPartitions</code>는 <code>partitionColumn</code>·<code>lowerBound</code>·<code>upperBound</code>와 함께 써야 하고, 기준 컬럼이 테이블에 실제로 있어야 함. 없으면 4개 옵션을 지우고 단일 파티션으로 읽기</div>
+
+    <h3 id="s-spark-spark-movie-agg-h5">JAR 인식 문제와 두 가지 방법</h3>
+    <p>JAR를 못 찾을 때 방법은 두 가지이며 둘 다 정상.</p>
+    <div class="code"><pre><code><span class="c"># [마스터 · /home/sparkuser/movie.py 파일 안 · sparkuser]</span>
+<span class="c"># 방법 1: JAR를 wget으로 받아 둔 경우 — 절대 경로 지정</span>
+    .config("spark.jars", "/opt/spark/jars/mysql-connector-j-9.7.0.jar")
+<span class="c"># 방법 2: JAR를 직접 받지 않은 경우 — Maven에서 실행 시 자동 다운로드·연결</span>
+    .config("spark.jars.packages", "com.mysql:mysql-connector-j:9.7.0")</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>방법</th><th>동작</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">1 <code>spark.jars</code></td><td>받아 둔 JAR의 절대 경로를 지정</td><td>받은 파일 이름·버전이 경로와 정확히 일치해야 함</td></tr>
+    <tr><td class="nowrap">2 <code>spark.jars.packages</code></td><td>실행할 때 Maven에서 자동 다운로드해 연결</td><td>버전을 모르면 최신 버전으로 지정해도 됨</td></tr>
+    <tr><td class="nowrap">이미 받은 경우</td><td><code>/opt/spark/jars</code>에 JAR가 있으면 설정 없이도 동작</td><td>패키지 방식은 중복 설치라 불필요</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">JAR 두 방법 — <code>spark.jars</code>(절대 경로) 또는 <code>spark.jars.packages</code>(Maven 좌표). 이미 <code>/opt/spark/jars</code>에 있으면 아무 설정도 필요 없고, 응용 과제는 <b>새 테이블</b>을 만들어 진행</div>
+
+    <ul class="facts"><li><strong>테이블 적재</strong><div>박스오피스 데이터를 넣은 과정: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-api-mysql">10장</a></div></li><li><strong>JDBC 옵션</strong><div><code>format("jdbc")</code>·<code>url</code>·<code>dbtable</code>: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-jdbc">11장</a></div></li><li><strong>에러 전달</strong><div>에러 줄·문구를 AI에 넘기는 방식: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-udf-errors">PySpark 20장</a></div></li></ul>
+  </section>
+<section class="sec" id="s-spark-kx-pg">
+    <h2>PostgreSQL 연동 준비 — 환경·JDBC jar·Python 드라이버</h2>
+<span id="s-spark-spark-pg-env"></span><h3 id="s-spark-kx-pg-h1">PostgreSQL 환경 — 이미지 선택·컨테이너 접속</h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — Debian 계열 이미지로 컨테이너 DB를 세우는 순서</p><div class="dg-flow"><div class="dg-node"><h4>① 이미지 선택</h4><p class="sub">postgres:15.19 · trixie</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 포트 확인</h4><p class="sub">netstat · 5432</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 컨테이너 기동</h4><p class="sub">docker start rds_psql</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ psql 접속</h4><p class="sub">psql -U postgres</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 메타 명령</h4><p class="sub">\l · \du</p></div></div><p class="dg-foot">MariaDB 를 RDS 형태로 쓴 것과 같은 방식으로 PostgreSQL 을 한 컨테이너에 세우고, 스파크·API·DB 세 컨테이너를 함께 띄운 상태에서 시작</p></div>
+
+    <h3 id="s-spark-kx-pg-h2">이미지 선택 — Debian(glibc)과 알파인(musl)</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+<span class="c"># Debian(trixie) 기반 공식 이미지 — 실습 노트북·DBeaver 가 붙을 서버 쪽 DB</span>
+docker pull postgres:15.19</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">허브 표시 변화</td><td>도커 허브 공식 postgres 이미지가 갱신되어 태그 표시가 <b>알파인(Alpine)</b> 위주로 바뀜</td><td>15 버전 아래에 알파인 파트와 trixie 파트가 따로 있고 태그 버전도 다름 — 고를 때 계열을 먼저 확인</td></tr>
+    <tr><td class="nowrap">사용 이미지</td><td><b>Debian(trixie) 기반 공식(원본) 이미지</b>, 알파인은 비권장</td><td>공식 원본 계열이라 문서·명령·패키지 관리자가 예제와 같음</td></tr>
+    <tr><td class="nowrap">C 라이브러리</td><td>trixie 는 <b>glibc</b>(GNU C 라이브러리), 알파인은 <b>musl</b> 기반 — 계열 선택 기준(<a href="https://oneuptime.com/blog/post/2026-02-08-how-to-choose-between-alpine-and-debian-slim-base-images/view" target="_blank" rel="noopener">Alpine·Debian 선택</a>)</td><td>라이브러리가 다르면 리눅스 구조 자체가 달라 같은 명령이 다르게 동작</td></tr>
+    <tr><td class="nowrap">알파인의 한계</td><td>용량이 작은 완전 경량화 형태</td><td>명령이 아예 없거나 동작이 달라 실습 절차가 어긋나는 원인</td></tr>
+    <tr><td class="nowrap">버전 판단</td><td>15.19 는 실무에서 가장 많이 쓰는 안정 버전, 15 계열이 14 계열보다 처리 속도가 빠른 편</td><td>14 는 지원이 끝나 가는 계열 — 새 구성은 15 이상</td></tr>
+    <tr><td class="nowrap">실습에서 쓴 컨테이너</td><td>기존 <code>rds_psql</code> — <code>postgres:14.24</code>(Debian 14.24-1.pgdg13+2)</td><td>pull 한 15.19 와 실제 접속한 컨테이너 버전이 다름 — 버전 표시는 <code>psql</code> 접속 배너로 확인</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">이미지 계열 — Debian(trixie·glibc)과 알파인(musl)은 구조가 달라 명령·패키지 관리자가 다름. 실습·운영은 Debian 계열 공식 원본 이미지로 통일</div>
+
+    <h3 id="s-spark-kx-pg-h3">실습 구성</h3>
+    <ul class="facts"><li><strong>공통 환경</strong><div>공식 이미지 선택·<code>docker run</code>·이름 있는 볼륨·데이터 경로·<code>psql</code> 메타 명령: <a href="#" class="xref" data-open="postgresql|s-postgresql-pg-run">PostgreSQL 3장</a></div></li></ul>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">사용 형태</td><td>PostgreSQL 을 RDS 형태로 사용 — MariaDB 11 을 RDS 형태로 쓴 것과 같은 방식</td><td>DB 서버 한 대를 컨테이너로 두고 앱이 원격에서 접속하는 구조(RDS형 구성: <a href="#" class="xref" data-open="mysql|s-mysql-rds-model">MySQL 3장</a>)</td></tr>
+    <tr><td class="nowrap">포트</td><td><b>5432</b> 고정 — PostgreSQL 공식 포트</td><td>MySQL 3306 과 다른 번호라 두 DB 를 함께 띄워도 충돌 없음</td></tr>
+    <tr><td class="nowrap">실행 컨테이너</td><td><code>spark-master</code>·<code>spark-worker1</code>·<code>rds_psql</code> 세 개</td><td>스파크 연산·API·DB 가 모두 필요 — 하나라도 내려가면 연동 실습 중단(<a href="https://hub.docker.com/_/postgres" target="_blank" rel="noopener">Docker Hub postgres</a>)</td></tr>
+    <tr><td class="nowrap">터미널</td><td>PuTTY 3개를 열어 두고 진행</td><td>마스터·워커·psql 컨테이너 창을 동시에 두고 오가며 작업</td></tr>
+    <tr><td class="nowrap">주소</td><td>호스트 <code>192.168.222.5</code>, Spark Master UI 8080, JupyterLab 8888</td><td>DBeaver·주피터 모두 이 IP 로 접속(<a href="#" class="xref" data-go="s-spark-spark-master">6·8장</a>)</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-pg-h4">방화벽·SELinux·포트 충돌</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+<span class="c"># 호스트에서 5432 를 잡고 있는 프로세스 확인 — 아무것도 안 떠야 컨테이너와 충돌 없음</span>
+netstat -lntpu | grep 5432</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">방화벽·SELinux</td><td>반드시 정지</td><td>켜 두면 컨테이너 사이 통신이 계속 막혀 포트 설정을 다시 해야 하는 문제로 이어짐</td></tr>
+    <tr><td class="nowrap">정상 결과</td><td><code>netstat</code> 결과에 5432 가 없음</td><td>호스트가 5432 를 이미 쓰면 컨테이너의 5432 게시가 실패</td></tr>
+    <tr><td class="nowrap">떠 있어도 되는 포트</td><td>8888(JupyterLab)·8080(Spark Master UI)</td><td>스파크가 쓰는 포트라 점유가 정상</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-pg-h5">컨테이너 기동과 psql 접속</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+docker images                   <span class="c"># postgres:15.19 pull 결과와 기존 rds_psql(14.24) 확인</span>
+docker start rds_psql           <span class="c"># 기존 컨테이너 시작 — 새로 만들지 않음</span>
+docker ps                       <span class="c"># PORTS 에 5432/tcp 가 보이는지 확인</span>
+docker exec -it rds_psql bash
+<span class="c"># [rds_psql 컨테이너 · root]</span>
+psql -U postgres                <span class="c"># 최고 권한 role postgres 로 접속 — 패스워드 a1234</span>
+\l                              <span class="c"># DB 목록·Encoding·권한 확인</span>
+\du                             <span class="c"># 사용자(role) 목록 — 기본은 postgres 하나</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">컨테이너가 없을 때</td><td><code>rds_psql</code> 이 없으면 <code>docker run</code> 으로 새로 생성</td><td>이미지·마스터 jar 작업을 마친 뒤에 진행 — 순서가 바뀌면 접속 정보를 다시 맞춰야 함</td></tr>
+    <tr><td class="nowrap">엔진</td><td>컨테이너 기본 엔진은 Debian 계열</td><td>패키지 관리자가 <code>apt</code> 인 이유(아래 항목)</td></tr>
+    <tr><td class="nowrap">정상 결과</td><td><code>psql (14.24 (Debian ...))</code> 배너 뒤 <code>postgres=#</code> 프롬프트</td><td>버전·계열을 배너로 확인한 뒤 작업 시작</td></tr>
+    <tr><td class="nowrap">메타 명령</td><td><code>\l</code> DB 목록, <code>\du</code> role 목록</td><td>둘 다 이후 권한 확인의 기준(<a href="#" class="xref" data-open="postgresql|s-postgresql-pg-user-db">PostgreSQL 8장</a>·<a href="#" class="xref" data-open="postgresql|s-postgresql-pg-revoke">9장</a>)</td></tr>
+    <tr><td class="nowrap">접속 실패</td><td>패스워드가 틀리면 <code>password authentication failed</code></td><td><code>\q</code> 로 나온 뒤 다시 접속</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-pg-h6">컨테이너 안 편집기·설정 파일</h3>
+    <div class="code"><pre><code><span class="c"># [rds_psql 컨테이너 · root]</span>
+<span class="c"># Debian 계열의 패키지 관리자로 편집기 설치 시도 — apt 는 패키지 목록을 먼저 받아야 함</span>
+apt-get install vim             <span class="c"># E: Unable to locate package (목록 미갱신 상태)</span>
+apt-get install vi              <span class="c"># 같은 에러 — vi 는 패키지 이름이 아님</span>
+vi                              <span class="c"># bash: vi: command not found</span>
+ls /var/lib/postgresql/data/    <span class="c"># pg_hba.conf · postgresql.conf 가 있는 설정 폴더</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">패키지 관리자</td><td>Debian 계열 컨테이너는 <code>apt</code>(<code>apt-get</code>) 사용</td><td><code>apk</code> 는 알파인 전용이라 이 컨테이너에서는 통하지 않음 — 받은 이미지 계열에 맞춰 판단</td></tr>
+    <tr><td class="nowrap">설치 실패</td><td><code>E: Unable to locate package</code></td><td>패키지 목록을 받지 않은 상태 — <code>apt-get update</code> 후 재시도해야 하는 구조</td></tr>
+    <tr><td class="nowrap">vi 없음</td><td><code>bash: vi: command not found</code></td><td>이미지에 편집기를 넣지 않은 경량 구성</td></tr>
+    <tr><td class="nowrap">설정 파일 위치</td><td><code>/var/lib/postgresql/data/</code> 의 <code>pg_hba.conf</code>·<code>postgresql.conf</code></td><td>데이터 경로·파일 구성은 <a href="#" class="xref" data-open="postgresql|s-postgresql-pg-run">PostgreSQL 3장</a> — 편집기가 없어 파일 편집은 못 함 → 인증·설정은 psql SQL 과 DBeaver 로 처리(<a href="https://hub.docker.com/_/postgres" target="_blank" rel="noopener">Docker Hub postgres</a>)</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">Debian 컨테이너의 패키지 관리자는 <code>apt</code> — <code>apk</code> 는 알파인 전용. 패키지 목록 갱신 전에는 <code>E: Unable to locate package</code></div>
+
+    <ul class="facts"><li><strong>이미지·컨테이너 이론</strong><div>Docker 이미지 계층·실행 구조: <a href="#" class="xref" data-open="docker|s-docker-image-dockerfile">Docker 3장</a></div></li><li><strong>PostgreSQL 컨테이너 실행</strong><div>공식 이미지·볼륨·환경변수로 세우는 절차: <a href="#" class="xref" data-open="postgresql|s-postgresql-pg-run">PostgreSQL 3장</a></div></li><li><strong>psql 메타 명령</strong><div><code>\l</code>·<code>\du</code>·<code>\dn</code>·<code>\c</code> 사용법: <a href="#" class="xref" data-open="postgresql|s-postgresql-pg-psql">PostgreSQL 4장</a></div></li><li><strong>다음 단계</strong><div>스파크가 PostgreSQL 을 읽을 JDBC 드라이버 준비: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-pg-jdbc">13장</a></div></li></ul>
+  <span id="s-spark-spark-pg-jdbc"></span><h3 id="s-spark-kx-pg-h7">Spark ↔ PostgreSQL — 연결 방식과 JDBC 드라이버</h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 두 가지 연결 방식 중 이번 강의가 준비하는 것</p><div class="dg-flow"><div class="dg-node"><h4>① 방식 선택</h4><p class="sub">커넥션 vs JDBC</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② jars 폴더</h4><p class="sub">/opt/spark/jars</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ wget jar</h4><p class="sub">42.6.2</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 워커도 동일</h4><p class="sub">spark-worker1</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 이미지로 배포</h4><p class="sub">push 후 이름 바꿔 실행</p></div></div><p class="dg-foot">드라이버 jar 를 마스터와 워커의 jars 폴더에 넣어 두면, 이후 JDBC 방식으로 바로 읽을 수 있는 상태가 됨</p></div>
+
+    <h3 id="s-spark-kx-pg-h8">스파크에서 DB를 쓰는 방식 2가지</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>방식</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">커넥션(드라이버) 방식</td><td>파이썬 드라이버로 커넥션을 열어 SELECT 결과를 pandas 거쳐 데이터 프레임으로 만드는 방식</td><td>MariaDB 때 <code>pymysql</code> 로 한 방식과 같고 이번 실습도 이 방식(<a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-mariadb-link">PySpark 21·22장</a>·<a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-result-long">26장</a>)</td></tr>
+    
+    <tr><td class="nowrap">차이</td><td>JDBC 는 마스터·워커 <b>모두</b> jar 필요, 커넥션 방식은 파이썬 패키지만 필요</td><td>jar 를 빠뜨리면 워커에서 클래스 없음 오류</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-pg-h9">jar 다운로드 — 마스터</h3>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+pwd                             <span class="c"># /opt/spark 확인 — Spark 설치 위치</span>
+cd jars/                        <span class="c"># 클러스터가 시작할 때 읽는 드라이버 폴더</span>
+dnf install wget                <span class="c"># wget: command not found 일 때 (Rocky Linux 9 컨테이너)</span>
+wget https://repo1.maven.org/maven2/org/postgresql/postgresql/42.6.2/postgresql-42.6.2.jar
+ls -al postgresql-42.6.2.jar    <span class="c"># 1,082,113바이트면 정상 — 작으면 오류 페이지를 받은 것</span>
+exit                            <span class="c"># jar 설치만 하면 끝 — 따로 실행할 것 없음</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">주소 찾는 순서</td><td>Maven Repository 에서 <code>postgresql</code> 검색 → <b>PostgreSQL JDBC Driver</b>(org.postgresql) → 42.6.2 → Files 의 jar 에 마우스 오른쪽 → <b>링크 주소 복사</b></td><td>파일 이름을 손으로 조립하지 않고 링크를 그대로 받음</td></tr>
+    <tr><td class="nowrap">버전 42.6.2</td><td>끝자리 2 = 수정 패치 버전, 2024-03-13 릴리스, jar 약 1.0MB</td><td>최신은 42.7.x 계열 — 수업은 42.6.2 로 고정(<a href="https://jdbc.postgresql.org/changelogs/" target="_blank" rel="noopener">PostgreSQL JDBC 변경 이력</a>)</td></tr>
+    <tr><td class="nowrap">정상 결과</td><td><code>postgresql-42.6.2.jar</code> 저장, 1,082,113바이트</td><td>크기를 보면 받은 파일이 jar 인지 바로 판별</td></tr>
+    <tr><td class="nowrap">wget 없음</td><td><code>dnf install wget</code> 으로 설치</td><td>마스터 컨테이너는 Rocky Linux 9 계열이라 <code>dnf</code> 사용</td></tr>
+    <tr><td class="nowrap">소요 시간</td><td>마스터의 <code>dnf install wget</code> 이 오래 걸림</td><td>끝날 때까지 기다린 뒤 다음 명령 — 중간에 끊으면 설치가 깨짐</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-pg-h10">워커도 같은 jar</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+docker exec -it spark-worker1 bash   <span class="c"># 워커 컨테이너 진입 (2번 워커는 spark-worker2)</span>
+<span class="c"># [spark-worker1 컨테이너 · root]</span>
+cd /opt/spark/jars/
+wget https://repo1.maven.org/maven2/org/postgresql/postgresql/42.6.2/postgresql-42.6.2.jar
+ls -al postgresql-42.6.2.jar    <span class="c"># 마스터와 같은 크기인지 확인</span>
+exit</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">워커의 wget</td><td>워커에는 wget 이 이미 있어 <code>dnf</code> 없이 바로 다운로드</td><td>마스터만 패키지가 빠진 상태 — 컨테이너마다 패키지 구성이 다름</td></tr>
+    <tr><td class="nowrap">워커에도 필요한 이유</td><td>실제 연산은 워커에서 실행 — 워커가 DB 에 붙어 데이터를 읽음</td><td>마스터만 넣으면 워커 태스크에서 드라이버 클래스를 못 찾음(<a href="#" class="xref" data-go="s-spark-spark-jdbc">11장</a>)</td></tr>
+    <tr><td class="nowrap">워커가 많을 때</td><td>jar 를 설치한 워커 컨테이너를 이미지로 저장 → <code>docker push</code> → 받아서 이름만 바꿔 실행</td><td>같은 다운로드를 워커 수만큼 반복하지 않는 가장 좋은 방법</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">JDBC 는 마스터와 워커 모두 jar 필요 — 한쪽만 넣으면 워커 태스크에서 드라이버 클래스 없음 오류. 워커가 많으면 이미지로 굽고 push 해서 배포</div>
+
+    <ul class="facts"><li><strong>JDBC 읽기</strong><div>드라이버 클래스·6옵션·<code>show(5)</code>: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-jdbc">11장</a></div></li><li><strong>MariaDB jar 선례</strong><div>워커 jars 폴더에 넣은 드라이버: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-mariadb-link">PySpark 21장</a></div></li><li><strong>커넥션 방식</strong><div><code>pymysql</code> 접속 → pandas → Spark: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-pymysql-read">PySpark 22장</a>, PostgreSQL 판: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-pg-link">PySpark 24장</a></div></li><li><strong>컨테이너 진입</strong><div><code>docker exec -it</code> 와 마스터·워커 구분: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-master">6장</a></div></li></ul>
+  <span id="s-spark-spark-pg-psycopg2"></span><h3 id="s-spark-kx-pg-h11">Python용 PostgreSQL 드라이버</h3>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — pymysql 자리에 들어가는 드라이버</p><div class="dg-flow"><div class="dg-node"><h4>① pip3 install</h4><p class="sub">psycopg2-binary</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 마스터·워커</h4><p class="sub">양쪽 설치</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ import</h4><p class="sub">연결은 import 만</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ pandas 연결</h4><p class="sub">read_sql</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ psycopg 3</h4><p class="sub">psycopg[binary]</p></div></div><p class="dg-foot">2.x(psycopg2)와 3.x(psycopg) 중 하나로 표준을 정해 설치 — 둘을 섞어 쓰지 않음</p></div>
+
+    <h3 id="s-spark-kx-pg-h12">psycopg2-binary 설치</h3>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+pip3 install psycopg2-binary    <span class="c"># PostgreSQL 드라이버 2.x — 실제 설치 2.9.12</span>
+<span class="c"># [spark-worker1 컨테이너 · root]</span>
+pip3 install psycopg2-binary    <span class="c"># 워커도 같은 드라이버 필요</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">역할</td><td>MySQL 의 <code>pymysql</code> 에 해당하는 PostgreSQL 드라이버</td><td>없으면 파이썬에서 PostgreSQL 연결 불가(<a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-pymysql-read">PySpark 22장</a>)</td></tr>
+    <tr><td class="nowrap">설치 형태</td><td>2.x 를 <b>binary</b> 형태로 설치 — 컴파일 없이 한 번에 끝남</td><td>컴파일러·<code>pg_config</code> 준비가 필요 없는 대신 개발·테스트용으로 분류(<a href="https://www.psycopg.org/docs/install.html" target="_blank" rel="noopener">psycopg2 설치</a>)</td></tr>
+    <tr><td class="nowrap">없는 패키지</td><td><code>pip3 install pypostgres</code> → <code>ERROR: Could not find a version that satisfies the requirement pypostgres</code> / <code>No matching distribution found</code></td><td>이름을 만들어 넣으면 이 에러 — 패키지 이름은 <code>psycopg2-binary</code></td></tr>
+    <tr><td class="nowrap">계열</td><td>psycopg2 2.x 는 지금도 쓰이는 정식 계열, 새 계열은 별도 패키지 <code>psycopg</code> 3</td><td>예전 버전에서만 쓰던 것이 아님(<a href="https://www.psycopg.org/psycopg3/docs/basic/install.html" target="_blank" rel="noopener">psycopg 3 설치</a>)</td></tr>
+    <tr><td class="nowrap">pandas 조합</td><td><code>pd.read_sql</code> 과 함께 쓰면 DataFrame 으로 바로 연결</td><td>커서를 직접 돌리지 않아도 표로 받을 수 있음(<a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-pg-link">PySpark 24장</a>)</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-pg-h13">다른 설치 방식</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">책의 방식</td><td><code>pip3 install py-postgresql</code> 같은 패키지도 설치됨</td><td>실습은 <code>psycopg2-binary</code> 하나로 통일 — 드라이버가 섞이면 코드가 갈림</td></tr>
+    <tr><td class="nowrap">소스 설치</td><td>공식 문서는 운영 환경에서 소스 빌드를 권장</td><td>보안·연결 문제가 아니라 컴파일러와 <code>pg_config</code> 준비 부담의 차이(<a href="https://www.psycopg.org/docs/install.html" target="_blank" rel="noopener">psycopg2 설치</a>)</td></tr>
+    <tr><td class="nowrap">운영 표준</td><td>운영에서 binary 배포본을 쓴다면 psycopg 3 의 <code>psycopg[binary]</code></td><td><code>psycopg2-binary</code> 는 개발·테스트용으로 분류됨</td></tr>
+    <tr><td class="nowrap">psql 패키지</td><td><code>psql</code> 이름의 파이썬 패키지는 설치 불필요</td><td>PostgreSQL 문법 처리는 <code>psycopg2-binary</code> 로 충분, JDBC jar 는 별도(<a href="#" class="xref" data-go="s-spark-spark-pg-jdbc">13장</a>)</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-kx-pg-h14">psycopg 3</h3>
+    <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+pip3 install "psycopg[binary]"   <span class="c"># psycopg 3.x — 괄호 때문에 큰따옴표로 감쌈 (설치 3.2.13, Python 3.9)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">이름 구분</td><td><code>psycopg2-binary</code> → 2.x, <code>psycopg[binary]</code> → 3.x</td><td>패키지 이름이 다르면 import 이름도 다름 — 코드에서 <code>import psycopg2</code> 와 <code>import psycopg</code></td></tr>
+    <tr><td class="nowrap">선택</td><td>3.x 가 더 빠른 편이라 3.x 로 설치하는 경우가 많음</td><td>한 프로젝트에서는 한 계열로 표준화 — 섞으면 커넥션 코드가 두 벌</td></tr>
+    <tr><td class="nowrap">따옴표</td><td>대괄호가 있는 이름은 셸에서 큰따옴표로 감쌈</td><td>감싸지 않으면 셸이 경로 확장으로 해석해 설치 실패</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">드라이버는 마스터·워커 모두 설치 — 한쪽만 있으면 워커에서 <code>ModuleNotFoundError</code>. <code>pypostgres</code> 같은 없는 이름은 <code>No matching distribution found</code></div>
+
+    <ul class="facts"><li><strong>pymysql 선례</strong><div>드라이버 설치·접속 코드: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-pymysql-read">PySpark 22장</a></div></li><li><strong>접속 정보</strong><div>DB·계정·포트: <a href="#" class="xref" data-open="postgresql|s-postgresql-pg-user-db">PostgreSQL 8장</a>·이 파일 <a href="#" class="xref" data-go="s-spark-spark-pg-env">13장</a></div></li><li><strong>연동 실습</strong><div>연결 → pandas → Spark: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-pg-link">PySpark 24장</a></div></li><li><strong>드라이버 jar</strong><div>JDBC 방식의 jar 준비: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-pg-jdbc">13장</a></div></li></ul>
+  </section>
+<div class="sn-part" id="s-spark-part7"><p class="sn-part-no">7부</p><p class="sn-part-t">AI 라이브러리</p></div>
+<section class="sec" id="s-spark-spark-torch">
+    <h2>Spark 컨테이너에 PyTorch·임베딩 라이브러리 설치</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 마스터·워커 진입 → 빌드 선택(CPU) → torch 설치 → 임베딩 세트 → 용량·버전 확인</p><div class="dg-flow"><div class="dg-node"><h4>① 진입</h4><p class="sub">spark-master · worker1</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 선택</h4><p class="sub">Compute Platform · CPU</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ torch</h4><p class="sub">--index-url …/whl/cpu</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 임베딩 세트</h4><p class="sub">sentence-transformers</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 확인</h4><p class="sub">버전 · 80GB 디스크</p></div></div><p class="dg-foot">마스터에만 깔면 워커 태스크가 모듈을 찾지 못함 — 두 컨테이너에 같은 설치를 반복</p></div>
+
+    <h3 id="s-spark-spark-torch-h1">실습 환경</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">대상 컨테이너</td><td><code>spark-master</code>·<code>spark-worker1</code> — 프롬프트 <code>[root@spark-master spark]#</code>(<code>/opt/spark</code>)</td><td>실제 연산은 워커에서 실행되므로 두 곳 모두 설치</td></tr>
+    <tr><td class="nowrap">기존 라이브러리</td><td><code>numpy</code>·<code>pandas</code>는 이미 설치된 상태</td><td>그 위에 <code>pip</code>(파이썬 모듈)로 추가 설치</td></tr>
+    <tr><td class="nowrap">진입 준비</td><td>기존 접속에서 <code>exit</code>로 컨테이너를 완전히 빠져나온 뒤 호스트에서 PuTTY 창을 하나 더 띄움</td><td>마스터·워커를 동시에 보려면 창이 두 개 필요</td></tr>
+    <tr><td class="nowrap">이 장의 범위</td><td>AI 모델과 임베딩 라이브러리 설치까지</td><td>벡터 테이블·유사도 검색은 <a href="#" class="xref" data-open="vectordb|s-vectordb-vdb-embedding">VectorDB 3·4·11장</a></td></tr>
+    </tbody></table></div>
+<div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
+<span class="c"># 마스터 컨테이너 진입 — 프롬프트 [root@spark-master spark]#</span>
+docker exec -it spark-master bash
+<span class="c"># 워커 컨테이너 진입 — 프롬프트 [root@spark-worker1 spark]#</span>
+docker exec -it spark-worker1 bash</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <h3 id="s-spark-spark-torch-h2">PyTorch 빌드 선택</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>선택 항목</th><th>값</th><th>이 환경</th></tr></thead><tbody>
+    <tr><td class="nowrap">사이트 경로</td><td><code>pytorch.org</code> → Get Started → Start Locally</td><td>선택 결과가 하단 <code>Run this Command</code>에 명령으로 나옴</td></tr>
+    <tr><td class="nowrap">Build</td><td>Stable 2.15.0 / Preview(Nightly)</td><td>Stable — 안정 빌드</td></tr>
+    <tr><td class="nowrap">OS</td><td>Linux·Mac·Windows</td><td>Linux(컨테이너)</td></tr>
+    <tr><td class="nowrap">Package</td><td>Pip·LibTorch·Source</td><td>Pip — <code>pip</code>로 설치</td></tr>
+    <tr><td class="nowrap">Language</td><td>Python·C++/Java</td><td>Python</td></tr>
+    <tr><td class="nowrap">Compute Platform</td><td>CUDA 13.2·13.4, ROCm 10.0, CPU</td><td>CPU — 이 환경에 CUDA·ROCm이 없음</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">PyTorch의 정체</td><td>딥러닝 프레임워크(라이브러리) — Meta 주도로 시작해 현재 PyTorch Foundation 소속</td><td>Python이 제공하는 AI 모델이 아님 — 임베딩 모델은 <code>sentence-transformers</code> 등이 별도로 내려받음</td></tr>
+    <tr><td class="nowrap">명령 복사</td><td>선택을 마치면 나오는 명령을 그대로 복사해 붙여넣음</td><td>손으로 고치면 index-url·패키지 이름이 어긋나 CUDA 빌드를 받게 됨</td></tr>
+    <tr><td class="nowrap">AMD 내장 그래픽</td><td>AMD CPU에 내장 그래픽 모듈이 있으면 그에 맞는 플랫폼, 없으면 CPU로 설치</td><td>Intel도 그래픽카드가 있으면 그 플랫폼, 없으면 CPU</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-torch-h3">PyTorch CPU 설치</h3>
+<div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+<span class="c"># PyTorch CPU 빌드 설치 — pytorch.org 가 알려 준 명령 그대로</span>
+pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cpu</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="code"><pre><code><span class="c"># [spark-worker1 컨테이너 · root]</span>
+<span class="c"># 워커도 같은 CPU 빌드 — 마스터에만 깔면 워커 태스크에서 모듈을 못 찾음</span>
+python3 -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>실행 결과</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">조회 저장소</td><td><code>Looking in indexes: https://download.pytorch.org/whl/cpu</code></td><td><code>--index-url</code>로 CPU 빌드 저장소를 지정한 결과</td></tr>
+    <tr><td class="nowrap">받는 파일</td><td><code>torch-2.8.0+cpu-cp39-cp39-manylinux_2_28_x86_64.whl (184.0 MB)</code></td><td>마스터·워커 동일, 진행률·ETA 표시 — 용량이 커서 오래 걸림</td></tr>
+    <tr><td class="nowrap">두 명령의 차이</td><td><code>pip3 install torch torchvision</code> / <code>python3 -m pip install --no-cache-dir torch</code></td><td>같은 CPU 빌드이고 캐시 사용 여부만 다름 — 두 번째는 <code>torchvision</code>을 따로 넣지 않음</td></tr>
+    <tr><td class="nowrap">설치 위치</td><td>컨테이너 안 파이썬(<code>python3</code>·<code>cp39</code>)</td><td>호스트가 아니라 컨테이너 파일 시스템에 들어감 — 컨테이너를 새로 만들면 다시 설치</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-torch-h4">용량 주의</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">필요한 디스크</td><td>80GB로 잡으면 설치 가능</td><td>40GB·30GB였으면 용량 부족으로 설치 불가</td></tr>
+    <tr><td class="nowrap">차지하는 양</td><td>torch 휠 184MB에 의존성·임베딩 라이브러리까지 같은 디스크에 쌓임</td><td>이미지·컨테이너가 이미 공간을 쓰는 상태 — 설치 전 <code>df -m</code>으로 여유 확인</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">설치 전 디스크 확인 — PyTorch wheel 184MB에 의존성이 더해지고 임베딩 라이브러리까지 쌓임. 30~40GB 환경은 용량 부족으로 설치가 멈추므로 80GB 기준으로 잡음</div>
+
+    <h3 id="s-spark-spark-torch-h5">임베딩 라이브러리 추가 설치</h3>
+<div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · root]</span>
+<span class="c"># 문장 임베딩·전처리·PostgreSQL 연결 모듈 3개를 한 번에 설치 (워커도 같은 명령)</span>
+pip install --no-cache-dir sentence-transformers scikit-learn psycopg2-binary</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <div class="table-wrap"><table>
+    <thead><tr><th>패키지</th><th>역할</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>sentence-transformers</code></td><td>문장 임베딩 모델 라이브러리</td><td>OpenAI 호출 없이 로컬에서 임베딩을 만들어 유사도 검색을 검증할 수 있음</td></tr>
+    <tr><td class="nowrap"><code>scikit-learn</code></td><td>전처리·유사도 계산 도구</td><td>거리 계산을 코드로 확인할 때 사용</td></tr>
+    <tr><td class="nowrap"><code>psycopg2-binary</code></td><td>PostgreSQL 연결 모듈</td><td>이 파일 <a href="#" class="xref" data-go="s-spark-spark-pg-psycopg2">13장</a>의 파이썬 드라이버와 같은 계열 — 설치된 환경에서는 덮어 설치</td></tr>
+    <tr><td class="nowrap"><code>--no-cache-dir</code></td><td>설치 캐시를 남기지 않음</td><td>CPU만 쓰는 환경에서 캐시를 쌓지 않으려고 붙임 — 같은 패키지를 다시 받으면 다운로드부터 반복</td></tr>
+    <tr><td class="nowrap">입력 방법</td><td>메모장에 명령을 써서 복사 → PuTTY에 <code>Shift+Insert</code> → Enter</td><td>긴 명령을 두 컨테이너에 반복 입력할 때 사용</td></tr>
+    <tr><td class="nowrap">실행 결과</td><td><code>sentence_transformers-5.1.2-py3-none-any.whl (488 kB)</code>, <code>scikit_learn-1.6.1-cp39 … (13.5 MB)</code> 등 다운로드</td><td>설치가 끝날 때까지 기다린 뒤 다음 작업</td></tr>
+    <tr><td class="nowrap">워커 경고</td><td><code>Retrying … Network is unreachable</code> 경고가 한 번 뜨고 재시도 후 정상 설치</td><td>네트워크가 잠깐 끊긴 것이므로 재시도가 끝날 때까지 기다림 — 중간에 끊지 않음</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-spark-spark-torch-h6">CPU와 CUDA 설치 구분</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>환경</th><th>설치 명령</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">CPU만 (이 실습)</td><td><code>pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cpu</code> · <code>python3 -m pip install --no-cache-dir torch --index-url …/cpu</code></td><td>CUDA·ROCm이 없는 환경 — CPU 빌드를 지정</td></tr>
+    <tr><td class="nowrap">NVIDIA(CUDA) 있는 집 PC</td><td><code>pip install --no-cache-dir torch</code>(index-url 없이)</td><td>PyPI의 기본 <code>torch</code> 휠은 Linux에서 CUDA 빌드지만 Windows·macOS에서는 CPU 전용 — Windows에서 CUDA를 쓰려면 <code>--index-url https://download.pytorch.org/whl/cu…</code>처럼 CUDA 인덱스를 지정</td></tr>
+    <tr><td class="nowrap">메모</td><td>메모장에 CPU용·CUDA용 명령을 나란히 적어 둠</td><td>하드웨어에 따라 설치 방식이 다름 — 명령을 섞으면 그래픽카드가 쓰이지 않음</td></tr>
+    </tbody></table></div>
+    <div class="dg-bar warn">마스터에만 설치하면 워커에서 도는 태스크가 임베딩 모델을 찾지 못함 — PyTorch·sentence-transformers·scikit-learn·psycopg2-binary를 마스터와 워커 양쪽에 같은 명령으로 설치</div>
+
+    <ul class="facts"><li><strong>벡터 테이블·검색</strong><div>vector(2) 테이블·정렬 연산자(<code>&lt;-&gt;</code>·<code>&lt;=&gt;</code>·<code>&lt;#&gt;</code>)·거리 지표: <a href="#" class="xref" data-open="vectordb|s-vectordb-vdb-embedding">VectorDB 3·4·11장</a></div></li><li><strong>벡터 검색·임베딩 입력</strong><div>연산자별 결과·<code>movie_data vector(384)</code>·<code>SentenceTransformer</code>·모델 교체: <a href="#" class="xref" data-open="vectordb|s-vectordb-vdb-vector-search">VectorDB 12~14장</a></div></li><li><strong>벡터 SELECT 읽기</strong><div>노트북 vb1에서 <code>read_sql</code>·<code>createDataFrame</code>: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-vector-read">PySpark 27장</a></div></li><li><strong>임베딩 개념</strong><div>벡터·임베딩·모델 차원(1536·512~768): <a href="#" class="xref" data-open="vectordb|s-vectordb-vdb-embedding">VectorDB 3장</a></div></li><li><strong>컨테이너 진입</strong><div><code>docker exec -it</code>와 마스터·워커 구분: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-master">6장</a></div></li><li><strong>PostgreSQL 드라이버</strong><div><code>psycopg2-binary</code>·<code>psycopg[binary]</code> 설치 이력: 이 파일 <a href="#" class="xref" data-go="s-spark-spark-pg-psycopg2">13장</a></div></li></ul>
+  </section>
