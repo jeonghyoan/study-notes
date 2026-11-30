@@ -955,13 +955,18 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 @media (max-width: 960px) { .sn-rcpbtn .l { display: none; } .sn-rcpbtn .s { display: inline; } }
 .sn-recipe-card { border-left-color: var(--fix); }
 @media (max-width: 760px) {
-  .rcp-chips { gap: 5px; }
-  .rcp-chip { padding: 5px 10px; font-size: 12px; }
+  .rcp-chips { gap: 5px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
+  .rcp-chips::-webkit-scrollbar { display: none; }
+  .rcp-chip { flex: none; padding: 5px 10px; font-size: 12px; }
   .rcp-card { padding: 11px 12px 10px; }
   .rcp-top b { font-size: 14.5px; }
   .rcp-card pre { font-size: 11.5px; padding: 9px 10px; }
   .rcp-bd { font-size: 11.5px; }
-  .sn-recipe-bar { margin: 0 -2px 4px; padding: 4px 2px 8px; }
+  .sn-recipe-bar { position: static; margin: 0 -2px 4px; padding: 4px 2px 8px; }
+}
+@media (max-width: 480px) {
+  .sn-top { gap: 6px; padding: 0 8px; }
+  .sn-top .sn-btn { padding: 0 8px; font-size: 12.5px; }
 }
 @media print { .sn-top, .sn-rail, .sn-out, .sn-pager { display: none !important; } .sn-app { display: block; } }
 </style>
