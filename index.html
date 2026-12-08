@@ -1561,7 +1561,7 @@ var RECIPE = [
   var rail = $('rail'), reader = $('reader'), out = $('out'), app = $('app'), crumb = $('crumb');
   var cur = null, curRcp = null, secEls = [], curSec = -1;
   /* index.html과 같은 커밋에서 갱신 — tpl/·search-index.json 캐시 무효화용 */
-  var V = 'v6-20261208-12';
+  var V = 'v6-20261208-13';
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- 테마 ---------- */
@@ -1612,7 +1612,7 @@ var RECIPE = [
         else if (e.h) addBadge(document.getElementById(e.h), e.c === 'block' ? 'NEW' : '추가됨', e.c !== 'block');
         else addBadge(sec.querySelector('h2'), '추가됨', true);
       });
-      var m = art.querySelector('.sn-map a[data-go="' + sid + '"]'); if (m) addBadge(m, 'NEW');
+      var m = art.querySelector('.sn-map a[data-go="' + sid + '"]'); if (m) addBadge(m.querySelector('span') || m, 'NEW');
     });
     if (!NW.only) return;
     var shown = 0;
