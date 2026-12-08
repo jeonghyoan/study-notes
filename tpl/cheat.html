@@ -1658,4 +1658,14 @@
 <tr><td><code>kubectl get endpoints &lt;svc&gt;</code> · <code>kubectl apply -f -</code></td><td>서비스 뒤 pod IP 도달 확인 및 Traefik Ingress YAML 적용</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-ingress-iptables">AWS 36장</a></td></tr>
 <tr><td><code>iptables -F &amp;&amp; iptables -t nat -F &amp;&amp; systemctl restart k3s</code></td><td>Traefik Ingress 적용 후 502 Bad Gateway 발생 시 규칙 초기화 후 k3s 재시작</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-ingress-iptables">AWS 36장</a></td></tr>
 </tbody></table></div>
+<h3 id="s-cheat-cx-aws-h11">k3s 스케일·YAML·patch·Traefik 해제</h3>
+<p class="cx-src">원래 묶음: AWS › k3s 운영 (<a href="#" class="xref" data-open="aws|s-aws-k8s-arch-nodes">37~40장</a>)</p>
+<div class="table-wrap"><table class="cheat cx"><thead><tr><th>명령어</th><th>기능 및 핵심 메모</th><th>출처</th></tr></thead><tbody>
+<tr><td><code>kubectl scale deploy nginx --replicas=0</code> · <code>1</code></td><td>deploy 정지(파드 삭제·설정 초기화) 및 가동(새 이름·새 IP로 재생성)</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-scale-svc">AWS 38장</a></td></tr>
+<tr><td><code>kubectl get svc nginx80 -o yaml &gt; nginx80.yaml</code></td><td>실행 중 서비스 설정을 YAML로 추출(<code>-o yaml</code> 없으면 표 2줄만 저장)</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-yaml-patch">AWS 39장</a></td></tr>
+<tr><td><code>kubectl patch svc nginx80 -p '{"spec":{"type":"ClusterIP"}}'</code></td><td>JSON patch로 서비스 타입 변경(바깥 <code>'</code>, 안쪽 <code>"</code>, 숫자 따옴표 금지)</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-yaml-patch">AWS 39장</a></td></tr>
+<tr><td><code>kubectl apply -f nginx80_2.yaml</code></td><td>편집한 YAML 선언적 반영(스페이스 들여쓰기만 허용)</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-yaml-patch">AWS 39장</a></td></tr>
+<tr><td><code>/etc/rancher/k3s/config.yaml</code> (<code>service-node-port-range</code>, <code>disable: - traefik</code>)</td><td>NodePort 허용 범위 확장(<code>80-32767</code>) 및 번들 Traefik 비활성화 후 <code>systemctl restart k3s</code></td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-nodeport-traefik">AWS 40장</a></td></tr>
+<tr><td><code>kubectl delete ingress nginx-ingress -n default</code></td><td>기존 Ingress 삭제. <code>kubectl get ingress,ingressroute,svc -A</code>로 잔존 확인</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-nodeport-traefik">AWS 40장</a></td></tr>
+</tbody></table></div>
 </section>
