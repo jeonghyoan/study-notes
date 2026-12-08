@@ -733,7 +733,6 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .note .sn-map ol ol { list-style: none; margin: 0; padding: 0 0 0 2px; border-left: 1px solid var(--hair); }
 .note .sn-map ol ol li { margin: 0; font-size: 13.2px; line-height: 1.45; }
 .note .sn-map ol ol a { display: grid; grid-template-columns: 1.9em 1fr; padding: 3px 0 3px 10px; color: var(--ink2); text-decoration: none; }
-.note .sn-map ol ol a > .sn-nw { grid-column: 2; justify-self: start; margin: 2px 0 0; }
 .note .sn-map ol ol a:hover { color: var(--accent-text); }
 .note .sn-map ol ol i { font-style: normal; font: 500 11.5px/1.6 'JetBrains Mono', monospace; color: var(--mute); }
 @media (max-width: 760px) { .note .sn-part { margin-top: 64px; } .note .sn-map { padding: 14px 14px; } }
@@ -1562,7 +1561,7 @@ var RECIPE = [
   var rail = $('rail'), reader = $('reader'), out = $('out'), app = $('app'), crumb = $('crumb');
   var cur = null, curRcp = null, secEls = [], curSec = -1;
   /* index.html과 같은 커밋에서 갱신 — tpl/·search-index.json 캐시 무효화용 */
-  var V = 'v6-20261208-14';
+  var V = 'v6-20261208-15';
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- 테마 ---------- */
@@ -1613,7 +1612,15 @@ var RECIPE = [
         else if (e.h) addBadge(document.getElementById(e.h), e.c === 'block' ? 'NEW' : '추가됨', e.c !== 'block');
         else addBadge(sec.querySelector('h2'), '추가됨', true);
       });
-      var m = art.querySelector('.sn-map a[data-go="' + sid + '"]'); if (m) addBadge(m, 'NEW');
+      var m = art.querySelector('.sn-map a[data-go="' + sid + '"]');
+      if (m) {
+        if (!m.querySelector('span')) {
+          var sp = document.createElement('span');
+          while (m.childNodes.length > 1) sp.appendChild(m.childNodes[1]);
+          m.appendChild(sp);
+        }
+        addBadge(m.querySelector('span'), 'NEW');
+      }
     });
     if (!NW.only) return;
     var shown = 0;
