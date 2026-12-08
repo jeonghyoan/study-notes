@@ -1634,4 +1634,16 @@
 <tr><td>API Gateway → <code>CORS</code> → CORS 구성</td><td><code>Access-Control-Allow-Origin</code>에 <code>*</code> → 추가 → 저장. Gateway에 구성하면 Lambda 헤더는 무시됨</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-upload-html">AWS 23장</a></td></tr>
 <tr><td><code>fetch(url, { method: "PUT" })</code> · F12</td><td>GET으로 보낸 요청을 PUT으로, 파라미터 <code>file_name</code> 통일. 네트워크 탭에서 preflight·CORS 오류 확인</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-upload-html">AWS 23장</a></td></tr>
 </tbody></table></div>
+<h3 id="s-cheat-cx-aws-h9">EC2 · ECR · ECS · Compose</h3>
+<p class="cx-src">원래 묶음: AWS › EC2·ECR·ECS (<a href="#" class="xref" data-open="aws|s-aws-ec2-cli-ecr">26~31장</a>)</p>
+<div class="table-wrap"><table class="cheat cx"><thead><tr><th>명령어</th><th>기능 및 핵심 메모</th><th>출처</th></tr></thead><tbody>
+<tr><td><code>./aws configure</code></td><td>EC2(<code>/usr/local/bin/</code>)에서 키·리전(<code>ap-southeast-2</code>)·<code>json</code> 등록. <code>aws</code>만 쳐서 안 되면 <code>./aws</code> 사용</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-ec2-cli-ecr">AWS 26장</a></td></tr>
+<tr><td><code>./aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin &lt;계정ID&gt;.dkr.ecr.ap-southeast-2.amazonaws.com</code></td><td>ECR 로그인 토큰 전달(URI는 리포지토리명 앞까지). 성공 시 <code>Login Succeeded</code></td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-ec2-cli-ecr">AWS 26장</a></td></tr>
+<tr><td><code>microdnf -y install ... &amp;&amp; microdnf clean all</code></td><td><code>rockylinux:9-minimal</code> 전용 패키지 설치 — <code>dnf</code> 설치 시 용량이 GB로 커져 ECS 비용 증가</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-minimal-container">AWS 28장</a></td></tr>
+<tr><td><code>docker run -it --privileged -p 80:80 -p 9021:9021 -p 8080:8080 --name tomcat rockyweb:9 /sbin/init</code></td><td>systemd 구동용 컨테이너 실행. 빠져나올 때는 <code>Ctrl+P, Ctrl+Q</code></td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-minimal-container">AWS 28장</a></td></tr>
+<tr><td><code>systemctl stop docker</code> → <code>vi hostconfig.json</code> → <code>docker ps</code> → <code>docker start</code></td><td>실행 중 컨테이너 포트 추가 — 데몬을 꺼야 원복 안 됨. <code>docker.socket</code>이 자동 재기동</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-minimal-container">AWS 28장</a></td></tr>
+<tr><td><code>docker commit &lt;컨테이너&gt; &lt;ECR URI&gt;</code> · <code>docker push &lt;ECR URI&gt;</code></td><td>ECR URI 이름으로 바로 이미지 생성 후 private 리포지토리로 업로드</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-ecs-cluster-exec">AWS 29장</a></td></tr>
+<tr><td><code>./aws ecs execute-command --cluster &lt;클러스터&gt; --task &lt;task-ID&gt; --interactive --command "/bin/sh"</code></td><td>ECS Exec — Fargate 컨테이너 셸 접속(task 역할 <code>ssmmessages</code> 4권한 + <code>session-manager-plugin</code> 필수)</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-ecs-cluster-exec">AWS 29장</a></td></tr>
+<tr><td><code>docker compose config --quiet</code> · <code>docker compose up -d</code></td><td>Compose 문법 검사(출력 없으면 정상) 후 백그라운드 기동</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-ecs-mysql-volatile">AWS 30장</a></td></tr>
+</tbody></table></div>
 </section>
