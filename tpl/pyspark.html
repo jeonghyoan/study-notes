@@ -10,6 +10,7 @@
 <div class="sn-part" id="s-pyspark-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">실습 환경</p></div>
 <section class="sec" id="s-pyspark-pyspark-setup">
     <h2>PySpark 실습 환경 지도 — 설치·주피터·실무 차이</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>PySpark 연산은 워커에서 돌기 때문에 numpy·pandas·pyarrow를 마스터와 워커 양쪽에 다 깔아야 모듈 없음 에러가 안 남 — 실무에선 Jupyter를 마스터와 분리.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 양쪽 컨테이너에 라이브러리, 마스터에서 주피터</p><div class="dg-flow"><div class="dg-node"><h4>① 라이브러리 3개</h4><p class="sub">numpy·pandas·pyarrow</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 마스터 + 워커</h4><p class="sub">둘 다 설치</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ pyspark</h4><p class="sub">8888 서버</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ spark1 노트북</h4><p class="sub">토큰 로그인</p></div></div><p class="dg-foot">PySpark 코드로 넘어가는 단계 — 라이브러리는 <b>마스터와 워커 양쪽</b>에 넣어야 연산 단계에서 모듈 없음 에러가 나지 않음. 주피터는 마스터 컨테이너 안에서 8888 포트로 뜸</p></div>
 
     <h3 id="s-pyspark-pyspark-setup-h1">환경 지도</h3>
@@ -65,6 +66,7 @@ pyspark
   </section>
 <section class="sec" id="s-pyspark-pyspark-python-libs">
     <h2>파이썬 데이터 라이브러리와 PySpark 구성</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>pandas는 표(행·열) 다루기, numpy는 빠른 숫자 배열 계산, pyarrow는 Spark(JVM)와 Python 사이 데이터 고속 통로, findspark는 Spark 경로 자동 탐색 도구.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 데이터를 다루는 라이브러리에서 Spark API까지</p><div class="dg-flow"><div class="dg-node"><h4>① pandas</h4><p class="sub">2차원 구조 데이터</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② numpy</h4><p class="sub">수치·다차원 배열</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ PySpark</h4><p class="sub">파이썬에서 Spark API</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ JupyterLab</h4><p class="sub">브라우저 노트북</p></div></div><p class="dg-foot">pandas·numpy는 데이터를 다루는 라이브러리, PySpark는 그 데이터를 Spark에서 처리하는 API, JupyterLab은 브라우저에서 코드를 실행하는 화면 — 리눅스에 기본 설치가 없어 마스터·워커에 직접 설치 (<a href="#" class="xref" data-go="s-pyspark-pyspark-python-install">3장</a>)</p></div>
 
     <h3 id="s-pyspark-pyspark-python-libs-h1">데이터 분석 3대 라이브러리</h3>
@@ -131,6 +133,7 @@ import numpy as np    <span class="c"># 수치 데이터 고속 처리 — np라
   </section>
 <section class="sec" id="s-pyspark-pyspark-python-install">
     <h2>마스터·워커 파이썬 라이브러리 설치</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>root로 python3·devel·pip를 깔고 sparkuser로 pandas·numpy를 깔면 ~/.local에 저장됨 — jupyterlab·findspark는 마스터에만, pyspark·pyarrow는 마스터·워커 양쪽에 설치.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — root가 환경, 사용자가 라이브러리, Jupyter는 마스터만</p><div class="dg-flow"><div class="dg-node"><h4>① root 3종</h4><p class="sub">python3 · devel · pip</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② pip 설치</h4><p class="sub">pandas · numpy (양쪽)</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ ~/.local</h4><p class="sub">사용자별 설치 위치</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ Jupyter 세트</h4><p class="sub">jupyterlab·findspark는 마스터만</p></div></div><p class="dg-foot">파이썬 기본 환경은 root가, 라이브러리는 각 사용자가 설치 — pandas·numpy는 두 서버 동일, JupyterLab·findspark는 마스터만. 워커에 똑같이 깔면 메모리만 낭비</p></div>
 
     <h3 id="s-pyspark-pyspark-python-install-h1">작업 환경 — VS Code·Claude Code</h3>
@@ -230,6 +233,7 @@ pip3 install --user pyspark pyarrow                        <span class="c"># Jup
   </section>
 <section class="sec" id="s-pyspark-pyspark-jupyter">
     <h2>PySpark 환경변수와 JupyterLab 실행·접속</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>~/.bashrc에 PYSPARK_* 환경변수 3줄을 넣으면 pyspark 실행 시 셸 대신 8888 JupyterLab이 뜸 — 워커엔 PYSPARK_PYTHON 1줄만 넣고, 자기 홈에서 실행해야 파일이 보임.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — .bashrc 세 줄이 pyspark를 JupyterLab으로 바꿈</p><div class="dg-flow"><div class="dg-node"><h4>① .bashrc 3줄</h4><p class="sub">PYSPARK_* 설정</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② source</h4><p class="sub">즉시 반영</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ pyspark 실행</h4><p class="sub">1g · 4코어</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 토큰 로그인</h4><p class="sub">8888 · token</p></div></div><p class="dg-foot">환경변수 세 줄이 <code>pyspark</code> 실행을 JupyterLab으로 바꿔 줌 — 실행한 디렉터리가 파일 브라우저 기준이라 자기 홈에서 실행하고, 토큰은 재기동마다 바뀜</p></div>
 
     <h3 id="s-pyspark-pyspark-jupyter-h1">마스터 — ~/.bashrc 설정</h3>
@@ -309,6 +313,7 @@ pyspark --master spark://192.168.222.2:7077 --executor-memory 1g --total-executo
   </section>
 <section class="sec" id="s-pyspark-pyspark-jupyter-use">
     <h2>JupyterLab 화면·노트북·커널</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>노트북(.ipynb)은 JSON 문서라 바로 spark-submit 못 하니 .py로 내보내야 하고, 창을 닫아도 커널과 PySparkShell이 메모리를 잡고 있으니 Shut Down이나 (kill)로 꺼야 함.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 노트북 만들고, 실행하고, 남기고, 정리</p><div class="dg-flow"><div class="dg-node"><h4>① Notebook</h4><p class="sub">Launcher에서 생성</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 셀 실행</h4><p class="sub">Ctrl+Enter</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 저장</h4><p class="sub">Ctrl+S → .ipynb</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>④ 내보내기</h4><p class="sub">Executable Script</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 커널 정리</h4><p class="sub">Shut Down · (kill)</p></div></div><p class="dg-foot">노트북은 <code>.ipynb</code>(JSON)로 저장하고 <code>.py</code>로 내보내 가져감 — 창을 닫아도 커널은 남아 메모리를 계속 점유하므로 Shut Down Kernel이나 <code>(kill)</code>로 정리</p></div>
 
     <h3 id="s-pyspark-pyspark-jupyter-use-h1">화면 구성</h3>
@@ -389,6 +394,7 @@ print(add(1,3))            <span class="c"># 호출 결과: 4</span></code></pre
   </section>
 <section class="sec" id="s-pyspark-pyspark-vscode-jupyter">
     <h2>VS Code로 원격 Jupyter 서버 연결</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>윈도우 VS Code에서 리눅스 Jupyter에 붙으려면 Select Kernel → Existing Jupyter Server에 spark-master 대신 서버 IP(192.168.222.5:8888)와 토큰을 넣어야 함.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 폴더 열기 → Jupyter 확장 → Select Kernel → 서버 URL(IP+토큰) → 커널 선택</p><div class="dg-flow"><div class="dg-node"><h4>① 폴더</h4><p class="sub">D:\data</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 확장</h4><p class="sub">Jupyter(Microsoft)</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 서버 URL</h4><p class="sub">192.168.222.5:8888</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 커널</h4><p class="sub">Python 3 (ipykernel)</p></div></div><p class="dg-foot">리눅스 로그의 <code>spark-master</code> 이름은 윈도우 PC에서 풀리지 않음 — 호스트 이름을 서버 IP로 바꿔 넣고 비밀번호 칸에는 토큰을 넣음</p></div>
 
     <h3 id="s-pyspark-pyspark-vscode-jupyter-h1">목적과 전제</h3>
@@ -463,6 +469,7 @@ spark.stop()</code></pre><button class="copy" aria-label="코드 복사" type="b
 <div class="sn-part" id="s-pyspark-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">실행 방식과 자원</p></div>
 <section class="sec" id="s-pyspark-pyspark-examples">
     <h2>예제 프로그램 실행: WordCount·PySpark 집계</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>WordCount로 클러스터 동작을 확인한 뒤 직접 짠 member.py에 .master('spark://IP:7077')와 spark.cores.max 상한을 걸어 서버 자원을 다 써 버리는 사고를 막음.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 예제 파일에서 직접 쓴 코드까지</p><div class="dg-flow"><div class="dg-node"><h4>① 예제 위치</h4><p class="sub">python 폴더</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 제출</h4><p class="sub">wordcount.py</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 결과 확인</h4><p class="sub">앱 이름 · 시간</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 코드 작성</h4><p class="sub">member.py</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 상한 설정</h4><p class="sub">cores.max</p></div></div><p class="dg-foot">예제는 언어를 다 몰라도 클러스터가 도는지 빠르게 확인하는 용도 — 직접 짠 코드는 세션 설정(<code>.master()</code>·코어·메모리)이 분산 처리 여부를 결정</p></div>
 
     <h3 id="s-pyspark-pyspark-examples-h1">WordCount 예제</h3>
@@ -541,6 +548,21 @@ spark-submit member.py   <span class="c"># 파일 안 .master()·.config() 설�
   </section>
 <section class="sec" id="s-pyspark-pyspark-jupyter-submit">
     <h2>Jupyter에서 작업 제출과 코어·메모리 한계</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>Jupyter가 코어·메모리를 먼저 잡고 있으면 새 앱이 WAITING에 걸리고, Jupyter 터미널에서 spark-submit을 쓰려면 unset PYSPARK_DRIVER_PYTHON PYSPARK_DRIVER_PYTHON_OPTS가 필수.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="Jupyter 자원 점유와 WAITING 해결 흐름">
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">코어·메모리 경합 — Jupyter가 다 잡으면 새 앱은 WAITING, 코어를 낮추면 RUNNING</text>
+  <rect x="28" y="58" width="335" height="126" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="195.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">1. Jupyter가 4코어 점유 중일 때</text>
+  <text x="195.5" y="108" text-anchor="middle" font-size="10.5" fill="var(--ink)">총 6코어 중 Jupyter(4) 사용 → 남는 2코어</text>
+  <text x="195.5" y="130" text-anchor="middle" font-size="10.5" fill="var(--accent)">member.py 제출 → Cores 0 · WAITING</text>
+  <text x="195.5" y="154" text-anchor="middle" font-size="10" fill="var(--mute)">Jupyter 터미널은 unset 2개도 필수</text>
+  <rect x="397" y="58" width="335" height="126" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="564.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">2. Jupyter를 2코어로 낮춘 뒤</text>
+  <text x="564.5" y="108" text-anchor="middle" font-size="10.5" fill="var(--ink)">--total-executor-cores 2 --executor-memory 1g</text>
+  <text x="564.5" y="130" text-anchor="middle" font-size="10.5" fill="var(--ink)">남는 4코어 확보 → member.py 즉시 실행</text>
+  <text x="564.5" y="154" text-anchor="middle" font-size="10" fill="var(--accent)">8080 UI: Cores 4 · 1024.0 MiB · RUNNING</text>
+</svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 점유된 자원 때문에 WAITING, 코어를 낮춰 해결</p><div class="dg-flow"><div class="dg-node"><h4>① Jupyter 점유</h4><p class="sub">4코어 · 1g</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 제출</h4><p class="sub">Cores 0 · WAITING</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ unset</h4><p class="sub">환경변수 2개 해제</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>④ 코어 낮춤</h4><p class="sub">Jupyter 4 → 2</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ RUNNING</h4><p class="sub">Cores 4 · 1024.0 MiB</p></div></div><p class="dg-foot">Jupyter가 먼저 코어·메모리를 잡으면 다른 앱은 <code>WAITING</code> — Jupyter 터미널에서는 <code>unset</code> 두 줄이 필요하고, 코어를 낮춰 재시작하면 <code>member.py</code>가 4코어로 <code>RUNNING</code></p></div>
 
     <h3 id="s-pyspark-pyspark-jupyter-submit-h1">실습 클러스터 자원 (마스터 UI)</h3>
@@ -616,6 +638,7 @@ spark-submit member.py             <span class="c"># Running Applications에 앱
   </section>
 <section class="sec" id="s-pyspark-pyspark-csv-shell">
     <h2>샘플 csv 준비와 셸 모드에서 읽기</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>.bashrc에 주피터 설정이 들어간 뒤 기본 >>> 셸로 돌아가려면 unset 두 변수가 유일한 방법 — spark.read.csv(..., header=True, inferSchema=True)로 DB처럼 표를 읽음.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 주피터에서 csv를 만들고, 셸로 돌아가 읽기</p><div class="dg-flow"><div class="dg-node"><h4>① csv 작성</h4><p class="sub">sample.csv · 7행</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 새 PuTTY</h4><p class="sub">마스터 컨테이너 접속</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ unset 2개</h4><p class="sub">주피터 변수 해제</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ spark.read.csv</h4><p class="sub">header · inferSchema</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ show</h4><p class="sub">DB SELECT 같은 표</p></div></div><p class="dg-foot"><code>.bashrc</code>에 넣은 주피터 변수 때문에 <code>pyspark</code>가 셸을 띄우지 않음 — <b><code>unset</code> 두 개</b>가 셸 모드로 돌아가는 유일한 방법</p></div>
 
     <h3 id="s-pyspark-pyspark-csv-shell-h1">sample.csv 만들기</h3>
@@ -698,6 +721,7 @@ df.show()</code></pre><button class="copy" type="button" aria-label="코드 복�
   </section>
 <section class="sec" id="s-pyspark-pyspark-py-submit">
     <h2>파이썬 파일 제출과 spark-submit</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>spark-submit rdd1.py가 'Jupyter command not found'로 터지면 코드 문제가 아니라 남아 있는 PYSPARK_DRIVER_PYTHON 환경변수 때문 — unset 두 개로 풀고 제출.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — dict로 집계하는 코드를 파일로 만들어 제출</p><div class="dg-flow"><div class="dg-node"><h4>① rdd1.py 작성</h4><p class="sub">키별 합계·건수</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② data 폴더로 이동</h4><p class="sub">cd /opt/spark/data</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ spark-submit</h4><p class="sub">--master local[*]</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 결과 확인</h4><p class="sub">결과: [(…)]</p></div></div><p class="dg-foot">DB가 연결돼 있지 않으므로 (키, 값) 목록을 파이썬 dict로 집계하는 맛보기 — Spark RDD API를 쓰는 코드가 아니라 분산 처리 흐름을 손으로 흉내 낸 코드</p></div>
 
     <h3 id="s-pyspark-pyspark-py-submit-h1">연습 코드 rdd1.py</h3>
@@ -743,6 +767,31 @@ spark-submit --master local[*] rdd1.py
 <div class="sn-part" id="s-pyspark-part3"><p class="sn-part-no">3부</p><p class="sn-part-t">DataFrame과 Spark SQL</p></div>
 <section class="sec" id="s-pyspark-pyspark-template">
     <h2>PySpark 기본 코드 템플릿</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>모든 노트북 맨 위에 ① globals() 체크·종료 ② SparkSession.builder(driver.host 포함) ③ 작업 ④ spark.stop() 골격을 통째로 복사해 고스트 세션을 원천 차단.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 205" width="100%" role="img" aria-label="PySpark DB 연동 5단계 공통 골격">
+  <rect x="10" y="12" width="740" height="180" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">PySpark 노트북 공통 골격 — 1.정리 → 2.세션 → 3.조회·종료 → 4.변환·출력 → 5.stop()</text>
+  <rect x="22" y="62" width="128" height="106" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.3"/>
+  <text x="86" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1. globals 체크</text>
+  <text x="86" y="112" text-anchor="middle" font-size="10" fill="var(--mute)">이전 세션 있으면</text>
+  <text x="86" y="130" text-anchor="middle" font-size="10" fill="var(--ink)">먼저 stop()</text>
+  <rect x="166" y="62" width="136" height="106" rx="8" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.3"/>
+  <text x="234" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">2. SparkSession</text>
+  <text x="234" y="112" text-anchor="middle" font-size="10" fill="var(--ink)">master · appName</text>
+  <text x="234" y="130" text-anchor="middle" font-size="10" fill="var(--mute)">driver.host 지정</text>
+  <rect x="318" y="62" width="138" height="106" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.3"/>
+  <text x="387" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">3. read_sql+닫기</text>
+  <text x="387" y="112" text-anchor="middle" font-size="10" fill="var(--ink)">LIMIT·WHERE</text>
+  <text x="387" y="130" text-anchor="middle" font-size="10" fill="var(--accent)">close / dispose</text>
+  <rect x="472" y="62" width="138" height="106" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.3"/>
+  <text x="541" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">4. Spark DF</text>
+  <text x="541" y="112" text-anchor="middle" font-size="10" fill="var(--ink)">createDataFrame</text>
+  <text x="541" y="130" text-anchor="middle" font-size="10" fill="var(--mute)">show()는 None반환</text>
+  <rect x="626" y="62" width="112" height="106" rx="8" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.3"/>
+  <text x="682" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">5. spark.stop()</text>
+  <text x="682" y="112" text-anchor="middle" font-size="10" fill="var(--ink)">워커 자원 반납</text>
+  <text x="682" y="130" text-anchor="middle" font-size="10" fill="var(--mute)">고스트 방지</text>
+</svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 시작 전 정리 → 세션 생성 → 작업 → 종료</p><div class="dg-flow"><div class="dg-node"><h4>① globals 체크</h4><p class="sub">세션 정리</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② builder</h4><p class="sub">appName·master</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 작업 코드</h4><p class="sub">df·SQL</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ spark.stop()</h4><p class="sub">자원 회수</p></div></div><p class="dg-foot">매 노트북 맨 위에 통째로 복사하는 기본 코드 — 두 번째 노트북부터 <code>appName</code>만 바꿈. 이 구조가 제대로 쓰는 Spark 기초 코드이고, 더 추가되는 기본 코드는 없음</p></div>
 
     <h3 id="s-pyspark-pyspark-template-h1">템플릿 전체</h3>
@@ -830,6 +879,7 @@ spark.stop()                          <span class="c"># 세션 종료 (아래쪽
   </section>
 <section class="sec" id="s-pyspark-pyspark-array2d">
     <h2>2차원 배열 — pandas DataFrame과 Spark createDataFrame</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>같은 2차원 리스트라도 pandas는 columns=·print()로 내 PC/로컬 표를 만들고, Spark는 schema=·show()로 클러스터 분산 데이터프레임을 만듦.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 같은 배열을 두 도구로 표로 만든다</p><div class="dg-flow"><div class="dg-node"><h4>① 중첩 리스트</h4><p class="sub">키 없는 배열</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② pd.DataFrame</h4><p class="sub">columns=</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ createDataFrame</h4><p class="sub">schema= · show</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 이후 spark만</h4><p class="sub">분산 전환</p></div></div><p class="dg-foot">csv로 넘어가기 전에 2차원 배열(리스트 안에 리스트) 구조를 먼저 이해 — 같은 데이터를 pandas와 Spark로 각각 만들어 출력 방식·목적지 차이를 비교</p></div>
 
     <h3 id="s-pyspark-pyspark-array2d-h1">데이터 — usertest</h3>
@@ -896,6 +946,7 @@ aa = spark.createDataFrame(usertest, schema=["이름","영어","수학"])</code>
   </section>
 <section class="sec" id="s-pyspark-pyspark-product-csv">
     <h2>실습용 CSV — product.csv 만들기</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>첫 줄에 헤더(date,product,ea,money)를 적고 콤마로 값을 나눈 텍스트 파일의 확장자를 .csv로 바꾸면 바로 Spark에서 테이블처럼 읽을 수 있음.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 텍스트로 만들고 확장자만 csv로</p><div class="dg-flow"><div class="dg-node"><h4>① 새 텍스트 파일</h4><p class="sub">product.txt</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 헤더</h4><p class="sub">date,product,
 ea,money</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 행 입력</h4><p class="sub">블록 복사</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ product.csv</h4><p class="sub">표 확인</p></div></div><p class="dg-foot">배열 대신 실제 데이터베이스화할 수 있는 csv로 진행 — 콤마로 나눈 텍스트가 곧 csv이고, 첫 줄 헤더가 컬럼명이 됨. 이 파일로 두 번째 노트북(<code>spark2</code>)을 만들어 이어감</p></div>
 
@@ -944,6 +995,7 @@ ea,money</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ �
   </section>
 <section class="sec" id="s-pyspark-pyspark-df-func">
     <h2>DataFrame 조회·집계 — filter·where·select·groupBy</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>행 걸러내기는 filter(=where), 컬럼 고르기는 select, 그룹 합계는 groupBy().sum() — DataFrame에 바로 .sum() 메서드는 없어 groupBy나 agg와 짝으로 씀.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 조건 추출에서 그룹 합계까지</p><div class="dg-flow"><div class="dg-node"><h4>① filter</h4><p class="sub">조건 추출</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② where</h4><p class="sub">filter 동일</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ select</h4><p class="sub">컬럼 추출</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>④ groupBy</h4><p class="sub">이름별 묶기</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ sum</h4><p class="sub">합계</p></div></div><p class="dg-foot">조건을 뽑는 함수(filter·where)와 컬럼을 고르는 함수(select), 그룹을 묶어 합계를 내는 groupBy·sum — SQL의 WHERE·SELECT·GROUP BY와 대응하지만 함수 방식과 SQL 문법을 둘 다 알아야 함</p></div>
 
     <h3 id="s-pyspark-pyspark-df-func-h1">filter — 조건에 맞는 행만</h3>
@@ -1039,6 +1091,7 @@ select product, sum(pay) from 테이블명 group by product order by ...</code><
   </section>
 <section class="sec" id="s-pyspark-pyspark-sql">
     <h2>Spark SQL — 임시 뷰와 쿼리</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>CSV나 DataFrame에 df.createOrReplaceTempView('이름')으로 가상 테이블 이름표를 붙이면 spark.sql('SELECT ...').show()로 일반 DB처럼 SQL 조회 가능(읽기 전용).</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — csv를 가상 테이블로 만들고 SQL로 조회</p><div class="dg-flow"><div class="dg-node key"><h4>① SparkSession</h4><p class="sub">builder · appName · master</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② csv 읽기</h4><p class="sub">option(header·inferSchema)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 임시 뷰</h4><p class="sub">createOrReplaceTempView</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ spark.sql</h4><p class="sub">select … from sample</p></div></div><p class="dg-foot">실제 DB가 아니라 <b>csv를 읽어 메모리 위의 가상 테이블(임시 뷰)</b>로 만들고 SQL 문법으로 조회 — 분산 데이터에 DB 쿼리를 그대로 쓰는 방식</p></div>
 
     <h3 id="s-pyspark-pyspark-sql-h1">작성 위치와 셀 실행</h3>
@@ -1132,6 +1185,7 @@ spark.sql("""
   </section>
 <section class="sec" id="s-pyspark-pyspark-sql-func">
     <h2>SQL 수치 함수와 집계 함정</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>3.2와 3.7을 넣었을 때 FLOOR는 무조건 내림(3·3), CEIL은 무조건 올림(4·4), ROUND는 0.5 기준 반올림(3·4) — CEIL을 반올림으로 헷갈리면 평균 집계가 틀어짐.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 3.2와 3.7이 함수에 따라 갈린다</p><div class="dg-flow"><div class="dg-node"><h4>① FLOOR</h4><p class="sub">3.2 → 3 · 3.7 → 3</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② CEIL</h4><p class="sub">3.2 → 4 · 3.7 → 4</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ ROUND</h4><p class="sub">3.2 → 3 · 3.7 → 4</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 평균 집계</h4><p class="sub">결과값이 달라짐</p></div></div><p class="dg-foot">평균값을 낼 때 가장 많이 쓰는 세 함수 — 하나만 잘못 골라도 집계표 전체가 달라지므로 정의를 구분해 외움</p></div>
 
     <h3 id="s-pyspark-pyspark-sql-func-h1">세 함수의 정의</h3>
@@ -1172,6 +1226,26 @@ spark.sql("""
   </section>
 <section class="sec" id="s-pyspark-pyspark-window">
     <h2>윈도우 함수 — partitionBy·순위·누적 합산</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>Window.partitionBy().orderBy()로 그룹·정렬 틀(ws)을 만든 뒤 .over(ws)로 붙임 — 공동 1등 다음이 rank는 3등(1,1,3), dense_rank는 2등(1,1,2), sum().over(ws)는 누적 합.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="윈도우 함수 rank dense_rank sum 비교">
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">윈도우 함수 비교 — IT 파티션 (park 5200, cha 5200 공동 1등, hong 3000)</text>
+  <rect x="24" y="58" width="224" height="126" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="136" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">rank().over(ws)</text>
+  <text x="136" y="110" text-anchor="middle" font-size="11" fill="var(--ink)">park: 1등 · cha: 1등</text>
+  <text x="136" y="134" text-anchor="middle" font-size="11" fill="var(--accent)">hong: 3등 (2등 건너뜀!)</text>
+  <text x="136" y="158" text-anchor="middle" font-size="10" fill="var(--mute)">공동 순위 수만큼 다음 번호 점프</text>
+  <rect x="268" y="58" width="224" height="126" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="380" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">dense_rank().over(ws)</text>
+  <text x="380" y="110" text-anchor="middle" font-size="11" fill="var(--ink)">park: 1등 · cha: 1등</text>
+  <text x="380" y="134" text-anchor="middle" font-size="11" fill="var(--accent)">hong: 2등 (번호 연속!)</text>
+  <text x="380" y="158" text-anchor="middle" font-size="10" fill="var(--mute)">공동 순위가 있어도 빈 번호 없음</text>
+  <rect x="512" y="58" width="224" height="126" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="624" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">sum("money").over(ws)</text>
+  <text x="624" y="110" text-anchor="middle" font-size="11" fill="var(--ink)">park·cha: 10400.0 (동값 합)</text>
+  <text x="624" y="134" text-anchor="middle" font-size="11" fill="var(--ink)">hong: 13400.0 (누적 합산)</text>
+  <text x="624" y="158" text-anchor="middle" font-size="10" fill="var(--mute)">파티션 내 정렬 순으로 위에서 누적</text>
+</svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — import 3종 → DataFrame → Window 정의 → 순위 함수 → 누적 합</p><div class="dg-flow"><div class="dg-node"><h4>① import</h4><p class="sub">SparkSession·Window·fn</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② DataFrame</h4><p class="sub">part·name·money</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ Window 정의</h4><p class="sub">partitionBy + orderBy</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 순위</h4><p class="sub">row_number·rank</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 누적</h4><p class="sub">sum().over(ws)</p></div></div><p class="dg-foot"><code>ws</code>는 파티션·정렬 기준만 담은 틀 — 데이터프레임에 <code>over(ws)</code>로 붙여야 결과 컬럼이 생김</p></div>
 
     <h3 id="s-pyspark-pyspark-window-h1">윈도우 함수의 정의</h3>
@@ -1356,6 +1430,7 @@ result = df.withColumn("total",fn.sum("money").over(ws))   <span class="c"># 합
 <div class="sn-part" id="s-pyspark-part4"><p class="sn-part-no">4부</p><p class="sn-part-t">UDF</p></div>
 <section class="sec" id="s-pyspark-pyspark-udf">
     <h2>UDF — 사용자 정의 함수로 값 변환</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>내장 함수에 없는 계산은 파이썬 함수를 fn.udf(함수, 반환타입)으로 등록해 쓰되, 반환 타입을 안 적으면 StringType이 되니 숫자는 IntegerType 등을 꼭 명시((85,) 콤마로 1개 튜플 유지).</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 파이썬 함수 → fn.udf 등록 → DataFrame → withColumn → show</p><div class="dg-flow"><div class="dg-node"><h4>① 함수</h4><p class="sub">점수 → 학점</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 등록</h4><p class="sub">fn.udf(f, StringType())</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ DataFrame</h4><p class="sub">[(85,),(92,),(76,)]</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 결과</h4><p class="sub">grade 컬럼</p></div></div><p class="dg-foot">행마다 파이썬 함수를 호출하는 방식 — 반환 타입을 정확히 지정해야 컬럼 타입이 의도대로 나옴</p></div>
 
     <h3 id="s-pyspark-pyspark-udf-h1">노트북 준비</h3>
@@ -1533,6 +1608,7 @@ spark.stop()</code></pre><button class="copy" type="button" aria-label="코드 �
   </section>
 <section class="sec" id="s-pyspark-pyspark-pandas-udf">
     <h2>pandas UDF 실습: AI 코드 지시·검토·실행</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>pandas UDF는 노트북이 아니라 .py로 만들어 spark-submit으로 제출하고, 코드에서 Ctrl+F로 show 유무·마스터 주소(local 금지)·executor 메모리(워커 가용 이내)를 검토.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 파일을 지정해 코드를 받고, 봐야 할 곳만 검토</p><div class="dg-flow"><div class="dg-node"><h4>① @파일명</h4><p class="sub">udf.py</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② .py 생성</h4><p class="sub">노트북 아님</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 설정 검토</h4><p class="sub">마스터 주소·메모리</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 제출</h4><p class="sub">spark-submit</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 8080 확인</h4><p class="sub">Running 앱 표시</p></div></div><p class="dg-foot">코드는 AI가 짜고 사람은 <code>config</code>·<code>show</code>·드라이버만 확인 — 검토에서 고칠 곳은 마스터 주소와 자원 설정</p></div>
 
     <h3 id="s-pyspark-pyspark-pandas-udf-h1">코드를 AI에게 시키는 방식</h3>
@@ -1598,6 +1674,7 @@ spark-submit udf.py   <span class="c"># pandas UDF 실습 실행 — 파일 안 
   </section>
 <section class="sec" id="s-pyspark-pyspark-udf-errors">
     <h2>pandas UDF 실행 오류와 조치</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>pyarrow 없음 에러는 워커에 미설치된 탓이니 마스터·워커 양쪽에 깔고, agg 안의 p90 같은 없는 함수 에러는 현재 실행 중인 파일에서 줄 번호·에러 문구로 고침.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 원인 노드와 줄 번호를 확인하고 그 자리만 고침</p><div class="dg-flow"><div class="dg-node"><h4>① pyarrow</h4><p class="sub">워커에만 미설치</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 양쪽 설치</h4><p class="sub">마스터·워커</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ agg p90 없음</h4><p class="sub">185번 줄</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 함수 교체</h4><p class="sub">sum 등</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 재실행</h4><p class="sub">성능 지표 출력</p></div></div><p class="dg-foot">모듈 오류는 설치 위치 문제, 집계 오류는 함수 문제 — 수정은 AI가 만든 최초 코드가 아니라 지금 실행 중인 파일에서</p></div>
 
     <h3 id="s-pyspark-pyspark-udf-errors-h1">pyarrow 모듈 없음 — 워커에만 빠진 경우</h3>
@@ -1628,6 +1705,7 @@ pip3 install --user pyarrow   <span class="c"># 워커에 없어 실패한 모�
 <div class="sn-part" id="s-pyspark-part5"><p class="sn-part-no">5부</p><p class="sn-part-t">외부 데이터 연동 (DB·API)</p></div>
 <section class="sec" id="s-pyspark-pyspark-mariadb-link">
     <h2>Spark ↔ MariaDB 연동 — JDBC 대신 pymysql+pandas</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>Spark JDBC로 MariaDB를 읽다 'ea' 디코딩 에러가 나면 jdbc:mariadb:// 방언 문제 — jdbc:mysql://로 바꾸거나 수업처럼 pymysql+pandas로 쿼리 결과를 받아 넘김.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 드라이버 직접 읽기 실패에서 커넥터+쿼리로</p><div class="dg-flow"><div class="dg-node"><h4>① JDBC 직접 읽기</h4><p class="sub">value 'ea' cannot be decoded</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 방식 전환</h4><p class="sub">pymysql + pandas</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 워커에 JAR</h4><p class="sub">mariadb-java-client 3.5.11</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ pip3 패키지</h4><p class="sub">pymysql · fastapi · uvicorn</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 재기동 정리</h4><p class="sub">Spark 정지 · kill</p></div></div><p class="dg-foot">읽는 방식만 바꾸므로 노트북을 통째로 새로 쓰지 않음 — JDBC 옵션과 JAR 경로 설정을 걷어내고, 파이썬 커넥터로 쿼리 결과를 받아 데이터 프레임으로 변환</p></div>
 
     <h3 id="s-pyspark-pyspark-mariadb-link-h1">실습 환경</h3>
@@ -1726,6 +1804,30 @@ pip3 list                     <span class="c"># 마스터와 목록이 달라도
   </section>
 <section class="sec" id="s-pyspark-pyspark-pymysql-read">
     <h2>pymysql 접속 → pandas → Spark DataFrame</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>pymysql.connect로 DB에 붙어 pd.read_sql()로 결과를 받은 뒤 바로 dbcon.close()하고 spark.createDataFrame()으로 넘김 — 읽는 양은 show()가 아니라 SQL LIMIT·WHERE로 줄여야 함.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 210" width="100%" role="img" aria-label="DB read_sql에서 Spark DataFrame으로 넘기는 흐름">
+  <rect x="10" y="12" width="740" height="186" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">커넥션 방식 흐름 — DB → pandas(read_sql) → 연결 종료 → Spark DataFrame</text>
+  <rect x="28" y="60" width="195" height="118" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="125.5" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">1. DB (MySQL·PSQL)</text>
+  <text x="125.5" y="110" text-anchor="middle" font-size="10.5" fill="var(--ink)">LIMIT · WHERE로 줄여서</text>
+  <text x="125.5" y="132" text-anchor="middle" font-size="10.5" fill="var(--ink)">SELECT 쿼리 실행</text>
+  <text x="125.5" y="154" text-anchor="middle" font-size="10" fill="var(--mute)">show(N)은 읽은 뒤 표시만</text>
+  <line x1="223" y1="119" x2="275" y2="119" stroke="var(--accent)" stroke-width="2"/>
+  <polygon points="275,119 266,114 266,124" fill="var(--accent)"/>
+  <rect x="280" y="60" width="200" height="118" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="380" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">2. pandas (그릇)</text>
+  <text x="380" y="110" text-anchor="middle" font-size="10.5" fill="var(--ink)">pd.read_sql(query, con)</text>
+  <text x="380" y="132" text-anchor="middle" font-size="10.5" fill="var(--accent)">직후 close() / dispose()</text>
+  <text x="380" y="154" text-anchor="middle" font-size="10" fill="var(--mute)">JDBC 타입 에러 회피</text>
+  <line x1="480" y1="119" x2="532" y2="119" stroke="var(--accent)" stroke-width="2"/>
+  <polygon points="532,119 523,114 523,124" fill="var(--accent)"/>
+  <rect x="537" y="60" width="195" height="118" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="634.5" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">3. Spark DataFrame</text>
+  <text x="634.5" y="110" text-anchor="middle" font-size="10.5" fill="var(--ink)">spark.createDataFrame(pdf)</text>
+  <text x="634.5" y="132" text-anchor="middle" font-size="10.5" fill="var(--ink)">df.show() · TempView</text>
+  <text x="634.5" y="154" text-anchor="middle" font-size="10" fill="var(--mute)">끝나면 spark.stop()</text>
+</svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 접속 정보에서 데이터 프레임까지 한 줄씩</p><div class="dg-flow"><div class="dg-node"><h4>① 접속 정보</h4><p class="sub">host · port 3309</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② connect</h4><p class="sub">charset=utf8mb4</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ read_sql</h4><p class="sub">select * from sales</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ close</h4><p class="sub">쿼리 후 무조건</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ createDataFrame</h4><p class="sub">pandas → Spark</p></div></div><p class="dg-foot">pymysql 이 DB에 붙고 pandas 가 결과를 표로 받고 Spark 가 분산 데이터 프레임으로 바꿈 — 세 도구의 역할을 나눠서 한 줄씩 실행</p></div>
 
     <h3 id="s-pyspark-pyspark-pymysql-read-h1">라이브러리 역할</h3>
@@ -1817,6 +1919,7 @@ data.show(30, truncate=False)    <span class="c"># 30행 출력 — 긴 값도 �
   </section>
 <section class="sec" id="s-pyspark-pyspark-api-to-spark">
     <h2>API를 Spark로 읽어 SQL 실행</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>DB를 직접 열지 않고 FastAPI URL에서 requests.get()→res.json()→pandas→Spark DF→TempView로 올리면 spark.sql 조회만 가능하고 원본 DB 삭제 위험은 차단됨.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — URL 응답 하나가 가상 테이블이 됨</p><div class="dg-flow"><div class="dg-node"><h4>① requests</h4><p class="sub">GET /travel</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② JSON</h4><p class="sub">res.json()</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ Spark DF</h4><p class="sub">pandas 경유</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ TempView</h4><p class="sub">travel</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ spark.sql</h4><p class="sub">limit 10</p></div></div><p class="dg-foot">DB 직접 연결 없이 API 만으로 Spark 테이블을 만드는 경로 — 조회는 되지만 원본 DB 를 고칠 수는 없음</p></div>
 
     <h3 id="s-pyspark-pyspark-api-to-spark-h1">노트북 준비</h3>
@@ -1884,6 +1987,7 @@ spark.stop()                                        <span class="c"># 세션 종
   </section>
 <section class="sec" id="s-pyspark-pyspark-pg-link">
     <h2>Spark → PostgreSQL 연동 실습</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>PostgreSQL 연동은 MySQL과 거의 같고 포트 5432와 스키마 경로 options='-c search_path=mg_schema,public' 한 줄이 추가됨 — show()는 None을 반환하니 변수에 담지 말 것.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 커넥션 하나로 조회해 데이터 프레임까지</p><div class="dg-flow"><div class="dg-node"><h4>① 노트북</h4><p class="sub">psql1.ipynb</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② connect</h4><p class="sub">port 5432</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ options</h4><p class="sub">-c search_path</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ pandas</h4><p class="sub">read_sql → close</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ Spark 확인</h4><p class="sub">show · 8080</p></div></div><p class="dg-foot">MySQL 연동 코드와 거의 같고, 스키마를 <code>options</code> 로 넘기는 한 줄이 추가되는 것이 차이</p></div>
 
     <h3 id="s-pyspark-pyspark-pg-link-h1">실행 환경</h3>
@@ -1968,6 +2072,7 @@ spark.stop()                                               <span class="c"># 마
   </section>
 <section class="sec" id="s-pyspark-pyspark-sqlalchemy">
     <h2>SQLAlchemy 엔진으로 PostgreSQL 연결</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>pandas가 원시 psycopg2 연결에 경고를 띄우므로 create_engine('postgresql+psycopg2://...') 엔진으로 넘김 — 엔진에는 close()가 없고 dispose()로 종료.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 커널 정지 → 설치 → 엔진 생성 → 조회 → dispose</p><div class="dg-flow"><div class="dg-node"><h4>① 커널 정지</h4><p class="sub">PySpark 종료</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 설치</h4><p class="sub">pip3 install sqlalchemy</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 엔진</h4><p class="sub">postgresql+psycopg2</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 조회</h4><p class="sub">read_sql · con=엔진</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 종료</h4><p class="sub">dispose()</p></div></div><p class="dg-foot">드라이버는 그대로 psycopg2 — 접속 정보와 스키마 옵션을 엔진 객체 하나에 담아 pandas에 넘김</p></div>
 
     <h3 id="s-pyspark-pyspark-sqlalchemy-h1">왜 엔진으로 바꾸는가</h3>
@@ -2049,6 +2154,7 @@ pdf = pd.read_sql(text(query), con=conn)   <span class="c"># conn 은 with 블�
   </section>
 <section class="sec" id="s-pyspark-pyspark-result-long">
     <h2>Spark 결과 값 변환과 응용문제</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>집계 숫자 결과는 F.col(...).cast('long')으로 형을 맞추고 마지막에 df.show() — 하와이 결제완료 건수는 product_type != '숙박' 조건을 빼먹지 않아야 28건이 나옴.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 노트북 이어 쓰기 → 엔진 조회 → long 변환 → show → 응용문제 28건</p><div class="dg-flow"><div class="dg-node"><h4>① 노트북</h4><p class="sub">psql2.ipynb</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 조회</h4><p class="sub">read_sql(con=dbinfo)</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 형 변환</h4><p class="sub">cast("long")</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 출력</h4><p class="sub">df.show()</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 응용 1</h4><p class="sub">28건</p></div></div><p class="dg-foot">결과가 숫자면 형을 맞추고, 출력은 마지막 셀에서 한 번 — 이어 쓸 프레임은 show()에 담지 않음</p></div>
 
     <h3 id="s-pyspark-pyspark-result-long-h1">실습 환경</h3>
@@ -2106,6 +2212,7 @@ pdf = pd.read_sql(query, con=dbinfo)   <span class="c"># 앞 장에서 만든 �
 <div class="sn-part" id="s-pyspark-part6"><p class="sn-part-no">6부</p><p class="sn-part-t">벡터·이미지 결과 읽기</p></div>
 <section class="sec" id="s-pyspark-pyspark-vector-read">
     <h2>벡터 컬럼 SELECT를 Spark로 읽기</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>pgvector 벡터 컬럼이 있는 테이블도 create_engine + search_path + pd.read_sql(text(query))로 똑같이 읽어 Spark DataFrame으로 출력 가능(읽기 전용).</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 노트북 vb1 → SparkSession → create_engine → read_sql → createDataFrame</p><div class="dg-flow">
       <div class="dg-node"><h4>① vb1</h4><p class="sub">Untitled → Rename</p></div><div class="dg-arrow"></div>
       <div class="dg-node"><h4>② 세션</h4><p class="sub">spark://spark-master:7077</p></div><div class="dg-arrow"></div>
@@ -2192,6 +2299,7 @@ spark.stop()</code></pre><button class="copy" type="button" aria-label="코드 �
   </section>
 <section class="sec" id="s-pyspark-pyspark-image-search">
     <h2>이미지 유사도 검색 결과를 Spark로 읽기 (img2·img3)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>img2는 DB 안 이미지 벡터끼리(서브쿼리 <=>), img3은 업로드 이미지 벡터(:user_vec)와 비교한 결과를 pandas→Spark DF로 띄움 — CLIP 추론과 SQL은 파이썬·DB가 처리.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 노트북 img2 → SparkSession → create_engine → read_sql(서브쿼리) → show</p><div class="dg-flow">
       <div class="dg-node"><h4>① 노트북</h4><p class="sub">img2 · SELECT 단계</p></div><div class="dg-arrow"></div>
       <div class="dg-node"><h4>② 세션</h4><p class="sub">spark://spark-master:7077</p></div><div class="dg-arrow"></div>
