@@ -1568,7 +1568,7 @@ var RECIPE = [
   var rail = $('rail'), reader = $('reader'), out = $('out'), app = $('app'), crumb = $('crumb');
   var cur = null, curRcp = null, secEls = [], curSec = -1;
   /* index.html과 같은 커밋에서 갱신 — tpl/·search-index.json 캐시 무효화용 */
-  var V = 'v6-20261209-16';
+  var V = 'v6-20261209-17';
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- 테마 ---------- */
@@ -1873,6 +1873,11 @@ var RECIPE = [
     if (h === 'log') return showLog();
     if (h === 'recipe') return showRecipe('');
     if (h.indexOf('recipe/') === 0) return showRecipe(h.slice(7));
+    var sl = h.indexOf('/');
+    if (sl > 0) {
+      var k = h.slice(0, sl), sid = h.slice(sl + 1);
+      if (byKey[k] && sid) return openAt(k, sid);
+    }
     if (byKey[h]) showSubj(h); else showHome();
   }
   function go(key) { closeRail(); if (location.hash.slice(1) === key) route(); else location.hash = key; }
@@ -1883,7 +1888,8 @@ var RECIPE = [
   }
   function openAt(key, id) {
     var same = !!(cur && cur.key === key && TPL[key]);
-    if (!same && location.hash.slice(1) !== key) { try { history.pushState(null, '', '#' + key); } catch (e) {} }
+    var curH = decodeURIComponent(location.hash.slice(1));
+    if (!same && curH !== key && curH.indexOf(key + '/') !== 0) { try { history.pushState(null, '', '#' + key); } catch (e) {} }
     closeRail();
     if (same) { requestAnimationFrame(function () { jump(id, true); }); return; }
     showSubj(key, true).then(function () {
