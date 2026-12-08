@@ -1675,4 +1675,12 @@
 <tr><td><code>kubectl create deploy rocky9 --image=rockylinux:9-minimal -- sleep infinity</code></td><td>OS 파드 계속 유지. 내부는 <code>microdnf install</code>·<code>ssh-keygen -A</code>·<code>/usr/sbin/sshd &amp;</code></td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-rocky-ssh">AWS 42장</a></td></tr>
 <tr><td><code>kubectl set env deploy/mysql80 MYSQL_ROOT_PASSWORD=&lt;값&gt;</code></td><td>MySQL 파드 환경변수 주입(파드 자동 교체). <code>--type</code> 생략 시 <code>ClusterIP</code></td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-mysql-pod">AWS 44장</a></td></tr>
 </tbody></table></div>
+<h3 id="s-cheat-cx-aws-h13">DynamoDB + Lambda (PartiQL)</h3>
+<p class="cx-src">원래 묶음: AWS › DynamoDB와 Lambda (<a href="#" class="xref" data-open="aws|s-aws-dynamo-lambda-setup">45~47장</a>)</p>
+<div class="table-wrap"><table class="cheat cx"><thead><tr><th>명령어·코드</th><th>기능 및 핵심 메모</th><th>출처</th></tr></thead><tbody>
+<tr><td><code>dynamodb.execute_statement(Statement=..., Parameters=[...])</code></td><td>PartiQL(SQL 호환) 실행. <code>?</code> 바인딩, 한글 열은 큰따옴표</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-dynamo-select">AWS 46장</a></td></tr>
+<tr><td><code>TypeDeserializer().deserialize(v)</code></td><td>DynamoDB 타입(<code>S</code>·<code>N</code>) 제거. <code>N</code>은 <code>Decimal</code>이므로 <code>json.dumps(..., default=str)</code> 필요</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-dynamo-select">AWS 46장</a></td></tr>
+<tr><td><code>dynamodb.execute_statement(**params)</code></td><td><code>**</code> 딕셔너리 언패킹. PartiQL엔 <code>LIMIT</code> 절이 없어 <code>Limit</code>·<code>NextToken</code> 반복</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-dynamo-all-limit">AWS 47장</a></td></tr>
+<tr><td><code>aws dynamodb execute-statement --statement "..." --limit 5</code></td><td>CLI에서 DynamoDB 조회 개수 제한</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-dynamo-all-limit">AWS 47장</a></td></tr>
+</tbody></table></div>
 </section>
