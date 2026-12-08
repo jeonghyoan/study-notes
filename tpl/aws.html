@@ -2711,7 +2711,25 @@ kubectl delete pods -n apink2 --selector rel=stable
 kubectl label pod pod-demo -n apink2 rel=alpha
 kubectl label pod pod-demo -n apink2 name=login --overwrite
 kubectl label pod cmdpod -n apink2 run-</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-  </section>
+  
+<div class="code-wrap"><pre><code><span class="c"># [EC2 마스터 · PuTTY · root] 라벨 없는 파드(pod1.yaml) vs 라벨 있는 파드(pod2·pod3.yaml) 한꺼번에 생성</span>
+cat &gt; pod1.yaml &lt;&lt; 'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-demo
+  namespace: apink2
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.14
+    ports:
+    - containerPort: 80
+EOF
+cp pod1.yaml pod2.yaml   <span class="c"># pod2.yaml은 metadata.name: label-pod-demo + labels(environment: production, app: nginx) 추가</span>
+cp pod2.yaml pod3.yaml   <span class="c"># pod3.yaml은 이름만 label-pod-demo2로 변경</span>
+kubectl create -f pod1.yaml -f pod2.yaml   <span class="c"># YAML 2개 동시 생성 후 --selector로 필터 비교</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+</section>
 
 <section class="sec" id="s-aws-k3s-service-4types">
     <h2>Service 4타입(ClusterIP·NodePort·LoadBalancer·ExternalName) · HPA</h2>
@@ -2910,6 +2928,8 @@ kubectl get endpoints nginx-svc -n default</code></pre><button class="copy" type
     <div class="dg-bar warn">네임스페이스 주의 — ① <code>default</code> 대신 전용 네임스페이스(<code>apink</code>) 사용 ② <b>네임스페이스를 삭제하면 그 안의 서비스·파드가 통째로 삭제</b>됨 ③ 파드만 지우면 Deployment가 바로 재생성하므로 Deployment를 지워야 완전히 제거됨</div>
   
 <div class="dg-bar">워커·시스템 파일 확인 — 워커에서 <code>kubectl get pods</code> 실행 시 <code>localhost:8080 ... connection refused</code>(조회는 마스터에서만). <code>kubectl get ns</code> 기본 4종은 <code>default</code> · <code>kube-node-lease</code> · <code>kube-public</code> · <code>kube-system</code>, 워커 설치 시 <code>k3s-killall.sh</code> 생성, 마스터 <code>/var/lib/rancher/k3s/server/</code> 안에 <code>kine.sock</code> · <code>node-token</code> 등 위치</div>
+
+<div class="dg-bar">다중 파드 분산 비유(네임서버) — 카페24 도메인 관리의 네임서버 1~4번처럼 서로 다른 IP를 두면 1번 장애·과부하 시 2번으로 넘어감(whois로 대역 확인). k3s도 노드별 파드 분산으로 같은 효과를 냄</div>
 </section>
 
 <section class="sec" id="s-aws-k3s-configmap-volume">
@@ -3041,5 +3061,7 @@ umount /mnt/k3s/users
 umount /mnt/k3s/www</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
 
     <div class="dg-bar warn">주의 — ① <code>/etc</code>·<code>/usr</code>·<code>/var</code>를 통째로 NFS 공유하면 Rocky와 Amazon Linux OS 파일이 섞여 서버가 부팅 불능이 됨(가상 <code>etc</code> 등 공유 영역 내부만 사용) ② 마스터가 exports를 끊으면 워커는 <code>Permission denied</code>가 뜨므로 <code>umount</code>로 해제</div>
-  </section>
+  
+<div class="dg-bar">설정 디렉터리째 NFS 마운트 &amp; imagePullPolicy — 설정 파일이 여러 개면 파일마다 ConfigMap을 만들지 않고 <code>/data/k3s/</code> 안 가상 디렉터리를 NFS로 마운트한 뒤 밖에서 <code>kubectl rollout restart</code> 실행(파드 안에서 재시작 X). 배포 YAML에서 최신 이미지를 매번 받으려면 <code>imagePullPolicy: Always</code> 지정</div>
+</section>
 
