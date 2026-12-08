@@ -3,12 +3,13 @@
   <header>
     <h1>AWS 클라우드 통합 학습노트</h1>
 
-    <div class="core3"><div class="cs cs-flow"><p class="cs-h">핵심 흐름</p><ol><li><b>Lambda 기본</b> 서버리스 → 함수 생성 → 편집기 <code class="n">Deploy</code> → 테스트 이벤트 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a><a href="#" class="xref" data-go="s-aws-console-editor">5장</a><a href="#" class="xref" data-go="s-aws-test-event">6장</a></li><li><b>이벤트 처리</b> JSON에서 키 추출, 한글 응답 <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><b>VS Code 연결</b> IAM 액세스 키 → Toolkit 로그인 → 리전 → 런타임 일치 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a><a href="#" class="xref" data-go="s-aws-toolkit-login">10장</a><a href="#" class="xref" data-go="s-aws-region-setup">11장</a><a href="#" class="xref" data-go="s-aws-vscode-upload">12장</a></li><li><b>S3</b> 프라이빗 버킷 → 트리거 → 실행 역할 권한 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a><a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a><a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li><b>업로드 서비스</b> presigned URL을 발급하는 Lambda <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li><b>웹 연결</b> HTML 페이지 → API Gateway → CORS <a href="#" class="xref" data-go="s-aws-upload-html">23장</a><a href="#" class="xref" data-go="s-aws-api-gateway">24장</a><a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li><b>EC2·ECR·ECS 배포</b> CLI·ECR 로그인 → minimal·PostgreSQL → Fargate·ECS Exec <a href="#" class="xref" data-go="s-aws-ec2-cli-ecr">26장</a><a href="#" class="xref" data-go="s-aws-ecs-exec-detail">32장</a><a href="#" class="xref" data-go="s-aws-ecs-postgres">33장</a></li><li><b>k3s 입문·운영</b> Docker 정지 → k3s 설치 → scale·YAML·patch → config.yaml·Traefik 해제 <a href="#" class="xref" data-go="s-aws-k8s-overview-install">34장</a><a href="#" class="xref" data-go="s-aws-k3s-scale-svc">38장</a><a href="#" class="xref" data-go="s-aws-k3s-yaml-patch">39장</a><a href="#" class="xref" data-go="s-aws-k3s-nodeport-traefik">40장</a></li><li><b>k3s 파드 구축</b> Debian nginx 수정 → Rocky 9 minimal(SSH·vsftpd·Apache) → MySQL(set env) <a href="#" class="xref" data-go="s-aws-k3s-debian-nginx">41장</a><a href="#" class="xref" data-go="s-aws-k3s-rocky-ssh">42장</a><a href="#" class="xref" data-go="s-aws-k3s-rocky-ftp-apache">43장</a><a href="#" class="xref" data-go="s-aws-k3s-mysql-pod">44장</a></li><li><b>DynamoDB + Lambda</b> <code class="n">TABLE_NAME</code>·IAM → PartiQL → <code class="n">{proxy+}</code>·zip 배포 → 바이너리 업로드(<code class="n">PutItem</code>)·Timeout·WebP <a href="#" class="xref" data-go="s-aws-dynamo-lambda-setup">45장</a><a href="#" class="xref" data-go="s-aws-lambda-fastapi-zip">49장</a><a href="#" class="xref" data-go="s-aws-dynamo-binary-upload">51장</a><a href="#" class="xref" data-go="s-aws-lambda-timeout-svg-webp">52장</a></li><li><b>k3s 멀티노드·NFS·고급</b> 마스터+워커 조인 → NFS(<code class="n">PV</code>·<code class="n">PVC</code>) → Headless DNS·Label/Selector → ECR Secret <a href="#" class="xref" data-go="s-aws-k3s-master-worker-join">55장</a><a href="#" class="xref" data-go="s-aws-k3s-pv-pvc">59장</a><a href="#" class="xref" data-go="s-aws-k3s-headless-dns">65장</a><a href="#" class="xref" data-go="s-aws-k3s-ecr-secret-debug">67장</a></li></ol></div><div class="cs cs-why"><p class="cs-h">왜 그렇게 하나</p><ul><li>Lambda는 서버리스 — 이벤트(JSON)를 <code class="n">lambda_handler(event, context)</code>가 받아 <code class="n">statusCode</code>·<code class="n">body</code>로 응답한다 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a></li><li>코드를 고치면 <code class="n">Deploy</code>해야 반영된다 — <code class="n">Ctrl+S</code>는 편집기 저장일 뿐이다 <a href="#" class="xref" data-go="s-aws-console-editor">5장</a></li><li>presigned URL은 만료 시간이 있는 주소 — 접근 가능 기간을 제한하는 보안 장치다 <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li>S3 버킷은 기본이 프라이빗 — 퍼블릭 액세스 차단을 풀지 않는다 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a></li><li>권한은 최소로 — <code class="n">FullAccess</code>는 모든 버킷에 접근할 수 있다 <a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li>minimal 이미지는 <code class="n">microdnf</code>만 사용 — <code class="n">dnf</code> 설치 시 이미지가 GB로 커져 ECS 비용 증가 <a href="#" class="xref" data-go="s-aws-minimal-container">28장</a></li><li>Fargate는 task 재시작마다 IP가 바뀌고 임시 스토리지가 초기화됨 — 영속 데이터는 EFS·RDS, 주소는 네임스페이스 <a href="#" class="xref" data-go="s-aws-ecs-mysql-volatile">30장</a><a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">31장</a></li></ul></div><div class="cs cs-trap"><p class="cs-h">자주 막히는 곳</p><ul><li>입력·출력에 같은 버킷을 쓰면 업로드가 함수를 다시 호출한다 — 재귀 호출로 요금이 끝없이 늘어난다 <a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a></li><li>액세스 키는 한 번만 표시된다 — GitHub에 올리지 않고 유출이 의심되면 그 키만 폐기 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a></li><li>연결 직후 리전이 <code class="n">us-east-1</code>이라 서울 함수가 안 보인다 — 두 곳을 서울로 바꾼다 <a href="#" class="xref" data-go="s-aws-region-setup">11장</a></li><li>CORS는 S3·Lambda·API Gateway 세 곳에서 맞추고 <code class="n">file_name</code>·<code class="n">PUT</code>·<code class="n">Content-Type</code>이 일치해야 한다 <a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li>한글이 <code class="n">\uXXXX</code>로 나오면 <code class="n">json.dumps</code>에 <code class="n">ensure_ascii=False</code> <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><code class="n">put_object</code> 인자는 대문자 <code class="n">Bucket</code>·<code class="n">Key</code>이고, 폴더는 Key 끝에 <code class="n">/</code>를 붙인다 <a href="#" class="xref" data-go="s-aws-boto3-client">21장</a></li><li>실행 중 컨테이너 포트 추가는 <code class="n">docker stop</code> 후 <code class="n">systemctl stop docker</code> 상태에서 <code class="n">hostconfig.json</code> 수정 <a href="#" class="xref" data-go="s-aws-minimal-container">28장</a></li><li>EC2를 중지해도 EBS·탄력적 IP 과금은 유지 — 볼륨을 삭제해야 과금 멈춤 <a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">31장</a></li><li><code class="n">docker commit</code>은 볼륨 마운트 데이터를 포함하지 않음 — 설정을 이미지에 넣으려면 <code class="n">Dockerfile</code>의 <code class="n">COPY</code> 사용 <a href="#" class="xref" data-go="s-aws-ecs-postgres">33장</a></li><li>k3s에서 <code class="n">NodePort</code>만 열면 외부 80 접속이 안 됨 — 내장 <code class="n">Traefik Ingress</code> 적용 + <code class="n">iptables</code> 정리·재시작 <a href="#" class="xref" data-go="s-aws-k3s-ingress-iptables">36장</a></li><li><code class="n">scale --replicas=0</code>으로 deploy를 끄면 파드 안 설정이 초기화됨 — 평소엔 <code class="n">svc</code>만 다룸 <a href="#" class="xref" data-go="s-aws-k3s-scale-svc">38장</a></li><li>k3s가 80/443을 Traefik으로 기본 점유 — 80을 직접 열려면 <code class="n">/etc/rancher/k3s/config.yaml</code>에 <code class="n">disable: - traefik</code> 필수 <a href="#" class="xref" data-go="s-aws-k3s-nodeport-traefik">40장</a></li><li><code class="n">delete deploy</code>해도 <code class="n">svc</code>는 남아 쓰레기 포트(공격 대상)가 됨 — <code class="n">delete svc</code>까지 함께 정리 <a href="#" class="xref" data-go="s-aws-k3s-debian-nginx">41장</a></li><li>MySQL 파드는 <code class="n">MYSQL_ROOT_PASSWORD</code> 없으면 <code class="n">0/1 Error</code>(exec 불가) — <code class="n">kubectl set env</code>로 해결 <a href="#" class="xref" data-go="s-aws-k3s-mysql-pod">44장</a></li><li>DynamoDB PartiQL은 <code class="n">LIMIT</code> 절이 없음 — <code class="n">Limit</code> 인자 + <code class="n">NextToken</code> 반복(1MB 페이징), <code class="n">Decimal</code> 직렬화 주의 <a href="#" class="xref" data-go="s-aws-dynamo-select">46장</a><a href="#" class="xref" data-go="s-aws-dynamo-all-limit">47장</a></li><li>Lambda zip 패키징 시 <code class="n">--platform manylinux2014_x86_64</code>로 Linux wheel 설치 + <code class="n">Mangum(..., api_gateway_base_path)</code> 일치 필수 <a href="#" class="xref" data-go="s-aws-lambda-fastapi-zip">49장</a><a href="#" class="xref" data-go="s-aws-lambda-403-404-500">50장</a></li></ul></div></div>
+    <div class="core3"><div class="cs cs-flow"><p class="cs-h">핵심 흐름</p><ol><li><b>Lambda 기본</b> 서버리스 → 함수 생성 → 편집기 <code class="n">Deploy</code> → 테스트 이벤트 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a><a href="#" class="xref" data-go="s-aws-console-editor">5장</a><a href="#" class="xref" data-go="s-aws-test-event">6장</a></li><li><b>이벤트 처리</b> JSON에서 키 추출, 한글 응답 <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><b>VS Code 연결</b> IAM 액세스 키 → Toolkit 로그인 → 리전 → 런타임 일치 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a><a href="#" class="xref" data-go="s-aws-toolkit-login">10장</a><a href="#" class="xref" data-go="s-aws-region-setup">11장</a><a href="#" class="xref" data-go="s-aws-vscode-upload">12장</a></li><li><b>S3</b> 프라이빗 버킷 → 트리거 → 실행 역할 권한 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a><a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a><a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li><b>업로드 서비스</b> presigned URL을 발급하는 Lambda <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li><b>웹 연결</b> HTML 페이지 → API Gateway → CORS <a href="#" class="xref" data-go="s-aws-upload-html">23장</a><a href="#" class="xref" data-go="s-aws-api-gateway">24장</a><a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li><b>EC2·ECR·ECS 배포</b> CLI·ECR 로그인 → minimal·PostgreSQL → Fargate·ECS Exec <a href="#" class="xref" data-go="s-aws-ec2-cli-ecr">34장</a><a href="#" class="xref" data-go="s-aws-ecs-exec-detail">40장</a><a href="#" class="xref" data-go="s-aws-ecs-postgres">41장</a></li><li><b>k3s 입문·운영</b> Docker 정지 → k3s 설치 → scale·YAML·patch → config.yaml·Traefik 해제 <a href="#" class="xref" data-go="s-aws-k8s-overview-install">43장</a><a href="#" class="xref" data-go="s-aws-k3s-scale-svc">47장</a><a href="#" class="xref" data-go="s-aws-k3s-yaml-patch">48장</a><a href="#" class="xref" data-go="s-aws-k3s-nodeport-traefik">49장</a></li><li><b>k3s 파드 구축</b> Debian nginx 수정 → Rocky 9 minimal(SSH·vsftpd·Apache) → MySQL(set env) <a href="#" class="xref" data-go="s-aws-k3s-debian-nginx">50장</a><a href="#" class="xref" data-go="s-aws-k3s-rocky-ssh">51장</a><a href="#" class="xref" data-go="s-aws-k3s-rocky-ftp-apache">52장</a><a href="#" class="xref" data-go="s-aws-k3s-mysql-pod">53장</a></li><li><b>DynamoDB + Lambda</b> <code class="n">TABLE_NAME</code>·IAM → PartiQL → <code class="n">{proxy+}</code>·zip 배포 → 바이너리 업로드(<code class="n">PutItem</code>)·Timeout·WebP <a href="#" class="xref" data-go="s-aws-dynamo-lambda-setup">26장</a><a href="#" class="xref" data-go="s-aws-lambda-fastapi-zip">30장</a><a href="#" class="xref" data-go="s-aws-dynamo-binary-upload">32장</a><a href="#" class="xref" data-go="s-aws-lambda-timeout-svg-webp">33장</a></li><li><b>k3s 멀티노드·NFS·고급</b> 마스터+워커 조인 → NFS(<code class="n">PV</code>·<code class="n">PVC</code>) → Headless DNS·Label/Selector → ECR Secret <a href="#" class="xref" data-go="s-aws-k3s-master-worker-join">62장</a><a href="#" class="xref" data-go="s-aws-k3s-pv-pvc">66장</a><a href="#" class="xref" data-go="s-aws-k3s-headless-dns">59장</a><a href="#" class="xref" data-go="s-aws-k3s-ecr-secret-debug">60장</a></li></ol></div><div class="cs cs-why"><p class="cs-h">왜 그렇게 하나</p><ul><li>Lambda는 서버리스 — 이벤트(JSON)를 <code class="n">lambda_handler(event, context)</code>가 받아 <code class="n">statusCode</code>·<code class="n">body</code>로 응답한다 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a></li><li>코드를 고치면 <code class="n">Deploy</code>해야 반영된다 — <code class="n">Ctrl+S</code>는 편집기 저장일 뿐이다 <a href="#" class="xref" data-go="s-aws-console-editor">5장</a></li><li>presigned URL은 만료 시간이 있는 주소 — 접근 가능 기간을 제한하는 보안 장치다 <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li>S3 버킷은 기본이 프라이빗 — 퍼블릭 액세스 차단을 풀지 않는다 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a></li><li>권한은 최소로 — <code class="n">FullAccess</code>는 모든 버킷에 접근할 수 있다 <a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li>minimal 이미지는 <code class="n">microdnf</code>만 사용 — <code class="n">dnf</code> 설치 시 이미지가 GB로 커져 ECS 비용 증가 <a href="#" class="xref" data-go="s-aws-minimal-container">36장</a></li><li>Fargate는 task 재시작마다 IP가 바뀌고 임시 스토리지가 초기화됨 — 영속 데이터는 EFS·RDS, 주소는 네임스페이스 <a href="#" class="xref" data-go="s-aws-ecs-mysql-volatile">38장</a><a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">39장</a></li></ul></div><div class="cs cs-trap"><p class="cs-h">자주 막히는 곳</p><ul><li>입력·출력에 같은 버킷을 쓰면 업로드가 함수를 다시 호출한다 — 재귀 호출로 요금이 끝없이 늘어난다 <a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a></li><li>액세스 키는 한 번만 표시된다 — GitHub에 올리지 않고 유출이 의심되면 그 키만 폐기 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a></li><li>연결 직후 리전이 <code class="n">us-east-1</code>이라 서울 함수가 안 보인다 — 두 곳을 서울로 바꾼다 <a href="#" class="xref" data-go="s-aws-region-setup">11장</a></li><li>CORS는 S3·Lambda·API Gateway 세 곳에서 맞추고 <code class="n">file_name</code>·<code class="n">PUT</code>·<code class="n">Content-Type</code>이 일치해야 한다 <a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li>한글이 <code class="n">\uXXXX</code>로 나오면 <code class="n">json.dumps</code>에 <code class="n">ensure_ascii=False</code> <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><code class="n">put_object</code> 인자는 대문자 <code class="n">Bucket</code>·<code class="n">Key</code>이고, 폴더는 Key 끝에 <code class="n">/</code>를 붙인다 <a href="#" class="xref" data-go="s-aws-boto3-client">21장</a></li><li>실행 중 컨테이너 포트 추가는 <code class="n">docker stop</code> 후 <code class="n">systemctl stop docker</code> 상태에서 <code class="n">hostconfig.json</code> 수정 <a href="#" class="xref" data-go="s-aws-minimal-container">36장</a></li><li>EC2를 중지해도 EBS·탄력적 IP 과금은 유지 — 볼륨을 삭제해야 과금 멈춤 <a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">39장</a></li><li><code class="n">docker commit</code>은 볼륨 마운트 데이터를 포함하지 않음 — 설정을 이미지에 넣으려면 <code class="n">Dockerfile</code>의 <code class="n">COPY</code> 사용 <a href="#" class="xref" data-go="s-aws-ecs-postgres">41장</a></li><li>k3s에서 <code class="n">NodePort</code>만 열면 외부 80 접속이 안 됨 — 내장 <code class="n">Traefik Ingress</code> 적용 + <code class="n">iptables</code> 정리·재시작 <a href="#" class="xref" data-go="s-aws-k3s-ingress-iptables">46장</a></li><li><code class="n">scale --replicas=0</code>으로 deploy를 끄면 파드 안 설정이 초기화됨 — 평소엔 <code class="n">svc</code>만 다룸 <a href="#" class="xref" data-go="s-aws-k3s-scale-svc">47장</a></li><li>k3s가 80/443을 Traefik으로 기본 점유 — 80을 직접 열려면 <code class="n">/etc/rancher/k3s/config.yaml</code>에 <code class="n">disable: - traefik</code> 필수 <a href="#" class="xref" data-go="s-aws-k3s-nodeport-traefik">49장</a></li><li><code class="n">delete deploy</code>해도 <code class="n">svc</code>는 남아 쓰레기 포트(공격 대상)가 됨 — <code class="n">delete svc</code>까지 함께 정리 <a href="#" class="xref" data-go="s-aws-k3s-debian-nginx">50장</a></li><li>MySQL 파드는 <code class="n">MYSQL_ROOT_PASSWORD</code> 없으면 <code class="n">0/1 Error</code>(exec 불가) — <code class="n">kubectl set env</code>로 해결 <a href="#" class="xref" data-go="s-aws-k3s-mysql-pod">53장</a></li><li>DynamoDB PartiQL은 <code class="n">LIMIT</code> 절이 없음 — <code class="n">Limit</code> 인자 + <code class="n">NextToken</code> 반복(1MB 페이징), <code class="n">Decimal</code> 직렬화 주의 <a href="#" class="xref" data-go="s-aws-dynamo-select">27장</a><a href="#" class="xref" data-go="s-aws-dynamo-all-limit">28장</a></li><li>Lambda zip 패키징 시 <code class="n">--platform manylinux2014_x86_64</code>로 Linux wheel 설치 + <code class="n">Mangum(..., api_gateway_base_path)</code> 일치 필수 <a href="#" class="xref" data-go="s-aws-lambda-fastapi-zip">30장</a><a href="#" class="xref" data-go="s-aws-lambda-403-404-500">31장</a></li></ul></div></div>
   </header>
 
   <!-- 1 -->
-<nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-aws-part1"><b>1부</b> Lambda 기본</a><ol><li><a href="#" data-go="s-aws-lambda-overview"><i>1</i>Lambda 개요 — 서버리스와 과금</a></li><li><a href="#" data-go="s-aws-create-function"><i>2</i>함수 생성 — 이름·런타임·권한</a></li><li><a href="#" data-go="s-aws-stateful-stateless"><i>3</i>사용자 지정 설정 — 스테이트풀·스테이트리스</a></li><li><a href="#" data-go="s-aws-advanced-settings"><i>4</i>추가 설정 8항목 — 모두 기본값</a></li><li><a href="#" data-go="s-aws-console-editor"><i>5</i>콘솔 코드 편집기와 Deploy</a></li><li><a href="#" data-go="s-aws-test-event"><i>6</i>테스트 이벤트로 실행</a></li><li><a href="#" data-go="s-aws-event-handling"><i>7</i>이벤트 처리 — 키 추출·한글 응답</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part2"><b>2부</b> VS Code로 Lambda 개발</a><ol><li><a href="#" data-go="s-aws-toolkit-cli"><i>8</i>VS Code 준비 — Toolkit·AWS CLI</a></li><li><a href="#" data-go="s-aws-iam-access-key"><i>9</i>IAM 액세스 키 발급</a></li><li><a href="#" data-go="s-aws-toolkit-login"><i>10</i>Toolkit 로그인 — IAM 자격 증명</a></li><li><a href="#" data-go="s-aws-region-setup"><i>11</i>리전 설정과 리소스 확인</a></li><li><a href="#" data-go="s-aws-vscode-upload"><i>12</i>Lambda ↔ VS Code 연결·업로드</a></li><li><a href="#" data-go="s-aws-lambda-exception"><i>13</i>Lambda 예외 처리 — try·except·finally</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part3"><b>3부</b> 결합 실습 준비와 S3 기본</a><ol><li><a href="#" data-go="s-aws-lab-environment"><i>14</i>실습 환경 — Lambda·S3·API Gateway 결합</a></li><li><a href="#" data-go="s-aws-s3-overview"><i>15</i>S3 개요 — 거대 창고와 내구성</a></li><li><a href="#" data-go="s-aws-bucket-types"><i>16</i>버킷 유형 — 범용과 디렉터리</a></li><li><a href="#" data-go="s-aws-bucket-options"><i>17</i>버킷 만들기 옵션 — 이름부터 객체 잠금까지</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part4"><b>4부</b> S3와 Lambda 연동</a><ol><li><a href="#" data-go="s-aws-s3-trigger"><i>18</i>S3 트리거 — 버킷 이벤트로 Lambda 실행</a></li><li><a href="#" data-go="s-aws-iam-s3-policy"><i>19</i>권한 설정 — Lambda 실행 역할에 S3 정책</a></li><li><a href="#" data-go="s-aws-s3-console-upload"><i>20</i>콘솔에서 S3 폴더·파일 올리기와 삭제</a></li><li><a href="#" data-go="s-aws-boto3-client"><i>21</i>boto3 — 클라이언트 설정과 폴더 만들기</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part5"><b>5부</b> 업로드 서비스 완성</a><ol><li><a href="#" data-go="s-aws-presigned-url"><i>22</i>presigned URL 업로드 Lambda — fileup.py</a></li><li><a href="#" data-go="s-aws-upload-html"><i>23</i>HTML 업로드 페이지 — 클로드로 생성</a></li><li><a href="#" data-go="s-aws-api-gateway"><i>24</i>API Gateway 연결 — HTTP API</a></li><li><a href="#" data-go="s-aws-cors"><i>25</i>CORS 오류 해결 — S3·Lambda·API Gateway</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part6"><b>6부</b> EC2·ECR·ECS 배포와 운영</a><ol><li><a href="#" data-go="s-aws-ec2-cli-ecr"><i>26</i>EC2·AWS CLI·ECR 준비 — 액세스 키·로그인</a></li><li><a href="#" data-go="s-aws-sg-ports"><i>27</i>보안그룹 포트 개방 — 8080·9021·패시브 30000-30004</a></li><li><a href="#" data-go="s-aws-minimal-container"><i>28</i>Rocky 9 minimal 이미지·Tomcat·vsftpd·hostconfig.json</a></li><li><a href="#" data-go="s-aws-ecs-cluster-exec"><i>29</i>ECS 클러스터·ECR 푸시·Fargate·ECS Exec·SSH 포트</a></li><li><a href="#" data-go="s-aws-ecs-mysql-volatile"><i>30</i>MySQL Compose 배포·DBeaver·task 재시작과 데이터 휘발</a></li><li><a href="#" data-go="s-aws-ecs-concepts-compare"><i>31</i>ECS 구조·네임스페이스·Batch·ECS·Lambda 비교·EBS</a></li><li><a href="#" data-go="s-aws-ecs-exec-detail"><i>32</i>AWS CLI(서울)·ECR 로그인 오류와 ECS Exec 실습</a></li><li><a href="#" data-go="s-aws-ecs-postgres"><i>33</i>PostgreSQL 16 ECR 푸시(볼륨 주의)와 Fargate 실행</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part7"><b>7부</b> Kubernetes와 k3s 입문</a><ol><li><a href="#" data-go="s-aws-k8s-overview-install"><i>34</i>Kubernetes 개요·사양 비교와 k3s 설치(Docker 정지·swap·PATH)</a></li><li><a href="#" data-go="s-aws-kubectl-nodeport"><i>35</i>kubectl 기본·deployment·pod·NodePort 서비스</a></li><li><a href="#" data-go="s-aws-k3s-ingress-iptables"><i>36</i>k3s 외부 접속 — 단계별 도달 확인·Traefik Ingress·iptables</a></li><li><a href="#" data-go="s-aws-k8s-arch-nodes"><i>37</i>Docker↔K8S 개념 대응 · 노드 구성·비용 · 실습 아키텍처</a></li><li><a href="#" data-go="s-aws-k3s-scale-svc"><i>38</i>deploy 정지·가동(replicas) · 서비스 삭제·expose·404 구분</a></li><li><a href="#" data-go="s-aws-k3s-yaml-patch"><i>39</i>YAML 추출(-o yaml) · patch · 편집 · apply 반영</a></li><li><a href="#" data-go="s-aws-k3s-nodeport-traefik"><i>40</i>NodePort 범위 변경(config.yaml) · 80 직접 지정 · Traefik 비활성화</a></li><li><a href="#" data-go="s-aws-k3s-debian-nginx"><i>41</i>Debian 파드(nginx) 내부 수정 · apt · useradd -m · deploy 삭제 시 svc 정리</a></li><li><a href="#" data-go="s-aws-k3s-rocky-ssh"><i>42</i>Rocky 9 minimal 파드(-- sleep infinity) · SSH 8022 · patch 고정</a></li><li><a href="#" data-go="s-aws-k3s-rocky-ftp-apache"><i>43</i>같은 파드에 vsftpd(8021·패시브)·Apache(80) 추가 · YAML 블록 복사</a></li><li><a href="#" data-go="s-aws-k3s-mysql-pod"><i>44</i>MySQL 파드(set env) · ClusterIP vs NodePort 3306 · DBeaver</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part8"><b>8부</b> DynamoDB와 Lambda 연동</a><ol><li><a href="#" data-go="s-aws-dynamo-lambda-setup"><i>45</i>apink-db 생성 · CloudWatch 로그 인사이트 · 환경변수 TABLE_NAME · IAM 권한</a></li><li><a href="#" data-go="s-aws-dynamo-select"><i>46</i>PartiQL 한 건 조회(dy_select.py) · ? 바인딩 · TypeDeserializer·Decimal</a></li><li><a href="#" data-go="s-aws-dynamo-all-limit"><i>47</i>100개 조회(dy_all.py) · ** 언패킹 · PartiQL LIMIT 부재와 NextToken</a></li><li><a href="#" data-go="s-aws-apigw-proxy-search"><i>48</i>API Gateway {proxy+} 경로 · 정류장 검색(dy_api.py) · CORS 축소</a></li><li><a href="#" data-go="s-aws-lambda-fastapi-zip"><i>49</i>FastAPI + Mangum · Lambda zip 배포 패키지(pip --platform)</a></li><li><a href="#" data-go="s-aws-lambda-403-404-500"><i>50</i>403·404·500 오류 분리 · IAM 권한부여 해제 · base_path</a></li><li><a href="#" data-go="s-aws-dynamo-binary-upload"><i>51</i>이미지 바이너리 업로드 · PutItem AccessDenied 500 · 400KB 한도</a></li><li><a href="#" data-go="s-aws-lambda-timeout-svg-webp"><i>52</i>Lambda 제한시간(15분)·메모리(128~512MB)·6MB 한도 · SVG/WebP/WebM</a></li><li><a href="#" data-go="s-aws-k3s-master-worker-prep"><i>53</i>k3s 마스터·워커 준비(EC2 2대 · delete svc) · 클러스터·Service·Secret</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part9"><b>9부</b> k3s 멀티노드(Master·Worker)와 ConfigMap</a><ol><li><a href="#" data-go="s-aws-k3s-msa-criteria"><i>54</i>쿠버네티스 사용 4대 기준 · MSA 구성도(Kafka · Eureka)</a></li><li><a href="#" data-go="s-aws-k3s-master-worker-join"><i>55</i>마스터·워커 조인(node-token·k3s-agent) · 포트 6443·8472·10250</a></li><li><a href="#" data-go="s-aws-k3s-worker-ctr-nodeport"><i>56</i>워커 확인(ctr·crictl ps) · replicas=2 · 전용 네임스페이스(apink)</a></li><li><a href="#" data-go="s-aws-k3s-configmap-volume"><i>57</i>ConfigMap(nginx-html) 볼륨 마운트 · kubectl patch · YAML 탭 금지</a></li><li><a href="#" data-go="s-aws-k3s-nfs-server-mount"><i>58</i>NFS 서버·워커 마운트(2049·111) · 재연결(k3s-agent.service.env)</a></li><li><a href="#" data-go="s-aws-k3s-pv-pvc"><i>59</i>PV·PVC(RWX·Retain·Bound) · ConfigMap(nginx-cnf) · Deployment 마운트</a></li><li><a href="#" data-go="s-aws-k3s-nfs-ops-cleanup"><i>60</i>NFS 운영(rollout restart·백업·/etc 공유 금지) · 해제(umount·delete pv)</a></li><li><a href="#" data-go="s-aws-k3s-service-4types"><i>61</i>Service 4타입(ClusterIP·NodePort·LoadBalancer·ExternalName) · HPA</a></li><li><a href="#" data-go="s-aws-k3s-clusterip-lb"><i>62</i>ClusterIP(10.43.x.x) 로드밸런싱 · Endpoints 확인</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part10"><b>10부</b> k3s YAML·Headless·Label·ECR Secret</a><ol><li><a href="#" data-go="s-aws-k3s-yaml-resources-udp"><i>63</i>YAML 속성(apiVersion·spec·resources 100m/1Gi·targetPort) · UDP 4000</a></li><li><a href="#" data-go="s-aws-k3s-kubectl-ops-ctx"><i>64</i>kubectl(logs·describe·top·port-forward) · 기본 네임스페이스 변경</a></li><li><a href="#" data-go="s-aws-k3s-headless-dns"><i>65</i>Headless Service(clusterIP: None) · Pod DNS 접속</a></li><li><a href="#" data-go="s-aws-k3s-label-selector"><i>66</i>Label과 Selector(--show-labels·--selector·--overwrite·키-)</a></li><li><a href="#" data-go="s-aws-k3s-ecr-secret-debug"><i>67</i>ECR imagePullSecrets(12시간 토큰) · Endpoints &lt;none&gt; 디버깅</a></li></ol></li></ol></nav>
+<nav class="sn-map" aria-label="전체 목차"><ol class="sn-map-root"><li><a href="#" class="sn-map-p" data-go="s-aws-part1"><b>1부</b> Lambda 기본</a><ol><li><a href="#" data-go="s-aws-lambda-overview"><i>1</i>Lambda 개요 — 서버리스와 과금</a></li><li><a href="#" data-go="s-aws-create-function"><i>2</i>함수 생성 — 이름·런타임·권한</a></li><li><a href="#" data-go="s-aws-stateful-stateless"><i>3</i>사용자 지정 설정 — 스테이트풀·스테이트리스</a></li><li><a href="#" data-go="s-aws-advanced-settings"><i>4</i>추가 설정 8항목 — 모두 기본값</a></li><li><a href="#" data-go="s-aws-console-editor"><i>5</i>콘솔 코드 편집기와 Deploy</a></li><li><a href="#" data-go="s-aws-test-event"><i>6</i>테스트 이벤트로 실행</a></li><li><a href="#" data-go="s-aws-event-handling"><i>7</i>이벤트 처리 — 키 추출·한글 응답</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part2"><b>2부</b> VS Code로 Lambda 개발</a><ol><li><a href="#" data-go="s-aws-toolkit-cli"><i>8</i>VS Code 준비 — Toolkit·AWS CLI</a></li><li><a href="#" data-go="s-aws-iam-access-key"><i>9</i>IAM 액세스 키 발급</a></li><li><a href="#" data-go="s-aws-toolkit-login"><i>10</i>Toolkit 로그인 — IAM 자격 증명</a></li><li><a href="#" data-go="s-aws-region-setup"><i>11</i>리전 설정과 리소스 확인</a></li><li><a href="#" data-go="s-aws-vscode-upload"><i>12</i>Lambda ↔ VS Code 연결·업로드</a></li><li><a href="#" data-go="s-aws-lambda-exception"><i>13</i>Lambda 예외 처리 — try·except·finally</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part3"><b>3부</b> 결합 실습 준비와 S3 기본</a><ol><li><a href="#" data-go="s-aws-lab-environment"><i>14</i>실습 환경 — Lambda·S3·API Gateway 결합</a></li><li><a href="#" data-go="s-aws-s3-overview"><i>15</i>S3 개요 — 거대 창고와 내구성</a></li><li><a href="#" data-go="s-aws-bucket-types"><i>16</i>버킷 유형 — 범용과 디렉터리</a></li><li><a href="#" data-go="s-aws-bucket-options"><i>17</i>버킷 만들기 옵션 — 이름부터 객체 잠금까지</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part4"><b>4부</b> S3와 Lambda 연동</a><ol><li><a href="#" data-go="s-aws-s3-trigger"><i>18</i>S3 트리거 — 버킷 이벤트로 Lambda 실행</a></li><li><a href="#" data-go="s-aws-iam-s3-policy"><i>19</i>권한 설정 — Lambda 실행 역할에 S3 정책</a></li><li><a href="#" data-go="s-aws-s3-console-upload"><i>20</i>콘솔에서 S3 폴더·파일 올리기와 삭제</a></li><li><a href="#" data-go="s-aws-boto3-client"><i>21</i>boto3 — 클라이언트 설정과 폴더 만들기</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part5"><b>5부</b> API Gateway · 업로드 서비스 완성</a><ol><li><a href="#" data-go="s-aws-presigned-url"><i>22</i>presigned URL 업로드 Lambda — fileup.py</a></li><li><a href="#" data-go="s-aws-upload-html"><i>23</i>HTML 업로드 페이지 — 클로드로 생성</a></li><li><a href="#" data-go="s-aws-api-gateway"><i>24</i>API Gateway 연결 — HTTP API</a></li><li><a href="#" data-go="s-aws-cors"><i>25</i>CORS 오류 해결 — S3·Lambda·API Gateway</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part6"><b>6부</b> DynamoDB와 Lambda · FastAPI 배포</a><ol><li><a href="#" data-go="s-aws-dynamo-lambda-setup"><i>26</i>apink-db 생성 · CloudWatch 로그 인사이트 · 환경변수 TABLE_NAME · IAM 권한</a></li><li><a href="#" data-go="s-aws-dynamo-select"><i>27</i>PartiQL 한 건 조회(dy_select.py) · ? 바인딩 · TypeDeserializer·Decimal</a></li><li><a href="#" data-go="s-aws-dynamo-all-limit"><i>28</i>100개 조회(dy_all.py) · ** 언패킹 · PartiQL LIMIT 부재와 NextToken</a></li><li><a href="#" data-go="s-aws-apigw-proxy-search"><i>29</i>API Gateway {proxy+} 경로 · 정류장 검색(dy_api.py) · CORS 축소</a></li><li><a href="#" data-go="s-aws-lambda-fastapi-zip"><i>30</i>FastAPI + Mangum · Lambda zip 배포 패키지(pip --platform)</a></li><li><a href="#" data-go="s-aws-lambda-403-404-500"><i>31</i>403·404·500 오류 분리 · IAM 권한부여 해제 · base_path</a></li><li><a href="#" data-go="s-aws-dynamo-binary-upload"><i>32</i>이미지 바이너리 업로드 · PutItem AccessDenied 500 · 400KB 한도</a></li><li><a href="#" data-go="s-aws-lambda-timeout-svg-webp"><i>33</i>Lambda 제한시간(15분)·메모리(128~512MB)·6MB 한도 · SVG/WebP/WebM</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part7"><b>7부</b> EC2 · ECR · ECS 배포와 운영</a><ol><li><a href="#" data-go="s-aws-ec2-cli-ecr"><i>34</i>EC2·AWS CLI·ECR 준비 — 액세스 키·로그인</a></li><li><a href="#" data-go="s-aws-sg-ports"><i>35</i>보안그룹 포트 개방 — 8080·9021·패시브 30000-30004</a></li><li><a href="#" data-go="s-aws-minimal-container"><i>36</i>Rocky 9 minimal 이미지·Tomcat·vsftpd·hostconfig.json</a></li><li><a href="#" data-go="s-aws-ecs-cluster-exec"><i>37</i>ECS 클러스터·ECR 푸시·Fargate·ECS Exec·SSH 포트</a></li><li><a href="#" data-go="s-aws-ecs-mysql-volatile"><i>38</i>MySQL Compose 배포·DBeaver·task 재시작과 데이터 휘발</a></li><li><a href="#" data-go="s-aws-ecs-concepts-compare"><i>39</i>ECS 구조·네임스페이스·Batch·ECS·Lambda 비교·EBS</a></li><li><a href="#" data-go="s-aws-ecs-exec-detail"><i>40</i>AWS CLI(서울)·ECR 로그인 오류와 ECS Exec 실습</a></li><li><a href="#" data-go="s-aws-ecs-postgres"><i>41</i>PostgreSQL 16 ECR 푸시(볼륨 주의)와 Fargate 실행</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part8"><b>8부</b> Kubernetes · k3s 입문과 파드 구축</a><ol><li><a href="#" data-go="s-aws-k3s-msa-criteria"><i>42</i>쿠버네티스 사용 4대 기준 · MSA 구성도(Kafka · Eureka)</a></li><li><a href="#" data-go="s-aws-k8s-overview-install"><i>43</i>Kubernetes 개요·사양 비교와 k3s 설치(Docker 정지·swap·PATH)</a></li><li><a href="#" data-go="s-aws-k8s-arch-nodes"><i>44</i>Docker↔K8S 개념 대응 · 노드 구성·비용 · 실습 아키텍처</a></li><li><a href="#" data-go="s-aws-kubectl-nodeport"><i>45</i>kubectl 기본·deployment·pod·NodePort 서비스</a></li><li><a href="#" data-go="s-aws-k3s-ingress-iptables"><i>46</i>k3s 외부 접속 — 단계별 도달 확인·Traefik Ingress·iptables</a></li><li><a href="#" data-go="s-aws-k3s-scale-svc"><i>47</i>deploy 정지·가동(replicas) · 서비스 삭제·expose·404 구분</a></li><li><a href="#" data-go="s-aws-k3s-yaml-patch"><i>48</i>YAML 추출(-o yaml) · patch · 편집 · apply 반영</a></li><li><a href="#" data-go="s-aws-k3s-nodeport-traefik"><i>49</i>NodePort 범위 변경(config.yaml) · 80 직접 지정 · Traefik 비활성화</a></li><li><a href="#" data-go="s-aws-k3s-debian-nginx"><i>50</i>Debian 파드(nginx) 내부 수정 · apt · useradd -m · deploy 삭제 시 svc 정리</a></li><li><a href="#" data-go="s-aws-k3s-rocky-ssh"><i>51</i>Rocky 9 minimal 파드(-- sleep infinity) · SSH 8022 · patch 고정</a></li><li><a href="#" data-go="s-aws-k3s-rocky-ftp-apache"><i>52</i>같은 파드에 vsftpd(8021·패시브)·Apache(80) 추가 · YAML 블록 복사</a></li><li><a href="#" data-go="s-aws-k3s-mysql-pod"><i>53</i>MySQL 파드(set env) · ClusterIP vs NodePort 3306 · DBeaver</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part9"><b>9부</b> k3s 핵심 리소스 · Service · Label · 디버깅</a><ol><li><a href="#" data-go="s-aws-k3s-yaml-resources-udp"><i>54</i>YAML 속성(apiVersion·spec·resources 100m/1Gi·targetPort) · UDP 4000</a></li><li><a href="#" data-go="s-aws-k3s-kubectl-ops-ctx"><i>55</i>kubectl(logs·describe·top·port-forward) · 기본 네임스페이스 변경</a></li><li><a href="#" data-go="s-aws-k3s-label-selector"><i>56</i>Label과 Selector(--show-labels·--selector·--overwrite·키-)</a></li><li><a href="#" data-go="s-aws-k3s-service-4types"><i>57</i>Service 4타입(ClusterIP·NodePort·LoadBalancer·ExternalName) · HPA</a></li><li><a href="#" data-go="s-aws-k3s-clusterip-lb"><i>58</i>ClusterIP(10.43.x.x) 로드밸런싱 · Endpoints 확인</a></li><li><a href="#" data-go="s-aws-k3s-headless-dns"><i>59</i>Headless Service(clusterIP: None) · Pod DNS 접속</a></li><li><a href="#" data-go="s-aws-k3s-ecr-secret-debug"><i>60</i>ECR imagePullSecrets(12시간 토큰) · Endpoints &lt;none&gt; 디버깅</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part10"><b>10부</b> k3s 멀티노드(Master·Worker) · ConfigMap · NFS</a><ol><li><a href="#" data-go="s-aws-k3s-master-worker-prep"><i>61</i>k3s 마스터·워커 준비(EC2 2대 · delete svc) · 클러스터·Service·Secret</a></li><li><a href="#" data-go="s-aws-k3s-master-worker-join"><i>62</i>마스터·워커 조인(node-token·k3s-agent) · 포트 6443·8472·10250</a></li><li><a href="#" data-go="s-aws-k3s-worker-ctr-nodeport"><i>63</i>워커 확인(ctr·crictl ps) · replicas=2 · 전용 네임스페이스(apink)</a></li><li><a href="#" data-go="s-aws-k3s-configmap-volume"><i>64</i>ConfigMap(nginx-html) 볼륨 마운트 · kubectl patch · YAML 탭 금지</a></li><li><a href="#" data-go="s-aws-k3s-nfs-server-mount"><i>65</i>NFS 서버·워커 마운트(2049·111) · 재연결(k3s-agent.service.env)</a></li><li><a href="#" data-go="s-aws-k3s-pv-pvc"><i>66</i>PV·PVC(RWX·Retain·Bound) · ConfigMap(nginx-cnf) · Deployment 마운트</a></li><li><a href="#" data-go="s-aws-k3s-nfs-ops-cleanup"><i>67</i>NFS 운영(rollout restart·백업·/etc 공유 금지) · 해제(umount·delete pv)</a></li></ol></li></ol></nav>
 <div class="sn-part" id="s-aws-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">Lambda 기본</p></div>
+
 <section class="sec" id="s-aws-lambda-overview">
     <h2>Lambda 개요 — 서버리스와 과금</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 코드만 올리고 이벤트로 실행하는 서버리스</p><div class="dg-flow"><div class="dg-node"><h4>① 함수 작성</h4><p class="sub">Python · lambda_handler</p></div><div class="dg-arrow">Deploy</div><div class="dg-node key"><h4>② 이벤트 전달</h4><p class="sub">JSON · 테스트 이벤트</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 실행</h4><p class="sub">AWS가 관리하는 서버</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 응답·과금</h4><p class="sub">statusCode 200 · 요청 수·실행 시간</p></div></div><p class="dg-foot">서버를 만들지 않고 함수만 올려 실행 — 콘솔 첫 화면의 <strong>서버리스 컴퓨팅</strong> 문구가 이 뜻. 함수 생성·Deploy는 과금 없음, 호출부터 요청 수·실행 시간 기준으로 과금</p></div>
@@ -41,6 +42,8 @@
 
     <ul class="facts"><li><strong>관련 파일</strong><div>API 개념과 HTTP 메서드·JSON 응답 형식: <a href="#" class="xref" data-open="fastapi|s-fastapi-api-concept">FastAPI 1·2장</a> / Lambda가 받는 이벤트 JSON과 API 호출의 관계: 이 파일 <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></div></li><li><strong>다음 흐름</strong><div>S3 버킷·presigned URL·API Gateway 결합 실습: 이 파일 <a href="#" class="xref" data-go="s-aws-lambda-exception">13~25장</a></div></li></ul>
   </section>
+
+
 <section class="sec" id="s-aws-create-function">
     <h2>함수 생성 — 이름·런타임·권한</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 세 칸만 정하면 함수 생성 완료</p><div class="dg-flow"><div class="dg-node"><h4>① 함수 이름</h4><p class="sub">mz-apink</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 런타임</h4><p class="sub">Python 3.15</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 권한</h4><p class="sub">기본 실행 역할 자동 생성</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 생성</h4><p class="sub">Create Event Function</p></div></div><p class="dg-foot">이 화면의 설정을 모르고 고르면 이후 연결·테스트에서 문제가 계속 이어짐 — 세 칸의 의미를 알고 기본값대로 진행</p></div>
@@ -56,6 +59,8 @@
 
     <div class="dg-bar warn">함수 생성 3칸 — 이름은 <b>1~64자·리전 내 고유·공백 불가</b>(영문 대소문자·숫자·하이픈·밑줄), 런타임은 콘솔 편집기가 지원하는 <b>Node.js·Python·Ruby</b> 중 배운 언어, 권한은 <b>기본 실행 역할</b> 그대로. 런타임을 PC 버전과 다르게 만들면 VS Code 연결에서 막힘</div>
   </section>
+
+
 <section class="sec" id="s-aws-stateful-stateless">
     <h2>사용자 지정 설정 — 스테이트풀·스테이트리스</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 이전 요청을 기억하는 앱 vs 매 요청에 전부 담는 앱</p><div class="dg-flow"><div class="dg-node"><h4>스테이트풀 APP</h4><p class="sub">서버·저장소가 통신 내용을 기억</p><ul><li>장바구니 · 최근 본 상품</li><li>로그인 세션 · 채팅 · 게임</li></ul></div><div class="dg-arrow">구분</div><div class="dg-node key"><h4>스테이트리스 APP</h4><p class="sub">요청마다 모든 정보를 함께 전달</p><ul><li>REST API</li><li>Lambda 기본 동작</li></ul></div></div><p class="dg-foot">Lambda 기본 동작은 스테이트리스 — 세션처럼 이전 요청을 기억해야 하는 앱만 <strong>지속적인 실행</strong> 토글을 켬</p></div>
@@ -79,6 +84,8 @@
     <div class="dg-bar warn">스테이트풀 vs 스테이트리스 — 스테이트풀은 서버가 <b>이전 요청을 기억</b>(세션·장바구니·채팅·게임), 스테이트리스는 <b>요청마다 모든 정보를 전달</b>(REST API·Lambda 기본). 토글은 기본값이 “끔”이고, 켜면 상태 관리가 붙어 운영이 복잡해짐</div>
 
   </section>
+
+
 <section class="sec" id="s-aws-advanced-settings">
     <h2>추가 설정 8항목 — 모두 기본값</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 손대지 않고 넘어가는 네 묶음</p><div class="dg-flow"><div class="dg-node"><h4>일반</h4><p class="sub">ARM64 · 사용자 지정 실행 역할</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>네트워킹</h4><p class="sub">함수 URL · 테넌트 격리 · VPC</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>보안·거버넌스</h4><p class="sub">코드 서명 · KMS 암호화</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>태그</h4><p class="sub">비용·소유 구분용</p></div></div><p class="dg-foot">여기서 세팅하면 Lambda 쪽에 문제가 생기고 엉뚱한 곳까지 영향을 주므로, 실제 설정은 그 설정을 맡는 별도 서비스에서 다룸</p></div>
@@ -104,6 +111,8 @@
 
     <div class="dg-bar warn">추가 설정 8항목 — ARM64·사용자 지정 실행 역할·함수 URL·테넌트 격리 모드·VPC·코드 서명·KMS 암호화·태그는 이번 실습에서 <b>모두 기본값</b>. 여기서 미리 세팅하면 Lambda 동작이 꼬이고 원인 찾기도 어려워짐 — VPC·KMS·코드 서명은 그 서비스를 실제로 다룰 때 설정</div>
   </section>
+
+
 <section class="sec" id="s-aws-console-editor">
     <h2>콘솔 코드 편집기와 Deploy</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 고치고, 올리고, 테스트</p><div class="dg-flow"><div class="dg-node"><h4>① 코드 수정</h4><p class="sub">lambda_handler 안</p></div><div class="dg-arrow">Ctrl+S</div><div class="dg-node key"><h4>② Deploy</h4><p class="sub">Ctrl+Shift+U · 업로드</p></div><div class="dg-arrow">녹색 배너</div><div class="dg-node"><h4>③ Test</h4><p class="sub">Ctrl+Shift+I</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 결과 확인</h4><p class="sub">200 · Function Logs</p></div></div><p class="dg-foot">저장(<code>Ctrl+S</code>)은 편집기 안의 저장일 뿐 — Lambda에 반영하는 것은 <strong>Deploy</strong>. Deploy 뒤 녹색 배너가 뜨면 그때부터 Test가 새 코드로 실행됨</p></div>
@@ -156,6 +165,8 @@ def lambda_handler(event, context):                <span class="c"># 필수 함�
 
     <div class="dg-bar warn">Deploy 필수 — <code>Ctrl+S</code>는 편집기 저장, Lambda 반영은 <b>Deploy(<code>Ctrl+Shift+U</code>)</b>. 녹색 배너가 반영 완료 신호이고, Undeployed Changes 상태의 Test는 이전 코드 결과. 코드를 고쳐도 Deploy하지 않으면 S3·이벤트 연결에서 “왜 반응이 없나”의 원인이 됨</div>
   </section>
+
+
 <section class="sec" id="s-aws-test-event">
     <h2>테스트 이벤트로 실행</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 이벤트를 만들어 함수에 던지기</p><div class="dg-flow"><div class="dg-node"><h4>① Test 클릭</h4><p class="sub">Select test event</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② Create new test event</h4><p class="sub">오른쪽 패널 열림</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 이름·JSON 입력</h4><p class="sub">Event-apink · Private</p></div><div class="dg-arrow">Save</div><div class="dg-node accent"><h4>④ 실행 결과</h4><p class="sub">Status: Succeeded · 200</p></div></div><p class="dg-foot">함수는 이벤트가 있어야 실행 — 프론트엔드가 없을 때는 테스트 이벤트로 JSON을 직접 만들어 호출</p></div>
@@ -194,6 +205,8 @@ def lambda_handler(event, context):                <span class="c"># 필수 함�
 
     <div class="dg-bar warn">테스트 이벤트 — <b>Private</b>·<b>Synchronous</b> 기본값으로 JSON을 넣어 실행. Private은 콘솔·작성자만 쓰는 설정이라 그대로 두고, Shareable은 IAM 권한 설정이 더 필요. 화면에서 저장은 <code>Ctrl+S</code>가 아니라 <b>Save</b> 버튼</div>
   </section>
+
+
 <section class="sec" id="s-aws-event-handling">
     <h2>이벤트 처리 — 키 추출·한글 응답</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 받은 JSON에서 값 꺼내 메시지로 응답</p><div class="dg-flow"><div class="dg-node"><h4>① event 도착</h4><p class="sub">프론트엔드가 보낸 JSON</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 값 추출</h4><p class="sub">event.get(키, 기본값)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 메시지 조립</h4><p class="sub">f-string</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 응답 반환</h4><p class="sub">statusCode · headers · body</p></div></div><p class="dg-foot">Lambda가 이벤트 JSON을 받는 것은 <strong>API 호출</strong>을 받는 것과 같은 구조 — 요청 값이 <code>event</code>로 들어오고 반환 dict가 응답이 됨</p></div>
@@ -260,7 +273,10 @@ def lambda_handler(event, context):
     <div class="dg-bar warn">이벤트 = API 호출 — Lambda가 받는 <code>event</code>는 클라이언트가 보낸 JSON 그대로라, <code>event.get(키, 기본값)</code>으로 꺼내고 반환 dict의 <code>statusCode</code>·<code>body</code>가 응답이 됨. 문자열과 이벤트를 <code>+</code>로 이으면 <code>str</code> 타입 에러 — 쉼표로 연결</div>
     <div class="dg-bar warn">한글 응답 — <code>\uXXXX</code> 표기의 원인은 <code>json.dumps</code> 기본값 <code>ensure_ascii=True</code>. <code>charset=utf-8</code> 헤더로는 바뀌지 않고, <code>ensure_ascii=False</code>로만 한글이 그대로 나감. <code>Access-Control-Allow-Origin: *</code>는 보안상 빼고 필요할 때 별도 설정</div>
   </section>
+
+
 <div class="sn-part" id="s-aws-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">VS Code로 Lambda 개발</p></div>
+
 <section class="sec" id="s-aws-toolkit-cli">
     <h2>VS Code 준비 — Toolkit·AWS CLI</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 키를 만들고, 도구를 깔고, 로그인</p><div class="dg-flow"><div class="dg-node key"><h4>① IAM 액세스 키</h4><p class="sub">access key · secret key</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② AWS Toolkit 설치</h4><p class="sub">VS Code Extensions</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ IAM credentials 로그인</h4><p class="sub">프로필 apink</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 리전 맞추기</h4><p class="sub">Explorer · CloudFormation</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 런타임 맞추기</h4><p class="sub">PC Python = Lambda</p></div></div><p class="dg-foot">목적은 VS Code에서 작성한 코드를 Lambda에 바로 반영하는 것 — 순서를 바꾸면 로그인·연결 단계에서 막힘</p></div>
@@ -306,6 +322,8 @@ irm https://awscli.amazonaws.com/v2/install.ps1 | iex</code></pre><button class=
 
     <div class="dg-bar warn">CLI 확인·설치 — <code>aws --version</code>으로 버전이 떠야 연결 준비 완료. 설치 명령은 <b>리눅스용(<code>install.sh</code>·<code>bash</code>)과 Windows용(<code>install.ps1</code>·<code>iex</code>)</b>을 구분 — Windows cmd에 리눅스용을 붙여 넣으면 설치되지 않음</div>
   </section>
+
+
 <section class="sec" id="s-aws-iam-access-key">
     <h2>IAM 액세스 키 발급</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — VS Code가 쓸 열쇠 만들기</p><div class="dg-flow"><div class="dg-node"><h4>① IAM &gt; 사용자</h4><p class="sub">admin 선택</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 액세스 키 만들기</h4><p class="sub">보안 자격 증명 탭</p></div><div class="dg-arrow">CLI</div><div class="dg-node"><h4>③ 사용 사례 선택</h4><p class="sub">Command Line Interface</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 키 2개 복사</h4><p class="sub">한 번만 표시 · 메모장</p></div></div><p class="dg-foot">이 키를 VS Code에 저장해야 VS Code ↔ Lambda 연결이 됨 — 액세스 키는 비밀번호와 같은 값이라 어디에도 올리지 않음</p></div>
@@ -337,6 +355,8 @@ irm https://awscli.amazonaws.com/v2/install.ps1 | iex</code></pre><button class=
 
     <div class="dg-bar warn">액세스 키 보안 — 키는 <b>한 번만 표시</b>되고 비밀번호와 같은 값이라 GitHub·메모·공유 문서에 올리지 않음. 유출이 의심되면 <b>그 키만 폐기</b>. 가능하면 장기 액세스 키 대신 단기(임시) 자격 증명 사용</div>
   </section>
+
+
 <section class="sec" id="s-aws-toolkit-login">
     <h2>Toolkit 로그인 — IAM 자격 증명</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 세 번째 로그인 방식을 고르는 이유</p><div class="dg-flow"><div class="dg-node"><h4>① AWS 아이콘</h4><p class="sub">좌측 패널</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② Add New Connection</h4><p class="sub">AWS Login</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ IAM credentials</h4><p class="sub">세 번째 방식</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 프로필·키 입력</h4><p class="sub">apink · access · secret</p></div></div><p class="dg-foot">로그인 방식 3가지 중 세 번째 <strong>IAM credentials</strong>가 액세스 키를 쓰는 방식 — <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a>에서 만든 키를 여기에 넣음</p></div>
@@ -367,6 +387,8 @@ irm https://awscli.amazonaws.com/v2/install.ps1 | iex</code></pre><button class=
 
     <div class="dg-bar warn">Toolkit 로그인 — 세 번째 방식 <b>IAM credentials</b>에 액세스 키·비밀 키를 넣고, 하단 <code>AWS: profile:apink</code> 표시로 연결 확인. 키가 맞는데도 실패하면 다른 프로그램(예: Docker) 충돌·CLI 미설치·프로필 이름 중복을 확인</div>
   </section>
+
+
 <section class="sec" id="s-aws-region-setup">
     <h2>리전 설정과 리소스 확인</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 세 곳의 리전을 서울로 맞추기</p><div class="dg-flow"><div class="dg-node"><h4>① Explorer</h4><p class="sub">Show or Hide Regions</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② Seoul만 체크</h4><p class="sub">ap-northeast-2</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ CloudFormation</h4><p class="sub">패널 리전 변경</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ Lambda 목록</h4><p class="sub">mz-apink 확인</p></div></div><p class="dg-foot">연결 직후 Toolkit의 기본 리전은 <strong>US East (N. Virginia, <code>us-east-1</code>)</strong> — 함수를 만든 서울 리전으로 바꿔야 목록에 보임</p></div>
@@ -401,6 +423,8 @@ irm https://awscli.amazonaws.com/v2/install.ps1 | iex</code></pre><button class=
 
     <div class="dg-bar warn">리전 — 연결 직후 기본값은 <code>us-east-1</code>이라 서울에서 만든 함수가 안 보임. Explorer(<code>ap-northeast-2</code>)와 <b>CloudFormation 패널 둘 다</b> 서울로 바꾸고 Lambda 목록에서 함수를 확인. AWS·GCP 모두 내가 만든 리전은 항상 기억</div>
   </section>
+
+
 <section class="sec" id="s-aws-vscode-upload">
     <h2>Lambda ↔ VS Code 연결·업로드</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 런타임을 맞춰야 연결되는 구조</p><div class="dg-flow"><div class="dg-node"><h4>① 런타임 일치</h4><p class="sub">PC Python = Lambda 3.15</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② Open in Visual Studio Code</h4><p class="sub">콘솔 코드 영역</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ M 아이콘</h4><p class="sub">연결된 함수 표시</p></div><div class="dg-arrow">저장</div><div class="dg-node accent"><h4>④ 저장 = 업로드</h4><p class="sub">콘솔에서 Test</p></div></div><p class="dg-foot">VS Code는 코드 작성·업로드, <b>Test는 콘솔</b>에서 — 저장하는 순간 Lambda에 올라감(Deploy와 같은 효과)</p></div>
@@ -439,6 +463,8 @@ irm https://awscli.amazonaws.com/v2/install.ps1 | iex</code></pre><button class=
 
     <ul class="facts"><li><strong>관련 파일</strong><div>VS Code 원격 Jupyter 서버 연결과 편집기 사용: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-vscode-jupyter">PySpark 6장</a> / 이 창에서 boto3로 S3 폴더·presigned URL 함수 작성: 이 파일 <a href="#" class="xref" data-go="s-aws-boto3-client">21·22장</a> / Lambda 핸들러 안에서 확인하는 파이썬 기초·lambda 식: <a href="#" class="xref" data-open="python|s-python-py-basics">Python 7·8장</a></div></li></ul>
   </section>
+
+
 <section class="sec" id="s-aws-lambda-exception">
     <h2>Lambda 예외 처리 — try·except·finally</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 정상·예외를 나눠 에러 위치를 드러내기</p><div class="dg-flow"><div class="dg-node"><h4>① test.py 작성</h4><p class="sub">lambda_handler 안</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② try / except</h4><p class="sub">200 · 500</p></div><div class="dg-arrow">Deploy</div><div class="dg-node"><h4>③ 핸들러 변경</h4><p class="sub">test.lambda_handler</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 테스트 결과</h4><p class="sub">state 200 또는 500</p></div></div><p class="dg-foot">서버·통신 작업에서 가장 많이 쓰는 구문 — 어디서 막혔는지(Gateway·방화벽 등)를 에러로 드러내는 수단이고, 500이 나오면 일단 서버 쪽 문제로 좁혀 봄</p></div>
@@ -501,7 +527,10 @@ print(c)</code></pre><button class="copy" type="button" aria-label="코드 복�
     <h3 id="s-aws-lambda-exception-h4">새 파일을 만들면 핸들러 변경</h3>
     <p><code>test.py</code>를 만들었으면 런타임 설정의 핸들러를 <code>test.lambda_handler</code>로 바꿔야 실행 — 바꾸지 않으면 이전 파일만 계속 실행. 핸들러 형식과 변경 순서는 <a href="#" class="xref" data-go="s-aws-console-editor">5장</a>, 이후 <code>fileup.py</code>를 만들 때도 같은 절차.</p>
   </section>
+
+
 <div class="sn-part" id="s-aws-part3"><p class="sn-part-no">3부</p><p class="sn-part-t">결합 실습 준비와 S3 기본</p></div>
+
 <section class="sec" id="s-aws-lab-environment">
     <h2>실습 환경 — Lambda·S3·API Gateway 결합</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 함수 하나에서 파일 업로드 페이지까지</p><div class="dg-flow"><div class="dg-node"><h4>① 예외 처리</h4><p class="sub">try·except·finally</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② S3 버킷</h4><p class="sub">mz-apink-s3-…</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ presigned URL</h4><p class="sub">boto3 · PUT · 300초</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ HTML 페이지</h4><p class="sub">Live Server 5500</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ API Gateway</h4><p class="sub">HTTP API · CORS</p></div></div><p class="dg-foot">Lambda(Python) + S3 + API Gateway를 결합해 <strong>파일 업로드 페이지</strong>를 완성하는 흐름 — 브라우저가 API Gateway를 거쳐 Lambda에서 받은 presigned URL로 S3에 파일을 직접 올리는 구조</p></div>
@@ -541,6 +570,8 @@ E2 server =&gt; 50GB =&gt; 무한(이미지, 문서(pdf), pptx, 동영상)
 디렉토리(s3 express): AI / ML 학습(pytorch), real-time Analytic</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
     <ul class="facts"><li><strong>관련 파일</strong><div>서버에서 직접 정적 파일을 내보내는 방식과 웹 루트: <a href="#" class="xref" data-open="nginx|s-nginx-nginx-install">Nginx 1·2장</a> / API 개념·HTTP 메서드·JSON 응답: <a href="#" class="xref" data-open="fastapi|s-fastapi-api-concept">FastAPI 1·2장</a></div></li></ul>
   </section>
+
+
 <section class="sec" id="s-aws-s3-overview">
     <h2>S3 개요 — 거대 창고와 내구성</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 서버 용량을 넘긴 파일을 창고로</p><div class="dg-flow"><div class="dg-node"><h4>① EC2 50GB</h4><p class="sub">업로드 파일이 계속 쌓임</p></div><div class="dg-arrow">용량 부족</div><div class="dg-node key"><h4>② S3로 이전</h4><p class="sub">이미지·문서·동영상</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 버킷</h4><p class="sub">폴더별 저장 · 기본 프라이빗</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ Lambda 결합</h4><p class="sub">업로드·이벤트 처리</p></div></div><p class="dg-foot">S3 = Simple Storage Service — 콘솔 <strong>S3 → 버킷</strong>, 버킷은 파일을 담는 <strong>거대 창고</strong>. 구글의 같은 서비스는 <strong>GCS(Google Cloud Storage)</strong></p></div>
@@ -558,6 +589,8 @@ E2 server =&gt; 50GB =&gt; 무한(이미지, 문서(pdf), pptx, 동영상)
     <div class="dg-bar warn">내구성과 가용성 — S3 Standard 내구성은 <b>99.999999999%</b>(9가 11개, 11 nines), 가용성 설계 목표는 <b>99.99%</b>. 내구성은 저장한 데이터가 사라지지 않을 확률, 가용성은 서비스가 응답할 확률로 서로 별개의 지표</div>
     <div class="dg-bar warn">프라이빗 기본 — 버킷은 기본이 비공개이고 모든 퍼블릭 액세스 차단이 켜진 상태. 공개로 풀면 저장한 파일이 모두 노출되므로, 실습 버킷에서도 공개 해제는 하지 않음</div>
   </section>
+
+
 <section class="sec" id="s-aws-bucket-types">
     <h2>버킷 유형 — 범용과 디렉터리</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 저장 위치와 속도로 고르는 두 유형</p><div class="dg-flow"><div class="dg-node"><h4>① 버킷 유형 선택</h4><p class="sub">범용 / 디렉터리</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 범용</h4><p class="sub">S3 Standard · 다중 AZ</p></div><div class="dg-arrow">또는</div><div class="dg-node"><h4>③ 디렉터리</h4><p class="sub">Express One Zone · 단일 AZ</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 용도로 결정</h4><p class="sub">웹호스팅 vs AI/ML 학습</p></div></div><p class="dg-foot">버킷 만들기 화면의 <strong>버킷 유형</strong>은 둘 중 하나 — 범용은 “공용”과 다른 뜻이고, 어느 쪽이 맞는지는 용도가 정함</p></div>
@@ -582,6 +615,8 @@ E2 server =&gt; 50GB =&gt; 무한(이미지, 문서(pdf), pptx, 동영상)
 
     <div class="dg-bar warn">범용 vs 디렉터리 — 범용은 여러 가용 영역에 중복 저장하는 S3 Standard 계열(웹호스팅·파일 스토리지), 디렉터리는 단일 AZ의 Express One Zone(초저지연, AI/ML 학습·실시간 분석). 가용성 차이는 0.04%p 정도지만 단일 AZ라 <b>AZ 장애 시 데이터 손실 위험</b>이 있음</div>
   </section>
+
+
 <section class="sec" id="s-aws-bucket-options">
     <h2>버킷 만들기 옵션 — 이름부터 객체 잠금까지</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 여섯 묶음을 용도에 맞춰 통과</p><div class="dg-flow"><div class="dg-node"><h4>① 네임스페이스·이름</h4><p class="sub">계정 리전 · mz-apink-s3</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 객체 소유권</h4><p class="sub">ACL 비활성화</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 퍼블릭 액세스 차단</h4><p class="sub">모두 체크</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 버전·태그</h4><p class="sub">비활성화 · 미사용</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 암호화·잠금</h4><p class="sub">SSE-S3 · 잠금 해제</p></div></div><p class="dg-foot">선택 항목은 <strong>프로젝트 목적에 따라</strong> 달라짐 — 실습은 대부분 기본값 그대로, 각 옵션이 무엇을 막고 무엇을 여는지가 핵심</p></div>
@@ -639,7 +674,10 @@ E2 server =&gt; 50GB =&gt; 무한(이미지, 문서(pdf), pptx, 동영상)
 
     <div class="dg-bar warn">버킷 만들기 기본값 — <b>계정 리전 네임스페이스 · ACL 비활성화 · 퍼블릭 액세스 차단 모두 체크 · 버전 관리 비활성화 · SSE-S3 · 객체 잠금 비활성화</b>. 퍼블릭 액세스 차단 해제와 ACL 활성화는 보안팀 영역이라 실습에서도 건드리지 않음</div>
   </section>
+
+
 <div class="sn-part" id="s-aws-part4"><p class="sn-part-no">4부</p><p class="sn-part-t">S3와 Lambda 연동</p></div>
+
 <section class="sec" id="s-aws-s3-trigger">
     <h2>S3 트리거 — 버킷 이벤트로 Lambda 실행</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 버킷에 파일이 생기면 함수 호출</p><div class="dg-flow"><div class="dg-node"><h4>① 트리거 추가</h4><p class="sub">소스 S3</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 버킷 선택</h4><p class="sub">mz-apink-s3-…</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 이벤트 유형</h4><p class="sub">ObjectCreated:*</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 재귀 확인 체크</h4><p class="sub">같은 버킷 입출력 경고</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 추가</h4><p class="sub">트리거 목록에 표시</p></div></div><p class="dg-foot">버킷만 만든 상태에서는 Lambda와 S3가 <strong>연결되지 않음</strong> — 버킷에 객체가 만들어지는 순간 함수가 실행되도록 트리거를 붙이는 단계</p></div>
@@ -673,6 +711,8 @@ E2 server =&gt; 50GB =&gt; 무한(이미지, 문서(pdf), pptx, 동영상)
 
     <div class="dg-bar warn">재귀 호출 — 함수의 입력과 출력에 <b>같은 버킷</b>을 쓰면 업로드가 다시 함수를 호출해 사용량·비용이 끝없이 늘어남. 재귀 호출로 사고를 낸 사례가 있어 권장하지 않고, 정책으로 호출 자체를 막는 경우도 있음 — 트리거 추가 시 재귀 호출 확인 체크 필수</div>
   </section>
+
+
 <section class="sec" id="s-aws-iam-s3-policy">
     <h2>권한 설정 — Lambda 실행 역할에 S3 정책</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 함수가 버킷을 만질 수 있게 역할에 정책 붙이기</p><div class="dg-flow"><div class="dg-node"><h4>① 구성 → 권한</h4><p class="sub">실행 역할 mz-apink-role-…</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② IAM 화면</h4><p class="sub">권한 추가 → 정책 연결</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ Amazon S3 검색</h4><p class="sub">ReadOnly / FullAccess</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ FullAccess 연결</h4><p class="sub">S3 전체 접근</p></div></div><p class="dg-foot">실습에서 다루는 보안은 <strong>Lambda(함수) 쪽 권한</strong> — 버킷 권한 탭의 정책 편집은 잘못하면 버킷이 공개되므로 보안팀 영역으로 두고 기본 보안만 유지</p></div>
@@ -704,6 +744,8 @@ E2 server =&gt; 50GB =&gt; 무한(이미지, 문서(pdf), pptx, 동영상)
 
     <div class="dg-bar warn">FullAccess의 무게 — FullAccess를 붙이면 그 Lambda가 S3의 <b>모든 버킷</b>에 접근 가능. 실습은 편의를 위해 쓰지만 운영에서는 버킷·동작을 지정한 최소 권한 정책으로 좁히고, 이상이 보이면 즉시 정책 분리</div>
   </section>
+
+
 <section class="sec" id="s-aws-s3-console-upload">
     <h2>콘솔에서 S3 폴더·파일 올리기와 삭제</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 폴더를 만들고 파일 한 개로 확인</p><div class="dg-flow"><div class="dg-node"><h4>① 버킷 → 객체 탭</h4><p class="sub">범용 버킷</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 폴더 만들기</h4><p class="sub">upload</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 업로드</h4><p class="sub">user.jpg 끌어다 놓기</p></div><div class="dg-arrow">대상 경로 확인</div><div class="dg-node accent"><h4>④ 삭제</h4><p class="sub">확인문 입력</p></div></div><p class="dg-foot">boto3로 같은 폴더를 만들기 전에 콘솔에서 먼저 확인하는 단계 — <a href="#" class="xref" data-go="s-aws-boto3-client">21장</a>에서 Lambda가 같은 이름의 폴더를 만들기 때문에 실습 뒤 <strong>이 폴더는 삭제</strong></p></div>
@@ -720,6 +762,8 @@ E2 server =&gt; 50GB =&gt; 무한(이미지, 문서(pdf), pptx, 동영상)
 
     <div class="dg-bar warn">대상 경로 — 업로드 창의 <b>대상 경로</b>(<code>s3://버킷/upload/</code>)와 객체 키를 업로드 전에 확인. 경로를 놓치면 버킷 루트에 파일이 쌓여 Lambda의 <code>upload/</code> 경로와 어긋나고, presigned URL 업로드 결과도 찾지 못함</div>
   </section>
+
+
 <section class="sec" id="s-aws-boto3-client">
     <h2>boto3 — 클라이언트 설정과 폴더 만들기</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 리전·엔드포인트·서명을 정하고 put_object</p><div class="dg-flow"><div class="dg-node"><h4>① import</h4><p class="sub">boto3 · Config · ClientError</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② client('s3')</h4><p class="sub">ap-northeast-2 · s3v4</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ BUCKET_NAME</h4><p class="sub">mz-apink-s3-…</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ put_object</h4><p class="sub">Key = upload/</p></div><div class="dg-arrow">Deploy</div><div class="dg-node accent"><h4>⑤ 객체 탭 확인</h4><p class="sub">upload/ 폴더 생성</p></div></div><p class="dg-foot"><strong>boto3</strong>는 AWS 파이썬 SDK이고 Lambda(Python)에 기본 설치 — VS Code(AWS Toolkit)에서 앞 연습 코드를 지우고 새로 작성하고, 뼈대는 <code>try:</code> + <code>except Exception as e:</code> — 자동완성은 Lambda 콘솔 편집기보다 VS Code에서 잘 뜸</p></div>
@@ -771,7 +815,10 @@ def lambda_handler(event, context):
 
     <div class="dg-bar warn">인자 이름 — <code>put_object</code>의 인자는 <code>Bucket</code>·<code>Key</code>처럼 <b>대문자로 시작</b>하고 대소문자를 구분. 소문자로 쓰면 파라미터 오류로 실패하고, <code>Key</code> 끝의 <code>/</code>가 없으면 폴더가 아니라 그 이름의 빈 객체가 만들어짐</div>
   </section>
-<div class="sn-part" id="s-aws-part5"><p class="sn-part-no">5부</p><p class="sn-part-t">업로드 서비스 완성</p></div>
+
+
+<div class="sn-part" id="s-aws-part5"><p class="sn-part-no">5부</p><p class="sn-part-t">API Gateway · 업로드 서비스 완성</p></div>
+
 <section class="sec" id="s-aws-presigned-url">
     <h2>presigned URL 업로드 Lambda — fileup.py</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 파일 이름을 받아 5분짜리 업로드 주소 발급</p><div class="dg-flow"><div class="dg-node"><h4>① fileup.py 준비</h4><p class="sub">앞 코드 복사 · 주석 제거</p></div><div class="dg-arrow">Deploy</div><div class="dg-node"><h4>② 핸들러 변경</h4><p class="sub">fileup.lambda_handler</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 파라미터</h4><p class="sub">file_name · file_type</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ presigned URL</h4><p class="sub">put_object · ExpiresIn 300</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 응답</h4><p class="sub">upload_url · key</p></div></div><p class="dg-foot">앞의 <code>put_object</code>는 폴더를 강제로 만드는 코드였고, 여기서는 <strong>실제 파일 이름·타입을 받아 업로드 URL을 만드는 함수</strong> — Lambda 코드를 먼저 완성해야 HTML을 만들 수 있음 (<a href="#" class="xref" data-go="s-aws-upload-html">23장</a>)</p></div>
@@ -835,6 +882,8 @@ def lambda_handler(event, context):
     <tr><td class="nowrap">상태 코드</td><td>필수는 아니지만 요청 측(HTML) 요구로 넣음 — 응답 body에는 불필요한 값을 빼고 s3 url 정도만</td></tr>
     </tbody></table></div>
   </section>
+
+
 <section class="sec" id="s-aws-upload-html">
     <h2>HTML 업로드 페이지 — 클로드로 생성</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 창을 나누고 프롬프트로 페이지 생성</p><div class="dg-flow"><div class="dg-node"><h4>① HTML 전용 창</h4><p class="sub">D 드라이브 파이 → html</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② Claude Code</h4><p class="sub">Shift+Tab 수동 모드</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 프롬프트</h4><p class="sub">파라미터 · API 주소</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ fileupload.html</h4><p class="sub">생성 · 수정 승인</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ Live Server</h4><p class="sub">127.0.0.1:5500</p></div></div><p class="dg-foot">이 HTML이 <strong>Lambda·S3를 결합</strong>하는 화면 — 각자 PC(로컬)에서 실행해도 요청은 AWS로 전송됨</p></div>
@@ -883,6 +932,8 @@ presigned_url 직접 파일 업로드를 할 수 있는 람다 규칙에 맞게 
 
     <ul class="facts"><li><strong>관련 파일</strong><div>서버에서 파일 업로드를 받는 API(multipart·UploadFile·저장 경로): <a href="#" class="xref" data-open="fastapi|s-fastapi-upload">FastAPI 13장</a> / 다른 출처 요청의 차단과 허용 원리: <a href="#" class="xref" data-open="fastapi|s-fastapi-cors">FastAPI 12장</a></div></li></ul>
   </section>
+
+
 <section class="sec" id="s-aws-api-gateway">
     <h2>API Gateway 연결 — HTTP API</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 함수 앞에 공개 주소를 하나 세우기</p><div class="dg-flow"><div class="dg-node"><h4>① 트리거 추가</h4><p class="sub">소스 api → API Gateway</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 새 API 생성</h4><p class="sub">HTTP API</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 보안 열기</h4><p class="sub">JWT · IAM · 열기</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ CORS 체크 금지</h4><p class="sub">Lambda에서 제어</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ API endpoint</h4><p class="sub">HTML의 API_URL</p></div></div><p class="dg-foot">HTML의 <code>API_URL</code>에는 Lambda 자체 주소가 아니라 <strong>API Gateway를 만들어 받은 주소</strong>를 넣어야 호출 가능 — Lambda 함수 URL로도 HTTPS 엔드포인트를 만들 수 있지만 이 수업은 API Gateway를 사용</p></div>
@@ -909,6 +960,8 @@ presigned_url 직접 파일 업로드를 할 수 있는 람다 규칙에 맞게 
 
     <div class="dg-bar warn">API Gateway CORS — 트리거를 만들 때 CORS 체크를 켜면 모든 출처가 열리므로 체크하지 않고, 허용은 S3 CORS 규칙과 API Gateway CORS 구성에서 필요한 만큼만 (<a href="#" class="xref" data-go="s-aws-cors">25장</a>). API endpoint는 함수 주소가 아니라 Gateway 주소라는 점도 혼동 주의</div>
   </section>
+
+
 <section class="sec" id="s-aws-cors">
     <h2>CORS 오류 해결 — S3·Lambda·API Gateway</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 세 곳에서 허용을 맞춰야 통과</p><div class="dg-flow"><div class="dg-node"><h4>① 브라우저</h4><p class="sub">127.0.0.1:5500</p></div><div class="dg-arrow">preflight</div><div class="dg-node key"><h4>② API Gateway CORS</h4><p class="sub">Allow-Origin</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ Lambda 헤더</h4><p class="sub">Access-Control-Allow-Origin</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ S3 CORS JSON</h4><p class="sub">PUT · ETag</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ PUT 업로드 성공</h4><p class="sub">upload/ 폴더 저장</p></div></div><p class="dg-foot"><strong>CORS</strong> = Cross-Origin Resource Sharing(교차 출처 리소스 공유) — 다른 출처(HTML이 있는 127.0.0.1)의 페이지가 S3·API로 요청할 때 서버가 허용해야 통과. 기본 보안은 유지하고 <strong>필요한 곳만, 필요한 만큼만</strong> 푸는 원칙</p></div>
@@ -971,7 +1024,208 @@ presigned_url 직접 파일 업로드를 할 수 있는 람다 규칙에 맞게 
     <div class="dg-bar warn">CORS 설정 위치 — <b>S3 버킷 CORS JSON</b>(PUT·POST·GET·HEAD, ExposeHeaders ETag)과 <b>API Gateway CORS</b>(Allow-Origin)는 둘 다 필요. <b>Lambda 응답 헤더</b>(Access-Control-Allow-Origin)는 API Gateway(HTTP API)에 CORS를 구성하면 무시되므로 Gateway CORS를 쓰지 않을 때만 필요. 필요한 곳이 하나라도 빠지면 preflight에서 막히고, API Gateway까지 전부 풀면 보안이 무너짐. <code>*</code> 전체 허용은 연습용 — 실서비스는 출처를 좁혀 지정</div>
     <div class="dg-bar warn">이름·메서드 일치 — <code>file_name</code>(HTML·Lambda 동일), HTTP 메서드 PUT, <code>Content-Type</code> 세 가지가 어긋나면 업로드 실패. 에러가 나면 F12 네트워크 탭에서 요청을 복사해 Lambda 규칙에 맞게 HTML을 고치라고 지시하고, Lambda except는 500과 <code>str(e)</code>를 함께 반환</div>
   </section>
-<div class="sn-part" id="s-aws-part6"><p class="sn-part-no">6부</p><p class="sn-part-t">EC2·ECR·ECS 배포와 운영</p></div>
+
+
+<div class="sn-part" id="s-aws-part6"><p class="sn-part-no">6부</p><p class="sn-part-t">DynamoDB와 Lambda · FastAPI 배포</p></div>
+
+<section class="sec" id="s-aws-dynamo-lambda-setup">
+    <h2>apink-db 생성 · CloudWatch 로그 인사이트 · 환경변수 TABLE_NAME · IAM 권한</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — Lambda가 DynamoDB 테이블(BusStops)에 접근하기 위한 준비</p><div class="dg-flow"><div class="dg-node"><h4>① 함수 생성</h4><p class="sub">apink-db · x86_64 · VPC 없음</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 환경변수</h4><p class="sub">TABLE_NAME = BusStops</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ IAM 실행 역할</h4><p class="sub">DynamoDB FullAccess</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 로그·핸들러</h4><p class="sub">Logs Insights · 파일명.함수명</p></div></div><p class="dg-foot">DynamoDB는 서버리스라 <strong>VPC 연결이 불필요</strong>(EC2 등과 붙을 때만 VPC 사용) — 단, 새 함수를 만들면 실행 역할도 새로 생기므로 DynamoDB 권한을 다시 붙여야 함</p></div>
+
+    <h3 id="s-aws-dynamo-lambda-setup-h1">함수 생성 · CloudWatch Logs Insights · VS Code 동기화</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>구분</th><th>설정·확인</th><th>이유·주의</th></tr></thead><tbody>
+    <tr><td class="nowrap">함수 생성 (<code>apink-db</code>)</td><td>Python · <b>x86_64</b>(윈도우 PC 기준) · 추가 설정 기본값 · <b>VPC 미연결</b></td><td>DynamoDB는 AWS 관리형 서버리스 서비스라 VPC 설정 불필요. <b>RDS 데이터베이스</b> 메뉴(MySQL·PostgreSQL)에는 DynamoDB가 안 뜸</td></tr>
+    <tr><td class="nowrap">CloudWatch 로그 인사이트</td><td>모니터링 탭 → 점 3개 → <b>Logs Insights</b> → 로그 그룹 <code>/aws/lambda/apink-db</code></td><td><code>START</code>/<code>END</code>·<code>BilledDuration</code>·<code>MaxMemoryUsed</code>로 어디서 오류가 났는지 원인 추적</td></tr>
+    <tr><td class="nowrap">환경변수 <code>TABLE_NAME</code></td><td>구성 &gt; 환경 변수 &gt; 키 <code>TABLE_NAME</code>, 값 <code>BusStops</code></td><td>테이블 이름은 <b>대소문자 구분</b>(<code>BusStops</code>, 기본 키 = <code>정류장 번호</code>). 코드에서 <code>os.environ.get("TABLE_NAME", "BusStops")</code>로 읽음</td></tr>
+    <tr><td class="nowrap">IAM 실행 역할</td><td>구성 &gt; 권한 &gt; 실행 역할(<code>apink-db-role-…</code>) → DynamoDB Full Access 연결</td><td>기본 역할은 CloudWatch Logs 쓰기만 있어 DynamoDB 접근 시 에러. <b>새 함수마다 역할도 새로 생김</b></td></tr>
+    <tr><td class="nowrap">핸들러 &amp; 실행 환경</td><td>런타임 설정 &gt; 핸들러 = <code>파일명.함수명</code> (예: <code>dy_select.lambda_handler</code>)</td><td>Lambda는 별도 <b>Amazon Linux</b>에서 실행되므로 추후 외부 라이브러리는 레이어(Layer)로 추가 필요. 새 파일 만들 때마다 핸들러 수정</td></tr>
+    </tbody></table></div>
+
+    <p>VS Code 연결: <code>aws configure</code>(리전 <code>ap-southeast-2</code>, 출력 <code>json</code>, 자격 증명 <code>C:\Users\&lt;사용자&gt;\.aws\config·credentials</code>) 후 폴더명 <code>apink-db</code> 생성 → AWS Toolkit 연결 → 수정/Deploy가 콘솔 양쪽에 동기화되는지 확인.</p>
+
+    <div class="dg-bar warn">가장 흔한 실수 — ① 새 파일(<code>dy_select.py</code> → <code>dy_all.py</code>)을 만든 뒤 런타임 설정의 <b>핸들러</b>를 안 바꾸면 이전 파일만 계속 실행됨 ② 새 Lambda 함수 생성 시 실행 역할에 DynamoDB 정책을 다시 붙여야 함</div>
+  </section>
+
+
+<section class="sec" id="s-aws-dynamo-select">
+    <h2>PartiQL 한 건 조회(dy_select.py) · ? 바인딩 · TypeDeserializer·Decimal</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 쿼리 스트링 → PartiQL 실행 → TypeDeserializer 변환</p><div class="dg-flow"><div class="dg-node"><h4>event 쿼리 스트링</h4><p class="sub">?정류장번호=ADB...</p></div><div class="dg-arrow">? 바인딩</div><div class="dg-node key"><h4>execute_statement</h4><p class="sub">PartiQL · Items 반환</p></div><div class="dg-arrow">deserialize</div><div class="dg-node accent"><h4>JSON 직렬화</h4><p class="sub">Decimal 처리 주의</p></div></div><p class="dg-foot"><code>boto3</code>는 AWS 전체를 다루는 Python SDK — <code>boto3.client("dynamodb")</code>로 클라이언트를 만들고 <code>TypeDeserializer</code>로 <code>{"S": 값}</code> 타입 표기를 벗겨냄</p></div>
+
+    <h3 id="s-aws-dynamo-select-h1">dy_select.py 코드와 핵심 포인트</h3>
+    <div class="code"><pre><code><span class="c"># [VS Code · Lambda 프로젝트 apink-db · dy_select.py · admin]</span>
+import os
+import boto3
+import json
+from boto3.dynamodb.types import TypeDeserializer
+
+dynamodb = boto3.client("dynamodb")
+table_name = os.environ.get("TABLE_NAME", "BusStops")
+types = TypeDeserializer()
+
+def lambda_handler(event, context):
+    <span class="c"># GET ?정류장번호=ADB354000040 (없으면 or {} 로 빈 딕셔너리 처리)</span>
+    item_id = (event.get("queryStringParameters") or {}).get("정류장번호", "ADB354000040")
+    res = dynamodb.execute_statement(
+        Statement=f'select * from "{table_name}" where "정류장번호" = ?',
+        Parameters=[{"S": str(item_id)}],
+    )
+    <span class="c"># 응답 키는 data가 아니라 Items (AI 코드 사용 시 주의)</span>
+    item = res.get("Items", [])
+    result = {k: types.deserialize(v) for k, v in item[0].items()}
+
+    print("조회결과 :", result)
+    <span class="c"># API Gateway 프록시 통합 연결 시 상태 키는 statusCode 사용 (state는 콘솔 테스트용)</span>
+    return {"state": 200, "body": json.dumps(result, ensure_ascii=False, default=str)}</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <ul class="facts">
+      <li><strong>PartiQL <code>?</code> 바인딩</strong><div>한글 열 이름은 큰따옴표(<code>"정류장번호"</code>)로 감싸고, <code>?</code>가 여러 개면 <code>Parameters</code> 배열 순서대로 매칭(건너뛰기 불가)</div></li>
+      <li><strong><code>TypeDeserializer</code>와 <code>Decimal</code></strong><div>DynamoDB 응답은 <code>{"S": "문자"}</code>·<code>{"N": "123"}</code> 형태. <code>deserialize()</code>가 타입 표기를 벗겨 주지만 숫자 <code>N</code>은 파이썬 <b><code>Decimal</code></b> 객체가 되므로, <code>json.dumps</code>에서 <code>Object of type Decimal is not JSON serializable</code> 에러를 막으려면 <code>default=str</code>이나 문자열 변환 필요</div></li>
+    </ul>
+
+    <div class="dg-bar warn">API Gateway 연동 대비 — <code>TypeDeserializer</code>의 <code>Decimal</code>을 그대로 <code>json.dumps()</code>에 넘기면 직렬화 오류가 발생하므로 <code>default=str</code> 처리 필수. 또한 API Gateway 연결 시 응답 키는 <code>state</code>가 아니라 <code>statusCode</code></div>
+  </section>
+
+
+<section class="sec" id="s-aws-dynamo-all-limit">
+    <h2>100개 조회(dy_all.py) · ** 언패킹 · PartiQL LIMIT 부재와 NextToken</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 왜 SELECT에 LIMIT이 안 되고 NextToken 루프를 돌릴까?</p><div class="dg-flow"><div class="dg-node"><h4>execute_statement</h4><p class="sub">**params 언패킹</p></div><div class="dg-arrow">최대 1MB</div><div class="dg-node key"><h4>NextToken 반환</h4><p class="sub">남은 데이터 위치 표식</p></div><div class="dg-arrow">while 반복</div><div class="dg-node accent"><h4>MAX_COUNT (100개)</h4><p class="sub">토큰 없으면 break</p></div></div><p class="dg-foot">DynamoDB PartiQL의 <code>SELECT</code>에는 <strong><code>LIMIT</code> 절이 없음</strong> — 응답도 한 번에 최대 1MB까지만 오므로 <code>Limit</code> 인자와 <code>NextToken</code>을 <code>while</code>로 반복해 채움</p></div>
+
+    <h3 id="s-aws-dynamo-all-limit-h1">Claude Code로 dy_all.py 생성 · 딕셔너리 언패킹(**)</h3>
+    <p>VS Code 터미널에서 <code>claude</code> 실행 후 <code>@dy_select.py 형식을 확인 후 dy_all.py 파일에 데이터 리스트 100개가 출력되는 코드를 작성하시오</code>처럼 요청(테이블 구조·한글 열을 직접 확인해 맞춤). 저장·Deploy 후 핸들러를 <code>dy_all.lambda_handler</code>로 변경.</p>
+    <div class="code"><pre><code><span class="c"># [VS Code · Lambda 프로젝트 apink-db · dy_all.py · admin]</span>
+MAX_COUNT = 100
+items = []
+next_token = None
+
+while len(items) &lt; MAX_COUNT:
+    params = {
+        "Statement": f'select * from "{table_name}"',
+        "Limit": MAX_COUNT - len(items),
+    }
+    if next_token:
+        params["NextToken"] = next_token
+    <span class="c"># **params : 딕셔너리 언패킹 — 키-값 쌍을 풀어 키워드 인자(Statement=..., Limit=...)로 전달</span>
+    res = dynamodb.execute_statement(**params)
+    items.extend(res.get("Items", []))
+    next_token = res.get("NextToken")
+    if not next_token:
+        break</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <h3 id="s-aws-dynamo-all-limit-h2">도구별 개수 제한 방식 (PartiQL에는 LIMIT 절 없음)</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>도구·환경</th><th>개수 제한 방법</th><th>비고</th></tr></thead><tbody>
+    <tr><td class="nowrap">PartiQL <code>SELECT</code> 절</td><td><b>불가</b> (<code>limit 5</code> 문법 없음)</td><td>DynamoDB 조회는 순서도 보장되지 않음</td></tr>
+    <tr><td class="nowrap">AWS CLI (bash)</td><td><code>aws dynamodb execute-statement --statement "select * from 테이블명" --limit 5</code></td><td>쿼리 문장이 아니라 CLI <code>--limit</code> 옵션</td></tr>
+    <tr><td class="nowrap">Python (boto3)</td><td><code>execute_statement</code>의 <code>Limit</code> 키 + <code>NextToken</code> 루프</td><td>한 번 응답 최대 1MB 제한</td></tr>
+    <tr><td class="nowrap">DataGrip</td><td><code>Ctrl+Alt+S</code> &gt; 데이터베이스 &gt; 데이터 에디터 및 뷰어 &gt; <b>페이지 크기 제한</b></td><td>기본값 500 (원하는 건수로 줄여 조회)</td></tr>
+    </tbody></table></div>
+
+    <div class="dg-bar warn">시험 핵심 포인트 — <code>**params</code>의 <code>**</code>는 <b>딕셔너리 언패킹(dictionary unpacking)</b>. DynamoDB PartiQL <code>SELECT</code>에는 <code>LIMIT</code> 절이 없으므로 <code>Limit</code> 파라미터와 <code>NextToken</code>으로 제어</div>
+  </section>
+
+
+<section class="sec" id="s-aws-apigw-proxy-search">
+    <h2>API Gateway {proxy+} 경로 · 정류장 검색(dy_api.py) · CORS 축소</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 정류장 검색 서비스와 {proxy+} 통합 연결</p><div class="dg-flow"><div class="dg-node"><h4>dy_search.html</h4><p class="sub">keyword → ?정류장명=구운산</p></div><div class="dg-arrow">GET · OPTIONS</div><div class="dg-node"><h4>API Gateway</h4><p class="sub">/apink-db/{proxy+} → 통합 연결</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>Lambda (dy_api.py)</h4><p class="sub">핸들러 dy_api.lambda_handler</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>DynamoDB</h4><p class="sub">BusStops 검색 반환</p></div></div><p class="dg-foot"><code>{proxy+}</code> 경로를 만들기만 하면 <strong>Lambda 통합이 빠져 호출이 안 됨</strong> — 반드시 기존 Lambda 통합을 연결하고, CORS는 테스트 후 <code>GET·OPTIONS</code>로 좁힘</p></div>
+
+    <h3 id="s-aws-apigw-proxy-search-h1">{proxy+} 경로와 통합 연결 · 정류장 검색 테스트</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>설정·원리</th><th>주의</th></tr></thead><tbody>
+    <tr><td class="nowrap">HTTP API · 스테이지</td><td><code>apink-db-API</code> · 스테이지 <code>default</code> · <code>ANY</code></td><td>자동 배포는 스테이지 이름이 아니라 <b>자동 배포 설정 여부</b>로 결정(꺼진 스테이지는 직접 배포 클릭)</td></tr>
+    <tr><td class="nowrap"><code>{proxy+}</code> 위치</td><td>루트 <code>/{proxy+}</code> vs 부모 <code>/apink-db/{proxy+}</code></td><td>실무는 어느 API인지 파악되도록 <b>부모 경로 아래</b>에 생성. 생성 후 <b>통합 연결 → 기존 통합(Lambda)</b> 선택 필수</td></tr>
+    <tr><td class="nowrap">정류장 검색(<code>dy_api.py</code>)</td><td>HTML(<code>dy_search.html</code>)은 Lambda에 올리지 않고 Live Server로 실행</td><td>Talend API Tester로 <code>?정류장명=구운산</code> 호출 → <code>200 OK</code> 확인. 실서비스 CORS는 <code>*</code> 대신 <b><code>GET, OPTIONS</code></b>만 허용</td></tr>
+    </tbody></table></div>
+
+    <div class="dg-bar warn">API Gateway 주의 — ① <code>{proxy+}</code> 경로를 추가한 뒤 Lambda 통합을 연결하지 않으면 트리거에도 안 뜨고 호출도 안 됨 ② CORS는 브라우저 정책이므로 서버의 IAM 403은 권한부여 설정으로 해결</div>
+  </section>
+
+
+<section class="sec" id="s-aws-lambda-fastapi-zip">
+    <h2>FastAPI + Mangum · Lambda zip 배포 패키지(pip --platform)</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — Windows PC에서 Linux Lambda용 FastAPI zip 만들기</p><div class="dg-flow"><div class="dg-node"><h4>① requirements.txt</h4><p class="sub">fastapi · pydantic · mangum</p></div><div class="dg-arrow">--platform</div><div class="dg-node key"><h4>② manylinux2014_x86_64</h4><p class="sub">--target build (wheel만)</p></div><div class="dg-arrow">Compress-Archive</div><div class="dg-node"><h4>③ api-test.zip</h4><p class="sub">build\* 내용 전체 (5.4MB)</p></div><div class="dg-arrow">zip 업로드</div><div class="dg-node accent"><h4>④ Lambda 반영</h4><p class="sub">ImportModuleError 500 해결</p></div></div><p class="dg-foot">Lambda 기본 환경엔 <code>boto3</code>만 있고 <code>fastapi·mangum</code>이 없어 <strong>500(Runtime.ImportModuleError)</strong>이 뜸 — Windows에서 <code>--platform manylinux2014_x86_64</code>로 Linux용 wheel을 받아 zip으로 올려야 함</p></div>
+
+    <h3 id="s-aws-lambda-fastapi-zip-h1">images 테이블 · api_test.py(Mangum) · zip 패키징</h3>
+    <p>이미지 바이너리 저장용 DynamoDB 테이블 <code>images</code>(파티션 키 <code>image_id</code> 문자열, S3 미사용)와 함수 <code>img_upload</code>(Python 3.14, <code>x86_64</code>)를 만든 뒤 <code>api_test.py</code> 작성.</p>
+    <div class="code"><pre><code><span class="c"># [VS Code · Lambda 프로젝트 img_upload · api_test.py · admin]</span>
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from mangum import Mangum
+
+app = FastAPI(title="Test", version="0.1")
+
+@app.get("/")
+def web1():
+    return {"message": "GET 통신체크"}
+
+@app.get("/info")
+def web2():
+    return {"message": "GET 개인정보"}
+
+<span class="c"># 스테이지+경로 접두사(/default/img_upload) 제거해 라우트(/, /info)와 일치시킴</span>
+lambda_handler = Mangum(app, api_gateway_base_path="/default/img_upload")</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [윈도우 PC · PowerShell 관리자 · D:\api · admin]</span>
+<span class="c"># requirements.txt (fastapi, pydantic, mangum) + api_test.py를 D:\api\build 에 복사 후 실행</span>
+cd D:\api
+python -m pip install --platform manylinux2014_x86_64 --python-version 3.14 --implementation cp --abi cp314 --only-binary=:all: --no-cache-dir --target build -r requirements.txt
+
+<span class="c"># build 폴더 자체가 아니라 build 안의 내용(.*\build\*)을 zip으로 압축 (~5.4MB)</span>
+Compress-Archive -Path .\build\* -DestinationPath .\api-test.zip
+<span class="c"># Lambda 콘솔 &gt; 업데이트 &gt; .zip 파일 업로드 (편집기 Deploy 버튼이 아님)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">zip 패키징 3원칙 — ① <code>--python-version</code>·<code>--abi</code>는 Lambda 런타임(3.14)과 일치, <code>--platform</code>은 아키텍처(<code>x86_64</code>/<code>arm64</code>)와 일치 ② <code>.\build\*</code>로 최상위에 코드+패키지가 바로 보이게 압축 ③ 반영은 편집기 Deploy가 아니라 <b>.zip 파일 업로드</b></div>
+  </section>
+
+
+<section class="sec" id="s-aws-lambda-403-404-500">
+    <h2>403·404·500 오류 분리 · IAM 권한부여 해제 · base_path</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 상태 코드와 Lambda 호출 기록으로 문제 위치 1초 판별</p><div class="dg-flow"><div class="dg-node"><h4>403</h4><p class="sub">IAM 권한부여(외부 요청 차단)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>404</h4><p class="sub">경로 · base_path 불일치</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>500 (로그 있음)</h4><p class="sub">ImportModuleError 등 서버</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>502 / 503</h4><p class="sub">Lambda · DynamoDB 권한 확인</p></div></div><p class="dg-foot">먼저 <strong>Lambda 모니터링 호출(Invocations) 기록 유무</strong>로 게이트웨이에서 막혔는지(403·경로 없는 404), Lambda 안까지 들어왔는지(500·Logs Insights)를 갈라 봄</p></div>
+
+    <h3 id="s-aws-lambda-403-404-500-h1">오류 코드별 점검 순서와 해결</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>응답 코드</th><th>의미·원인</th><th>확인·해결 위치</th></tr></thead><tbody>
+    <tr><td class="nowrap"><b>403</b></td><td>권한 없음 — 외부 HTTP 요청이 IAM 인증 경로를 호출함</td><td>API Gateway &gt; 권한부여: 외부 공개 API는 <b>루트·<code>{proxy+}</code> 경로 모두 IAM 권한부여 해제</b> (authorizer는 별도 발급자 있을 때만)</td></tr>
+    <tr><td class="nowrap"><b>404</b></td><td>게이트웨이 경로 없음(모니터링 기록 없음) 또는 <code>api_gateway_base_path</code> 불일치</td><td><code>/img_upload/{proxy+}</code> 생성·통합 연결 + <code>Mangum(app, api_gateway_base_path="/default/img_upload")</code></td></tr>
+    <tr><td class="nowrap"><b>500</b></td><td>서버 오류 — 이번 실습에선 <code>Runtime.ImportModuleError</code>(패키지 미포함)</td><td>Lambda 모니터링 &gt; <b>CloudWatch Logs Insights</b>에서 <code>@message</code> 확인 후 zip 패키징 배포</td></tr>
+    <tr><td class="nowrap"><b>502 / 503</b></td><td>Lambda 실행·응답 실패 또는 후단 DB 문제</td><td>Lambda 로그 확인 → DynamoDB IAM 권한·테이블명 확인</td></tr>
+    </tbody></table></div>
+
+    <div class="dg-bar warn">디버깅 습관 — HTTP 4xx(요청·경로·권한)와 5xx(서버·코드·패키지)는 담당 부서가 아니라 <b>원인 계층</b>을 구분함. API를 만든 뒤에는 반드시 Talend API Tester로 <code>GET 200</code>부터 확인</div>
+  </section>
+
+
+<section class="sec" id="s-aws-dynamo-binary-upload">
+    <h2>이미지 바이너리 업로드 · PutItem AccessDenied 500 · 400KB 한도</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — image_upload.html → FastAPI(POST /upload) → DynamoDB Binary 저장</p><div class="dg-flow"><div class="dg-node"><h4>image_upload.html</h4><p class="sub">Go Live · POST /upload</p></div><div class="dg-arrow">파일 첨부</div><div class="dg-node"><h4>Lambda (api_test.py)</h4><p class="sub">byte → 문자열 / Binary</p></div><div class="dg-arrow">PutItem 권한</div><div class="dg-node key"><h4>IAM 실행 역할</h4><p class="sub">DynamoDBFullAccess 연결</p></div><div class="dg-arrow">저장</div><div class="dg-node accent"><h4>DynamoDB images</h4><p class="sub">항목 최대 400KB</p></div></div><p class="dg-foot">S3 없이 이미지를 <strong>Binary</strong>로 DB에 넣으면 DB 백업만으로 이미지도 복구되지만, DynamoDB는 <strong>한 항목 최대 400KB 고정</strong>이므로 큰 파일은 S3에 두고 키만 저장</p></div>
+
+    <h3 id="s-aws-dynamo-binary-upload-h1">Claude Code(manual) 지시 · PutItem 500 해결</h3>
+    <ul class="facts">
+      <li><strong>인프라 정보 선확보 &amp; <code>manual</code> 모드</strong><div><code>claude</code> 실행 후 요청 안 한 파일까지 지우지 않도록 <b>manual 모드</b> 사용. 리전(<code>ap-southeast-2</code>)·테이블명(<code>images</code>)·파티션 키(<code>image_id</code>)·프런트명(<code>image_upload.html</code>)·트리거 URL(<code>…/default/img_upload/{proxy+}</code>)을 정확히 적어 지시</div></li>
+      <li><strong>소스 수정 vs 재패키징</strong><div><code>fastapi·pydantic·mangum</code>이 이미 zip으로 올라가 있고 <code>base64·json·uuid·datetime</code>(내장)·<code>boto3</code>(기본 포함)만 쓰면 <b>Deploy</b>만으로 반영. 추가 라이브러리 도입 시에만 zip 재패키징</div></li>
+      <li><strong><code>PutItem</code> AccessDenied (500) 해결</strong><div>Lambda 모니터링 &gt; CloudWatch Logs(<code>platform.report</code>) &gt; <code>is not authorized to perform: dynamodb:PutItem</code> 확인 → 실행 역할(<code>img_upload-role-…</code>)에 <code>AmazonDynamoDBFullAccess</code>(및 필요 시 <code>AmazonAPIGatewayAdministrator</code>·Invoke·S3) 정책 추가(기존 정책 유지)</div></li>
+    </ul>
+
+    <div class="dg-bar warn">DynamoDB 바이너리 한계 — DynamoDB <b>항목(item) 크기 한도는 400KB로 고정</b>(늘릴 수 없음). 큰 이미지는 S3에 저장하고 DB에는 S3 키·URL만 넣는 것이 정석</div>
+  </section>
+
+
+<section class="sec" id="s-aws-lambda-timeout-svg-webp">
+    <h2>Lambda 제한시간(15분)·메모리(128~512MB)·6MB 한도 · SVG/WebP/WebM</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 큰 이미지 업로드 시 500 원인과 경량 포맷</p><div class="dg-flow"><div class="dg-node"><h4>제한시간(Timeout)</h4><p class="sub">최대 15분 · 실무 30초 안</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>메모리 &amp; 임시공간</h4><p class="sub">기본 128→512MB · /tmp 512MB</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>동기 페이로드 한도</h4><p class="sub">요청·응답 최대 6MB 고정</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>경량 포맷</h4><p class="sub">SVG(XML) · WebP · WebM</p></div></div><p class="dg-foot">이미지 처리 중 시간·메모리 초과로 500이 나면 <strong>Lambda &gt; 구성 &gt; 일반 구성</strong>에서 메모리(512MB)·제한시간을 조정하고, 이미지 자체는 <strong>WebP·SVG</strong>로 경량화</p></div>
+
+    <h3 id="s-aws-lambda-timeout-svg-webp-h1">Lambda 일반 구성 수치 · 차세대 포맷 비교</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목 / 포맷</th><th>핵심 수치·특징</th><th>실무·시험 포인트</th></tr></thead><tbody>
+    <tr><td class="nowrap">제한 시간(Timeout)</td><td>최대 <b>15분</b>(시험 단골), 실무는 <b>30초 이내</b></td><td>길수록 비용·부하 증가</td></tr>
+    <tr><td class="nowrap">메모리 / 임시 스토리지</td><td>기본 <b>128MB</b> → 큰 이미지 <b>512MB</b> / <code>/tmp</code> 기본 <b>512MB</b></td><td>동기 호출 요청·응답 <b>페이로드 한도는 6MB</b>(메모리 설정과 별개)</td></tr>
+    <tr><td class="nowrap"><b>SVG</b></td><td><b>XML 코드</b>로 된 벡터 이미지(<code>fill</code>·크기 코드로 수정, 그라데이션 가능)</td><td>확대해도 화질 저하 없음 · 바이너리 변환 없이 DB에 코드 저장 가능</td></tr>
+    <tr><td class="nowrap"><b>WebP / WebM</b></td><td>PNG보다 작은 <b>WebP</b>(애니메이션 지원) / mp4보다 작은 웹 영상 <b>WebM</b></td><td>움직이는 WebP는 브라우저에선 움직이고 기본 사진 앱에선 정지</td></tr>
+    </tbody></table></div>
+  </section>
+
+
+<div class="sn-part" id="s-aws-part7"><p class="sn-part-no">7부</p><p class="sn-part-t">EC2 · ECR · ECS 배포와 운영</p></div>
 
 <section class="sec" id="s-aws-ec2-cli-ecr">
     <h2>EC2·AWS CLI·ECR 준비 — 액세스 키·로그인</h2>
@@ -1010,6 +1264,7 @@ docker ps                                       <span class="c"># 도커 데몬 
     <div class="dg-bar warn">ECR 로그인 — <code>get-login-password</code>의 리전(<code>ap-southeast-2</code>)과 <code>--password-stdin</code> 뒤 주소(<code>/리포지토리명</code>을 뺀 레지스트리 루트)가 일치해야 <code>Login Succeeded</code>. Secret Access Key 붙여넣기 시 앞뒤 공백 주의</div>
   </section>
 
+
 <section class="sec" id="s-aws-sg-ports">
     <h2>보안그룹 포트 개방 — 8080·9021·패시브 30000-30004</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 보안그룹 하나가 EC2와 ECS를 함께 지킴</p><div class="dg-flow"><div class="dg-node"><h4>외부 접속</h4><p class="sub">브라우저 · FileZilla · SSH</p></div><div class="dg-arrow">0.0.0.0/0</div><div class="dg-node key"><h4>보안그룹 (apink-sg)</h4><p class="sub">80 · 443 · 8080 · 9021 · 30000-30004 · 22/9022 · 3306</p></div><div class="dg-arrow">공유</div><div class="dg-node accent"><h4>EC2 · ECS 태스크</h4><p class="sub">보안그룹 수정 시 동시 반영</p></div></div><p class="dg-foot">보안그룹은 가상 방화벽 — 인바운드 규칙을 바꾸면 같은 보안그룹(<code>apink-sg</code>)을 쓰는 EC2와 ECS 서비스가 함께 바뀜</p></div>
@@ -1027,6 +1282,7 @@ docker ps                                       <span class="c"># 도커 데몬 
 
     <div class="dg-bar warn">FTP 패시브 포트 — 제어 포트(9021)만 열면 로그인까지만 되고 디렉터리 목록 조회에서 멈춤. 보안그룹(30000-30004) · <code>vsftpd.conf</code>(<code>pasv_min/max_port</code>) · 컨테이너/task 매핑 3곳을 모두 맞춰야 목록이 보임</div>
   </section>
+
 
 <section class="sec" id="s-aws-minimal-container">
     <h2>Rocky 9 minimal 이미지·Tomcat·vsftpd·hostconfig.json</h2>
@@ -1157,6 +1413,7 @@ docker ps                                       <span class="c"># PORTS에 30000
     <div class="dg-bar warn"><code>hostconfig.json</code> 수정 — 반드시 <code>docker stop</code> → <code>systemctl stop docker</code> 순서로 데몬까지 내린 뒤 편집. 데몬이 살아 있으면 변경 내용이 덮어씌워져 원래대로 돌아가고, JSON 문법이 깨지면 컨테이너 자체가 목록에서 사라진 것처럼 에러 남</div>
   </section>
 
+
 <section class="sec" id="s-aws-ecs-cluster-exec">
     <h2>ECS 클러스터·ECR 푸시·Fargate·ECS Exec·SSH 포트</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — EC2 컨테이너를 이미지로 구워 Fargate ECS로 올리기</p><div class="dg-flow"><div class="dg-node"><h4>① docker commit·push</h4><p class="sub">ECR tomcat:latest</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 클러스터 · task 정의</h4><p class="sub">apink-cs · apink-task1</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ Fargate 서비스</h4><p class="sub">public IP ON · apink-sg</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 내부 데몬 기동</h4><p class="sub">ECS Exec 또는 SSH 22</p></div></div><p class="dg-foot">컨테이너만 떴다고 바로 접속되는 게 아님 — Fargate 컨테이너 안에서 Nginx(systemd)와 Tomcat(<code>./startup.sh</code>)이 실제로 떠 있어야 80·8080 응답이 옴</p></div>
@@ -1204,6 +1461,7 @@ systemctl status nginx                          <span class="c"># active 확인<
 
     <div class="dg-bar warn">ECS 내부 접속 — Fargate에서는 <code>2375</code> Docker API 접속 불가. 표준은 <b>ECS Exec</b>(task 역할 <code>ssmmessages</code> 4권한 + <code>--enable-execute-command</code> + <code>session-manager-plugin</code>), 안 될 때는 컨테이너 자동 기동(서비스 파일·crontab) 또는 <code>openssh-server</code> + 22 매핑</div>
   </section>
+
 
 <section class="sec" id="s-aws-ecs-mysql-volatile">
     <h2>MySQL Compose 배포·DBeaver·task 재시작과 데이터 휘발</h2>
@@ -1307,6 +1565,7 @@ flush privileges;</code></pre><button class="copy" type="button" aria-label="코
     <div class="dg-bar warn">Fargate 데이터 휘발 — task를 재시작하면 <b>public IP가 바뀌고</b> 임시 스토리지가 초기화되어 컨테이너 안 DB·사용자가 전부 사라짐. 영속 데이터가 필요하면 반드시 <b>EFS 볼륨 마운트</b> 또는 관리형 <b>RDS</b>를 사용</div>
   </section>
 
+
 <section class="sec" id="s-aws-ecs-concepts-compare">
     <h2>ECS 구조·네임스페이스·Batch·ECS·Lambda 비교·EBS</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — ECS 화면 계층 구조와 Service Connect 네임스페이스</p><div class="dg-flow"><div class="dg-node"><h4>클러스터</h4><p class="sub">논리적 작업 공간</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>서비스 (스케줄러)</h4><p class="sub">desired count 유지 · REPLICA/DAEMON</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>태스크 (Fargate)</h4><p class="sub">태스크 정의(JSON)의 실행 단위</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>네임스페이스</h4><p class="sub">a.svcconnect:80 (고정 이름)</p></div></div><p class="dg-foot">서비스는 포트를 열어주는 기능이 아니라 <strong>원하는 수의 태스크를 계속 살려두는 스케줄러</strong> — 재기동마다 IP가 바뀌므로 내부 통신은 Cloud Map 네임스페이스 이름으로 연결함</p></div>
@@ -1338,6 +1597,8 @@ flush privileges;</code></pre><button class="copy" type="button" aria-label="코
     <div class="dg-bar warn">EBS 과금 — EC2를 중지해 Public IP가 사라져도 CPU·메모리 요금만 멈출 뿐, 연결된 <b>EBS 볼륨과 탄력적 IP 요금은 계속 청구</b>됨. 실습 후 요금을 막으려면 볼륨까지 삭제</div>
     <div class="dg-bar warn">컴퓨팅 3종 선택 — 대량 배치 <b>Batch</b>(<code>job</code> 단위, 최저가·Spot 회수 위험), 상시 웹·속도 유지 <b>ECS</b>(24시간 구동), 짧은 이벤트·API <b>Lambda</b>(최대 15분·900초 제한)</div>
   </section>
+
+
 <section class="sec" id="s-aws-ecs-exec-detail">
     <h2>AWS CLI(서울)·ECR 로그인 오류와 ECS Exec 실습</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — ECS Exec으로 Fargate 컨테이너 셸에 들어가는 4단계</p><div class="dg-flow"><div class="dg-node"><h4>① task 역할 권한</h4><p class="sub">ssmmessages 4개 인라인 정책</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 플러그인 설치</h4><p class="sub">session-manager-plugin</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ execute-command</h4><p class="sub">--enable-execute-command</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 내부 데몬 기동</h4><p class="sub">nginx &amp; · ./startup.sh</p></div></div><p class="dg-foot">SSH 포트(22)가 없는 Fargate 컨테이너에 들어가려면 AWS Session Manager 통로를 열어야 함 — <strong>task 실행 역할</strong>이 아니라 <strong>task 역할</strong>에 권한을 붙이는 게 핵심</p></div>
@@ -1396,6 +1657,7 @@ exit                                            <span class="c"># 셸에서 나�
 
     <div class="dg-bar warn">ECS Exec 권한 위치 — 정책은 <b>task 실행 역할(Execution Role)</b>이 아니라 <b>task 역할(Task Role)</b>에 붙이고, 서비스·태스크 실행 시 <code>--enable-execute-command</code>가 켜져 있어야 <code>execute-command</code>가 동작</div>
   </section>
+
 
 <section class="sec" id="s-aws-ecs-postgres">
     <h2>PostgreSQL 16 ECR 푸시(볼륨 주의)와 Fargate 실행</h2>
@@ -1471,7 +1733,17 @@ psql -h 54.253.149.252 -p 5432 -U postgres      <span class="c"># ECS Fargate �
     <div class="dg-bar warn"><code>docker commit</code>과 볼륨 — 마운트된 볼륨(<code>./data</code>) 안의 설정·DB 파일은 <code>commit</code> 이미지에 들어가지 않음. 설정을 이미지에 포함하려면 볼륨 밖(<code>/etc/postgresql/</code>)으로 <code>COPY</code>하고 <code>POSTGRES_PASSWORD</code> 환경변수를 task 정의에 추가</div>
   </section>
 
-<div class="sn-part" id="s-aws-part7"><p class="sn-part-no">7부</p><p class="sn-part-t">Kubernetes와 k3s 입문</p></div>
+
+<div class="sn-part" id="s-aws-part8"><p class="sn-part-no">8부</p><p class="sn-part-t">Kubernetes · k3s 입문과 파드 구축</p></div>
+
+<section class="sec" id="s-aws-k3s-msa-criteria">
+    <h2>쿠버네티스 사용 4대 기준 · MSA 구성도(Kafka · Eureka)</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 쿠버네티스가 필요한 4가지 기준 (하나라도 해당하면 도입)</p><div class="dg-flow"><div class="dg-node"><h4>① API 다중 Replica</h4><p class="sub">결제 통보 API · 상시 가동</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 트래픽 급변</h4><p class="sub">이커머스·수강신청·배달</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 잦은 롤링 업데이트</h4><p class="sub">순차 교체로 무중단 유지</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 마이크로서비스(MSA)</h4><p class="sub">기능별 수평 확장 · Kafka</p></div></div><p class="dg-foot">MSA 시스템: 클라이언트 → API 게이트웨이 → 업무별 서비스(회원·주문 등) → 서비스별 DB(MongoDB·MariaDB·Oracle 등) + <strong>Kafka</strong>(데이터 싱크) + 쿠버네티스 + <strong>Eureka</strong></p></div>
+
+    <h3 id="s-aws-k3s-msa-criteria-h1">도입 기준 4가지와 MSA 흐름</h3>
+    <p>포털·금융·증권·이커머스·예매·배달·이러닝처럼 단일 인스턴스로 버티기 어려운 서비스는 위 4가지 중 하나 이상을 충족하며, 인프라 담당자가 먼저 클러스터 기반을 깔아야 개발이 투입됨.</p>
+  </section>
+
 
 <section class="sec" id="s-aws-k8s-overview-install">
     <h2>Kubernetes 개요·사양 비교와 k3s 설치(Docker 정지·swap·PATH)</h2>
@@ -1512,6 +1784,38 @@ source /root/.bashrc                            <span class="c"># 적용 (임시
     <div class="dg-bar warn">k3s 설치 전후 — <code>docker.socket</code>과 <code>docker.service</code>를 둘 다 꺼야 충돌이 없고, <code>kubectl: command not found</code>는 <code>~/.bashrc</code>에 <code>/usr/local/bin</code>을 <code>PATH</code>에 추가하면 영구 해결</div>
   </section>
 
+
+<section class="sec" id="s-aws-k8s-arch-nodes">
+    <h2>Docker↔K8S 개념 대응 · 노드 구성·비용 · 실습 아키텍처</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — K3s 실습 최종 아키텍처 (웹·WAS·DB 연결)</p><div class="dg-flow"><div class="dg-node"><h4>클라이언트</h4><p class="sub">HTTP / HTTPS</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>Ingress / Service</h4><p class="sub">외부 라우팅 · 고정 진입점</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>Rocky 9 Pod</h4><p class="sub">Nginx → proxy_pass → Tomcat</p></div><div class="dg-arrow">ClusterIP:3306</div><div class="dg-node accent"><h4>MySQL Pod</h4><p class="sub">PV / PVC 영구 볼륨</p></div></div><p class="dg-foot">Docker와 달리 Kubernetes는 <strong>Deployment → ReplicaSet → Pod</strong> 구조로 개수를 유지하고, Pod IP가 바뀌어도 <strong>Service(selector)</strong>가 고정 진입점을 제공함</p></div>
+
+    <h3 id="s-aws-k8s-arch-nodes-h1">Docker ↔ Kubernetes/K3s 개념 대응</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>Docker 개념</th><th>Kubernetes / K3s 개념</th><th>역할·주의</th></tr></thead><tbody>
+    <tr><td class="nowrap">Container (<code>docker run</code>)</td><td><b>Pod</b></td><td>실제 프로세스·컨테이너가 도는 실행 단위 (보통 1개, 필요 시 여러 개 묶음)</td></tr>
+    <tr><td class="nowrap">Image (<code>nginx:latest</code>)</td><td><b>Deployment의 <code>image</code> 필드</b></td><td>Deployment는 어떤 이미지를 몇 개 띄우고 유지할지 정의하는 리소스(이미지 자체가 아님)</td></tr>
+    <tr><td class="nowrap">Compose · 레플리카 관리</td><td><b>Deployment + ReplicaSet</b></td><td>지정한 <code>replicas</code> 수만큼 Pod 유지, 무중단 업데이트·롤백 담당</td></tr>
+    <tr><td class="nowrap">포트 매핑 · 네트워크</td><td><b>Service + Ingress</b></td><td>Service는 라벨 <code>selector</code>로 Pod를 찾아 연결하는 별도 오브젝트. Ingress는 호스트·경로 기준 외부 HTTP/HTTPS 라우팅 규칙(파일명 <code>abc.yml</code>도 무관)</td></tr>
+    </tbody></table></div>
+    <p>기억 순서: <b>deploy(이미지·개수) → pod(실제 실행) → svc(접속 연결)</b>. Kubernetes는 IP·포트(NodePort 30000~32767)를 자동 할당하므로 할당된 포트를 확인해야 접속 가능.</p>
+
+    <h3 id="s-aws-k8s-arch-nodes-h2">노드 구성 방식과 비용 · 준비 보충</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>구성 방식</th><th>EC2 수</th><th>추천 대상</th><th>핵심 특징</th></tr></thead><tbody>
+    <tr><td class="nowrap">단일 노드</td><td>1대</td><td>개발·테스트·초기 소규모</td><td>EC2 1대에 Master+Worker 겸용(K3s 서버 노드는 기본으로 파드 스케줄 허용). 비용 최저, 서버 장애 시 서비스 중단</td></tr>
+    <tr><td class="nowrap">기본 다중 노드</td><td>최소 2대</td><td>소규모 실서비스·운영 입문</td><td>EC2 #1(Master) + EC2 #2(Worker) 분리 — 트래픽 증가 시 Worker EC2만 추가</td></tr>
+    <tr><td class="nowrap">완벽한 고가용성(HA)</td><td>Master 3대+ (총 4대+)</td><td>대규모·무중단 서비스</td><td>Master 장애까지 대비하려면 Master EC2 최소 3대 필요</td></tr>
+    </tbody></table></div>
+
+    <ul class="facts">
+      <li><strong>환경·비용</strong><div>시드니(<code>ap-southeast-2</code>) <code>rocky</code>(t3.large, <code>apink-ec2</code>), SSH 9022 접속. Docker가 저렴하고 Kubernetes는 고가용성이라 비쌈(RDS 추가 시 비용 급증)</div></li>
+      <li><strong>기본 준비 보충</strong><div>(<a href="#" class="xref" data-go="s-aws-k8s-overview-install">34장</a> 이어서) <code>docker ps</code> 시 <code>failed to connect to the docker API … docker.sock</code> 에러가 나야 완전 정지. <code>.bashrc</code>의 <code>export PATH="/usr/local/bin:$PATH"</code>에 작은따옴표를 쓰면 <code>$PATH</code>가 풀리지 않아 기존 경로가 날아가므로 <b>반드시 큰따옴표</b> 사용</div></li>
+    </ul>
+
+    <div class="dg-bar warn">Kubernetes 구조 — 실제 관계는 <b>Deployment → ReplicaSet → Pod</b>이며, <b>Service</b>는 <code>selector</code>로 Pod를 가리키는 별도 오브젝트. <b>Ingress</b>는 IP를 보정하는 게 아니라 호스트·경로 규칙에 따라 트래픽을 Service로 넘김</div>
+  </section>
+
+
 <section class="sec" id="s-aws-kubectl-nodeport">
     <h2>kubectl 기본·deployment·pod·NodePort 서비스</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — K8S에서 앱을 띄우고 포트를 여는 3단 구조</p><div class="dg-flow"><div class="dg-node"><h4>Deployment (nginx)</h4><p class="sub">이미지 관리 · 자동 복구</p></div><div class="dg-arrow">자동 생성</div><div class="dg-node key"><h4>Pod (실제 컨테이너)</h4><p class="sub">고유 IP (10.42.0.10)</p></div><div class="dg-arrow">expose</div><div class="dg-node accent"><h4>Service (NodePort)</h4><p class="sub">ClusterIP · 80:32497/TCP</p></div></div><p class="dg-foot"><code>create deployment</code> 한 번으로 이미지 받기와 pod 생성이 끝남 — 단, pod에 외부에서 접속하려면 반드시 <strong>Service(svc)</strong>로 노출해야 함</p></div>
@@ -1544,6 +1848,7 @@ kubectl expose pod &lt;pod 이름&gt; --name=nginx-svc2 --port=8080 --target-por
 
     <div class="dg-bar warn">Deployment vs Service — Deployment 삭제 시 Pod는 같이 사라지지만 Service는 남음. 반대로 Service만 지우고 재생성하면 Pod 데이터는 안 날아가고 서비스 IP·NodePort만 새로 배정됨</div>
   </section>
+
 
 <section class="sec" id="s-aws-k3s-ingress-iptables">
     <h2>k3s 외부 접속 — 단계별 도달 확인·Traefik Ingress·iptables</h2>
@@ -1595,35 +1900,7 @@ kubectl get ingress -A -o wide                  <span class="c"># 재시작 후�
 
     <div class="dg-bar warn">k3s 외부 접속 — 접속이 안 될 때는 ① <code>kubectl get endpoints</code>로 pod IP 직접 <code>curl</code> 확인 ② <b>Traefik Ingress</b> 적용 ③ <code>502</code>면 <code>iptables -F</code> &amp; <code>iptables -t nat -F</code> 후 <code>systemctl restart k3s</code>. Ingress를 두 번 중복 적용해도 안 뜰 수 있으니 주의</div>
   </section>
-<section class="sec" id="s-aws-k8s-arch-nodes">
-    <h2>Docker↔K8S 개념 대응 · 노드 구성·비용 · 실습 아키텍처</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — K3s 실습 최종 아키텍처 (웹·WAS·DB 연결)</p><div class="dg-flow"><div class="dg-node"><h4>클라이언트</h4><p class="sub">HTTP / HTTPS</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>Ingress / Service</h4><p class="sub">외부 라우팅 · 고정 진입점</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>Rocky 9 Pod</h4><p class="sub">Nginx → proxy_pass → Tomcat</p></div><div class="dg-arrow">ClusterIP:3306</div><div class="dg-node accent"><h4>MySQL Pod</h4><p class="sub">PV / PVC 영구 볼륨</p></div></div><p class="dg-foot">Docker와 달리 Kubernetes는 <strong>Deployment → ReplicaSet → Pod</strong> 구조로 개수를 유지하고, Pod IP가 바뀌어도 <strong>Service(selector)</strong>가 고정 진입점을 제공함</p></div>
 
-    <h3 id="s-aws-k8s-arch-nodes-h1">Docker ↔ Kubernetes/K3s 개념 대응</h3>
-    <div class="table-wrap"><table>
-    <thead><tr><th>Docker 개념</th><th>Kubernetes / K3s 개념</th><th>역할·주의</th></tr></thead><tbody>
-    <tr><td class="nowrap">Container (<code>docker run</code>)</td><td><b>Pod</b></td><td>실제 프로세스·컨테이너가 도는 실행 단위 (보통 1개, 필요 시 여러 개 묶음)</td></tr>
-    <tr><td class="nowrap">Image (<code>nginx:latest</code>)</td><td><b>Deployment의 <code>image</code> 필드</b></td><td>Deployment는 어떤 이미지를 몇 개 띄우고 유지할지 정의하는 리소스(이미지 자체가 아님)</td></tr>
-    <tr><td class="nowrap">Compose · 레플리카 관리</td><td><b>Deployment + ReplicaSet</b></td><td>지정한 <code>replicas</code> 수만큼 Pod 유지, 무중단 업데이트·롤백 담당</td></tr>
-    <tr><td class="nowrap">포트 매핑 · 네트워크</td><td><b>Service + Ingress</b></td><td>Service는 라벨 <code>selector</code>로 Pod를 찾아 연결하는 별도 오브젝트. Ingress는 호스트·경로 기준 외부 HTTP/HTTPS 라우팅 규칙(파일명 <code>abc.yml</code>도 무관)</td></tr>
-    </tbody></table></div>
-    <p>기억 순서: <b>deploy(이미지·개수) → pod(실제 실행) → svc(접속 연결)</b>. Kubernetes는 IP·포트(NodePort 30000~32767)를 자동 할당하므로 할당된 포트를 확인해야 접속 가능.</p>
-
-    <h3 id="s-aws-k8s-arch-nodes-h2">노드 구성 방식과 비용 · 준비 보충</h3>
-    <div class="table-wrap"><table>
-    <thead><tr><th>구성 방식</th><th>EC2 수</th><th>추천 대상</th><th>핵심 특징</th></tr></thead><tbody>
-    <tr><td class="nowrap">단일 노드</td><td>1대</td><td>개발·테스트·초기 소규모</td><td>EC2 1대에 Master+Worker 겸용(K3s 서버 노드는 기본으로 파드 스케줄 허용). 비용 최저, 서버 장애 시 서비스 중단</td></tr>
-    <tr><td class="nowrap">기본 다중 노드</td><td>최소 2대</td><td>소규모 실서비스·운영 입문</td><td>EC2 #1(Master) + EC2 #2(Worker) 분리 — 트래픽 증가 시 Worker EC2만 추가</td></tr>
-    <tr><td class="nowrap">완벽한 고가용성(HA)</td><td>Master 3대+ (총 4대+)</td><td>대규모·무중단 서비스</td><td>Master 장애까지 대비하려면 Master EC2 최소 3대 필요</td></tr>
-    </tbody></table></div>
-
-    <ul class="facts">
-      <li><strong>환경·비용</strong><div>시드니(<code>ap-southeast-2</code>) <code>rocky</code>(t3.large, <code>apink-ec2</code>), SSH 9022 접속. Docker가 저렴하고 Kubernetes는 고가용성이라 비쌈(RDS 추가 시 비용 급증)</div></li>
-      <li><strong>기본 준비 보충</strong><div>(<a href="#" class="xref" data-go="s-aws-k8s-overview-install">34장</a> 이어서) <code>docker ps</code> 시 <code>failed to connect to the docker API … docker.sock</code> 에러가 나야 완전 정지. <code>.bashrc</code>의 <code>export PATH="/usr/local/bin:$PATH"</code>에 작은따옴표를 쓰면 <code>$PATH</code>가 풀리지 않아 기존 경로가 날아가므로 <b>반드시 큰따옴표</b> 사용</div></li>
-    </ul>
-
-    <div class="dg-bar warn">Kubernetes 구조 — 실제 관계는 <b>Deployment → ReplicaSet → Pod</b>이며, <b>Service</b>는 <code>selector</code>로 Pod를 가리키는 별도 오브젝트. <b>Ingress</b>는 IP를 보정하는 게 아니라 호스트·경로 규칙에 따라 트래픽을 Service로 넘김</div>
-  </section>
 
 <section class="sec" id="s-aws-k3s-scale-svc">
     <h2>deploy 정지·가동(replicas) · 서비스 삭제·expose·404 구분</h2>
@@ -1655,6 +1932,7 @@ curl -I http://10.43.164.23:80                  <span class="c"># 404 Not Found 
 
     <div class="dg-bar warn"><code>scale --replicas=0</code> 주의 — MySQL·Nginx 설정을 파드 안에 직접 넣었더라도 <code>replicas=0</code>으로 내렸다 올리면 파드가 새로 만들어져 설정이 전부 날아감. <code>delete svc</code>는 접근 경로만 지우며 파드는 유지</div>
   </section>
+
 
 <section class="sec" id="s-aws-k3s-yaml-patch">
     <h2>YAML 추출(-o yaml) · patch · 편집 · apply 반영</h2>
@@ -1699,6 +1977,7 @@ spec:
     <div class="dg-bar warn">YAML 편집 주의 — 들여쓰기는 <b>스페이스만</b> 허용(탭 에러). <code>ClusterIP</code> 서비스는 리눅스 소켓 LISTEN(<code>netstat</code>)에 뜨지 않고 kube-proxy의 <code>iptables</code>로 전달되므로 <code>curl</code>로 정상 동작 확인</div>
   </section>
 
+
 <section class="sec" id="s-aws-k3s-nodeport-traefik">
     <h2>NodePort 범위 변경(config.yaml) · 80 직접 지정 · Traefik 비활성화</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — k3s에서 NodePort 80번을 직접 열어 바로 접속하기</p><div class="dg-flow"><div class="dg-node"><h4>① config.yaml</h4><p class="sub">80-32767 · disable: traefik</p></div><div class="dg-arrow">restart k3s</div><div class="dg-node key"><h4>② 서비스 재생성</h4><p class="sub">기존 서비스 삭제 후 expose</p></div><div class="dg-arrow">patch</div><div class="dg-node"><h4>③ nodePort: 80</h4><p class="sub">숫자 따옴표 금지</p></div><div class="dg-arrow">공인 IP:80</div><div class="dg-node accent"><h4>④ Welcome to nginx!</h4><p class="sub">Traefik 404 없이 통과</p></div></div><p class="dg-foot">k3s는 설치 시 <strong>Traefik(L7 리버스 프록시)</strong>을 기본 배포해 80/443 포트를 선점함 — 80번을 NodePort로 직접 쓰려면 <code>/etc/rancher/k3s/config.yaml</code>에 <code>disable: - traefik</code>을 넣고 재시작해야 함</p></div>
@@ -1740,6 +2019,8 @@ curl -I http://&lt;EC2 공인 IP&gt;                    <span class="c"># 브라
 
     <div class="dg-bar warn">80번 NodePort 직접 열기 — ① <code>/etc/rancher/k3s/config.yaml</code>에 <code>service-node-port-range: "80-32767"</code> 및 <code>disable: - traefik</code> 추가 후 <code>restart k3s</code> ② 기존 서비스 삭제·재생성 ③ <code>patch</code> 시 숫자(<code>80</code>)에 따옴표 금지</div>
   </section>
+
+
 <section class="sec" id="s-aws-k3s-debian-nginx">
     <h2>Debian 파드(nginx) 내부 수정 · apt · useradd -m · deploy 삭제 시 svc 정리</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — Debian(nginx) 파드 내부 설정과 deploy·svc 삭제 관계</p><div class="dg-flow"><div class="dg-node"><h4>exec -- /bin/bash</h4><p class="sub">파드 안 진입 (Tab 불가)</p></div><div class="dg-arrow">apt-get</div><div class="dg-node key"><h4>default.conf + useradd -m</h4><p class="sub">/home/mega/html · 755</p></div><div class="dg-arrow">reload</div><div class="dg-node accent"><h4>delete deploy + svc</h4><p class="sub">남은 서비스까지 정리</p></div></div><p class="dg-foot">파드에 들어갈 때는 <code>-- /bin/bash</code>(<code>--</code> 필수). <code>delete deploy</code> 시 파드는 자동 삭제되지만 <strong>Service(svc)는 남으므로</strong> <code>delete svc</code>로 쓰레기 포트를 마저 지워야 함</p></div>
@@ -1769,6 +2050,7 @@ netstat -lntpu | grep 80                        <span class="c"># 결과 없으�
 
     <div class="dg-bar warn">삭제 정리 — Deployment를 지우면 ReplicaSet이 관리하던 파드는 같이 사라지지만 <b>Service(svc)는 별도 리소스라 남음</b>. 안 쓰는 서비스가 남으면 포트가 열린 채 방치되므로 반드시 <code>delete svc</code></div>
   </section>
+
 
 <section class="sec" id="s-aws-k3s-rocky-ssh">
     <h2>Rocky 9 minimal 파드(-- sleep infinity) · SSH 8022 · patch 고정</h2>
@@ -1808,6 +2090,7 @@ kubectl get svc rocky9-svc -o yaml &gt; /home/k3s/rocky9-svc.yaml</code></pre><b
 
     <div class="dg-bar warn">호스트 키와 포트 고정 — 파드 안에 <code>ssh-keygen -A</code>로 호스트 키를 만들지 않으면 외부 SSH 접속이 무조건 실패함. 자동 NodePort(20818)는 재배포마다 바뀌므로 <code>patch</code>로 8022를 고정하고 안 쓰는 보안그룹 포트는 삭제</div>
   </section>
+
 
 <section class="sec" id="s-aws-k3s-rocky-ftp-apache">
     <h2>같은 파드에 vsftpd(8021·패시브)·Apache(80) 추가 · YAML 블록 복사</h2>
@@ -1877,6 +2160,7 @@ kubectl get svc                                 <span class="c"># 8022:8022, 802
     <div class="dg-bar warn">데몬이 먼저 — 파드 안에서 <code>vsftpd &amp;</code> · <code>httpd &amp;</code>가 실제로 떠 있지 않으면 서비스(<code>svc</code>) 포트를 아무리 열어도 연결되지 않음</div>
   </section>
 
+
 <section class="sec" id="s-aws-k3s-mysql-pod">
     <h2>MySQL 파드(set env) · ClusterIP vs NodePort 3306 · DBeaver</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — MySQL 파드 오류(Error) 해결부터 서비스 타입 전환까지</p><div class="dg-flow"><div class="dg-node"><h4>env 없이 생성</h4><p class="sub">0/1 Error (exec 불가)</p></div><div class="dg-arrow">set env</div><div class="dg-node key"><h4>MYSQL_ROOT_PASSWORD</h4><p class="sub">파드 자동 교체 → 1/1</p></div><div class="dg-arrow">expose</div><div class="dg-node"><h4>기본 ClusterIP</h4><p class="sub">내부 통신 전용 3306</p></div><div class="dg-arrow">YAML 수정</div><div class="dg-node accent"><h4>NodePort 3306</h4><p class="sub">DBeaver 외부 접속</p></div></div><p class="dg-foot"><code>create deploy</code>에는 <code>--env</code> 옵션이 없어 <code>kubectl set env</code>로 비밀번호를 주입함 — 실무 DB는 <strong>ClusterIP</strong>로 내부만 열고, 외부 DBeaver가 필요할 때만 <code>NodePort</code> 사용</p></div>
@@ -1918,194 +2202,158 @@ kubectl get svc                                 <span class="c"># mysql-svc Node
 
     <div class="dg-bar warn">MySQL 파드 주의 — ① <code>0/1 Error</code> 파드는 <code>exec</code> 불가(<code>container not found</code>) → <code>kubectl set env</code>로 원인부터 해결 ② DB(3306)는 HTTP가 아니므로 <code>curl -I</code>로 테스트 불가 ③ 실무 DB는 <code>ClusterIP</code> 유지가 원칙</div>
   </section>
-<div class="sn-part" id="s-aws-part8"><p class="sn-part-no">8부</p><p class="sn-part-t">DynamoDB와 Lambda 연동</p></div>
 
-<section class="sec" id="s-aws-dynamo-lambda-setup">
-    <h2>apink-db 생성 · CloudWatch 로그 인사이트 · 환경변수 TABLE_NAME · IAM 권한</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — Lambda가 DynamoDB 테이블(BusStops)에 접근하기 위한 준비</p><div class="dg-flow"><div class="dg-node"><h4>① 함수 생성</h4><p class="sub">apink-db · x86_64 · VPC 없음</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 환경변수</h4><p class="sub">TABLE_NAME = BusStops</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ IAM 실행 역할</h4><p class="sub">DynamoDB FullAccess</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 로그·핸들러</h4><p class="sub">Logs Insights · 파일명.함수명</p></div></div><p class="dg-foot">DynamoDB는 서버리스라 <strong>VPC 연결이 불필요</strong>(EC2 등과 붙을 때만 VPC 사용) — 단, 새 함수를 만들면 실행 역할도 새로 생기므로 DynamoDB 권한을 다시 붙여야 함</p></div>
 
-    <h3 id="s-aws-dynamo-lambda-setup-h1">함수 생성 · CloudWatch Logs Insights · VS Code 동기화</h3>
+<div class="sn-part" id="s-aws-part9"><p class="sn-part-no">9부</p><p class="sn-part-t">k3s 핵심 리소스 · Service · Label · 디버깅</p></div>
+
+<section class="sec" id="s-aws-k3s-yaml-resources-udp">
+    <h2>YAML 속성(apiVersion·spec·resources 100m/1Gi·targetPort) · UDP 4000</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 쿠버네티스 YAML 4대 블록과 포트/자원</p><div class="dg-flow"><div class="dg-node"><h4>apiVersion · kind</h4><p class="sub">K8S API 그룹(v1, apps/v1) · 리소스 종류</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>metadata</h4><p class="sub">name · namespace · labels</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>spec.containers</h4><p class="sub">resources(100m=0.1코어) · OCI 컨테이너</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>Service ports</h4><p class="sub">port(노출) → targetPort(파드)</p></div></div><p class="dg-foot"><code>key: 값</code> 콜론 뒤 <strong>공백 1칸 필수</strong> · <code>targetPort</code>는 Service에만 쓰며 파드 컨테이너 포트를 가리킴 · 파드 안 컨테이너도 일반 OCI 컨테이너</p></div>
+
+    <h3 id="s-aws-k3s-yaml-resources-udp-h1">resources 수치와 UDP 4000 포트 열기</h3>
+    <p><code>resources</code>: <code>cpu: "100m"</code>(0.1코어), <code>"1000m"</code>(1코어), <code>memory: "100Mi"</code>/<code>"1Gi"</code>. 지정하지 않으면 노드 자원을 제한 없이 쓰므로 적절히 할당.</p>
+    <div class="code"><pre><code><span class="c"># [EC2 마스터 · PuTTY · root] UDP 4000 포트 열기 및 확인 (nc 없으면 dnf install nc)</span>
+nc -u -l 0.0.0.0 4000
+netstat -lntpu | grep 4000</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+  </section>
+
+
+<section class="sec" id="s-aws-k3s-kubectl-ops-ctx">
+    <h2>kubectl(logs·describe·top·port-forward) · 기본 네임스페이스 변경</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 장애 추적·자원 모니터링·컨텍스트 네임스페이스</p><div class="dg-flow"><div class="dg-node"><h4>describe · logs</h4><p class="sub">장애 원인 · 표준 출력</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>top pods / nodes</h4><p class="sub">실시간 CPU·메모리(svc 불가)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>port-forward</h4><p class="sub">임시 로컬-파드 연결</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>set-context</h4><p class="sub">기본 ns 변경(-n 생략)</p></div></div><p class="dg-foot"><code>kubectl config set-context --current --namespace=apink</code>로 기본 네임스페이스를 바꾸면 <code>-n apink</code>를 생략해도 해당 네임스페이스에 조회·생성됨</p></div>
+
+    <h3 id="s-aws-k3s-kubectl-ops-ctx-h1">운영·컨텍스트 명령 모음</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] 로그·자원 사용량·임시 포트포워딩·기본 ns 전환</span>
+kubectl logs &lt;파드명&gt; -n apink --tail=30
+kubectl describe pod &lt;파드명&gt; -n apink
+kubectl top pods -n apink
+kubectl top nodes
+kubectl port-forward pod/&lt;파드명&gt; 8080:80
+
+kubectl config current-context
+kubectl config set-context --current --namespace=apink
+kubectl config set-context --current --namespace=default</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+  </section>
+
+
+<section class="sec" id="s-aws-k3s-label-selector">
+    <h2>Label과 Selector(--show-labels·--selector·--overwrite·키-)</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — Key-Value 분류표(Label)와 선택기(Selector)</p><div class="dg-flow"><div class="dg-node"><h4>Label 부여</h4><p class="sub">name=mainui · rel=stable/beta</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>Selector 선택</h4><p class="sub">Service 연결 · 조회/일괄 삭제</p></div><div class="dg-arrow">수정·삭제</div><div class="dg-node accent"><h4>--overwrite / 키-</h4><p class="sub">값 덮어쓰기 · 라벨 제거</p></div></div><p class="dg-foot"><code>kubectl run</code>으로 만든 파드는 <code>run=&lt;파드명&gt;</code>이 자동 부여됨 · 라벨 키는 <code>/</code>·<code>-</code>·<code>.</code> 위주 사용 · 기존 키 값 변경은 <code>--overwrite</code>, 삭제는 <code>키-</code></p></div>
+
+    <h3 id="s-aws-k3s-label-selector-h1">라벨 조회·선택·변경·일괄 삭제 명령</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] Label &amp; Selector 실전 명령</span>
+kubectl get pods --show-labels -n apink2
+kubectl get pods -n apink2 --selector rel=stable
+kubectl delete pods -n apink2 --selector rel=stable
+
+<span class="c"># 새 키 추가(--overwrite 불필요) vs 기존 키 값 변경(--overwrite 필수) vs 삭제(키-)</span>
+kubectl label pod pod-demo -n apink2 rel=alpha
+kubectl label pod pod-demo -n apink2 name=login --overwrite
+kubectl label pod cmdpod -n apink2 run-</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+  </section>
+
+
+<section class="sec" id="s-aws-k3s-service-4types">
+    <h2>Service 4타입(ClusterIP·NodePort·LoadBalancer·ExternalName) · HPA</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 쿠버네티스 Service 4가지 타입 비교</p><div class="dg-flow"><div class="dg-node key"><h4>ClusterIP</h4><p class="sub">내부 Virtual IP (10.43.x.x)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>NodePort</h4><p class="sub">모든 노드 포트 개방</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>LoadBalancer</h4><p class="sub">클라우드 NLB/ALB 자동 생성</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>ExternalName</h4><p class="sub">외부 DNS(CNAME) 연결</p></div></div><p class="dg-foot">Service는 파드 그룹의 단일 진입점 · <strong>replicas</strong>는 고정 개수 복제, <strong>HPA</strong>는 메트릭 기반 파드 자동 증감, <strong>Cluster Autoscaler</strong>는 노드(EC2) 증감</p></div>
+
+    <h3 id="s-aws-k3s-service-4types-h1">서비스 4타입 · 오토스케일링 · 통신 프로토콜 정리</h3>
     <div class="table-wrap"><table>
-    <thead><tr><th>구분</th><th>설정·확인</th><th>이유·주의</th></tr></thead><tbody>
-    <tr><td class="nowrap">함수 생성 (<code>apink-db</code>)</td><td>Python · <b>x86_64</b>(윈도우 PC 기준) · 추가 설정 기본값 · <b>VPC 미연결</b></td><td>DynamoDB는 AWS 관리형 서버리스 서비스라 VPC 설정 불필요. <b>RDS 데이터베이스</b> 메뉴(MySQL·PostgreSQL)에는 DynamoDB가 안 뜸</td></tr>
-    <tr><td class="nowrap">CloudWatch 로그 인사이트</td><td>모니터링 탭 → 점 3개 → <b>Logs Insights</b> → 로그 그룹 <code>/aws/lambda/apink-db</code></td><td><code>START</code>/<code>END</code>·<code>BilledDuration</code>·<code>MaxMemoryUsed</code>로 어디서 오류가 났는지 원인 추적</td></tr>
-    <tr><td class="nowrap">환경변수 <code>TABLE_NAME</code></td><td>구성 &gt; 환경 변수 &gt; 키 <code>TABLE_NAME</code>, 값 <code>BusStops</code></td><td>테이블 이름은 <b>대소문자 구분</b>(<code>BusStops</code>, 기본 키 = <code>정류장 번호</code>). 코드에서 <code>os.environ.get("TABLE_NAME", "BusStops")</code>로 읽음</td></tr>
-    <tr><td class="nowrap">IAM 실행 역할</td><td>구성 &gt; 권한 &gt; 실행 역할(<code>apink-db-role-…</code>) → DynamoDB Full Access 연결</td><td>기본 역할은 CloudWatch Logs 쓰기만 있어 DynamoDB 접근 시 에러. <b>새 함수마다 역할도 새로 생김</b></td></tr>
-    <tr><td class="nowrap">핸들러 &amp; 실행 환경</td><td>런타임 설정 &gt; 핸들러 = <code>파일명.함수명</code> (예: <code>dy_select.lambda_handler</code>)</td><td>Lambda는 별도 <b>Amazon Linux</b>에서 실행되므로 추후 외부 라이브러리는 레이어(Layer)로 추가 필요. 새 파일 만들 때마다 핸들러 수정</td></tr>
-    </tbody></table></div>
-
-    <p>VS Code 연결: <code>aws configure</code>(리전 <code>ap-southeast-2</code>, 출력 <code>json</code>, 자격 증명 <code>C:\Users\&lt;사용자&gt;\.aws\config·credentials</code>) 후 폴더명 <code>apink-db</code> 생성 → AWS Toolkit 연결 → 수정/Deploy가 콘솔 양쪽에 동기화되는지 확인.</p>
-
-    <div class="dg-bar warn">가장 흔한 실수 — ① 새 파일(<code>dy_select.py</code> → <code>dy_all.py</code>)을 만든 뒤 런타임 설정의 <b>핸들러</b>를 안 바꾸면 이전 파일만 계속 실행됨 ② 새 Lambda 함수 생성 시 실행 역할에 DynamoDB 정책을 다시 붙여야 함</div>
-  </section>
-
-<section class="sec" id="s-aws-dynamo-select">
-    <h2>PartiQL 한 건 조회(dy_select.py) · ? 바인딩 · TypeDeserializer·Decimal</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — 쿼리 스트링 → PartiQL 실행 → TypeDeserializer 변환</p><div class="dg-flow"><div class="dg-node"><h4>event 쿼리 스트링</h4><p class="sub">?정류장번호=ADB...</p></div><div class="dg-arrow">? 바인딩</div><div class="dg-node key"><h4>execute_statement</h4><p class="sub">PartiQL · Items 반환</p></div><div class="dg-arrow">deserialize</div><div class="dg-node accent"><h4>JSON 직렬화</h4><p class="sub">Decimal 처리 주의</p></div></div><p class="dg-foot"><code>boto3</code>는 AWS 전체를 다루는 Python SDK — <code>boto3.client("dynamodb")</code>로 클라이언트를 만들고 <code>TypeDeserializer</code>로 <code>{"S": 값}</code> 타입 표기를 벗겨냄</p></div>
-
-    <h3 id="s-aws-dynamo-select-h1">dy_select.py 코드와 핵심 포인트</h3>
-    <div class="code"><pre><code><span class="c"># [VS Code · Lambda 프로젝트 apink-db · dy_select.py · admin]</span>
-import os
-import boto3
-import json
-from boto3.dynamodb.types import TypeDeserializer
-
-dynamodb = boto3.client("dynamodb")
-table_name = os.environ.get("TABLE_NAME", "BusStops")
-types = TypeDeserializer()
-
-def lambda_handler(event, context):
-    <span class="c"># GET ?정류장번호=ADB354000040 (없으면 or {} 로 빈 딕셔너리 처리)</span>
-    item_id = (event.get("queryStringParameters") or {}).get("정류장번호", "ADB354000040")
-    res = dynamodb.execute_statement(
-        Statement=f'select * from "{table_name}" where "정류장번호" = ?',
-        Parameters=[{"S": str(item_id)}],
-    )
-    <span class="c"># 응답 키는 data가 아니라 Items (AI 코드 사용 시 주의)</span>
-    item = res.get("Items", [])
-    result = {k: types.deserialize(v) for k, v in item[0].items()}
-
-    print("조회결과 :", result)
-    <span class="c"># API Gateway 프록시 통합 연결 시 상태 키는 statusCode 사용 (state는 콘솔 테스트용)</span>
-    return {"state": 200, "body": json.dumps(result, ensure_ascii=False, default=str)}</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-
-    <ul class="facts">
-      <li><strong>PartiQL <code>?</code> 바인딩</strong><div>한글 열 이름은 큰따옴표(<code>"정류장번호"</code>)로 감싸고, <code>?</code>가 여러 개면 <code>Parameters</code> 배열 순서대로 매칭(건너뛰기 불가)</div></li>
-      <li><strong><code>TypeDeserializer</code>와 <code>Decimal</code></strong><div>DynamoDB 응답은 <code>{"S": "문자"}</code>·<code>{"N": "123"}</code> 형태. <code>deserialize()</code>가 타입 표기를 벗겨 주지만 숫자 <code>N</code>은 파이썬 <b><code>Decimal</code></b> 객체가 되므로, <code>json.dumps</code>에서 <code>Object of type Decimal is not JSON serializable</code> 에러를 막으려면 <code>default=str</code>이나 문자열 변환 필요</div></li>
-    </ul>
-
-    <div class="dg-bar warn">API Gateway 연동 대비 — <code>TypeDeserializer</code>의 <code>Decimal</code>을 그대로 <code>json.dumps()</code>에 넘기면 직렬화 오류가 발생하므로 <code>default=str</code> 처리 필수. 또한 API Gateway 연결 시 응답 키는 <code>state</code>가 아니라 <code>statusCode</code></div>
-  </section>
-
-<section class="sec" id="s-aws-dynamo-all-limit">
-    <h2>100개 조회(dy_all.py) · ** 언패킹 · PartiQL LIMIT 부재와 NextToken</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — 왜 SELECT에 LIMIT이 안 되고 NextToken 루프를 돌릴까?</p><div class="dg-flow"><div class="dg-node"><h4>execute_statement</h4><p class="sub">**params 언패킹</p></div><div class="dg-arrow">최대 1MB</div><div class="dg-node key"><h4>NextToken 반환</h4><p class="sub">남은 데이터 위치 표식</p></div><div class="dg-arrow">while 반복</div><div class="dg-node accent"><h4>MAX_COUNT (100개)</h4><p class="sub">토큰 없으면 break</p></div></div><p class="dg-foot">DynamoDB PartiQL의 <code>SELECT</code>에는 <strong><code>LIMIT</code> 절이 없음</strong> — 응답도 한 번에 최대 1MB까지만 오므로 <code>Limit</code> 인자와 <code>NextToken</code>을 <code>while</code>로 반복해 채움</p></div>
-
-    <h3 id="s-aws-dynamo-all-limit-h1">Claude Code로 dy_all.py 생성 · 딕셔너리 언패킹(**)</h3>
-    <p>VS Code 터미널에서 <code>claude</code> 실행 후 <code>@dy_select.py 형식을 확인 후 dy_all.py 파일에 데이터 리스트 100개가 출력되는 코드를 작성하시오</code>처럼 요청(테이블 구조·한글 열을 직접 확인해 맞춤). 저장·Deploy 후 핸들러를 <code>dy_all.lambda_handler</code>로 변경.</p>
-    <div class="code"><pre><code><span class="c"># [VS Code · Lambda 프로젝트 apink-db · dy_all.py · admin]</span>
-MAX_COUNT = 100
-items = []
-next_token = None
-
-while len(items) &lt; MAX_COUNT:
-    params = {
-        "Statement": f'select * from "{table_name}"',
-        "Limit": MAX_COUNT - len(items),
-    }
-    if next_token:
-        params["NextToken"] = next_token
-    <span class="c"># **params : 딕셔너리 언패킹 — 키-값 쌍을 풀어 키워드 인자(Statement=..., Limit=...)로 전달</span>
-    res = dynamodb.execute_statement(**params)
-    items.extend(res.get("Items", []))
-    next_token = res.get("NextToken")
-    if not next_token:
-        break</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-
-    <h3 id="s-aws-dynamo-all-limit-h2">도구별 개수 제한 방식 (PartiQL에는 LIMIT 절 없음)</h3>
-    <div class="table-wrap"><table>
-    <thead><tr><th>도구·환경</th><th>개수 제한 방법</th><th>비고</th></tr></thead><tbody>
-    <tr><td class="nowrap">PartiQL <code>SELECT</code> 절</td><td><b>불가</b> (<code>limit 5</code> 문법 없음)</td><td>DynamoDB 조회는 순서도 보장되지 않음</td></tr>
-    <tr><td class="nowrap">AWS CLI (bash)</td><td><code>aws dynamodb execute-statement --statement "select * from 테이블명" --limit 5</code></td><td>쿼리 문장이 아니라 CLI <code>--limit</code> 옵션</td></tr>
-    <tr><td class="nowrap">Python (boto3)</td><td><code>execute_statement</code>의 <code>Limit</code> 키 + <code>NextToken</code> 루프</td><td>한 번 응답 최대 1MB 제한</td></tr>
-    <tr><td class="nowrap">DataGrip</td><td><code>Ctrl+Alt+S</code> &gt; 데이터베이스 &gt; 데이터 에디터 및 뷰어 &gt; <b>페이지 크기 제한</b></td><td>기본값 500 (원하는 건수로 줄여 조회)</td></tr>
-    </tbody></table></div>
-
-    <div class="dg-bar warn">시험 핵심 포인트 — <code>**params</code>의 <code>**</code>는 <b>딕셔너리 언패킹(dictionary unpacking)</b>. DynamoDB PartiQL <code>SELECT</code>에는 <code>LIMIT</code> 절이 없으므로 <code>Limit</code> 파라미터와 <code>NextToken</code>으로 제어</div>
-  </section>
-<section class="sec" id="s-aws-apigw-proxy-search">
-    <h2>API Gateway {proxy+} 경로 · 정류장 검색(dy_api.py) · CORS 축소</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — 정류장 검색 서비스와 {proxy+} 통합 연결</p><div class="dg-flow"><div class="dg-node"><h4>dy_search.html</h4><p class="sub">keyword → ?정류장명=구운산</p></div><div class="dg-arrow">GET · OPTIONS</div><div class="dg-node"><h4>API Gateway</h4><p class="sub">/apink-db/{proxy+} → 통합 연결</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>Lambda (dy_api.py)</h4><p class="sub">핸들러 dy_api.lambda_handler</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>DynamoDB</h4><p class="sub">BusStops 검색 반환</p></div></div><p class="dg-foot"><code>{proxy+}</code> 경로를 만들기만 하면 <strong>Lambda 통합이 빠져 호출이 안 됨</strong> — 반드시 기존 Lambda 통합을 연결하고, CORS는 테스트 후 <code>GET·OPTIONS</code>로 좁힘</p></div>
-
-    <h3 id="s-aws-apigw-proxy-search-h1">{proxy+} 경로와 통합 연결 · 정류장 검색 테스트</h3>
-    <div class="table-wrap"><table>
-    <thead><tr><th>항목</th><th>설정·원리</th><th>주의</th></tr></thead><tbody>
-    <tr><td class="nowrap">HTTP API · 스테이지</td><td><code>apink-db-API</code> · 스테이지 <code>default</code> · <code>ANY</code></td><td>자동 배포는 스테이지 이름이 아니라 <b>자동 배포 설정 여부</b>로 결정(꺼진 스테이지는 직접 배포 클릭)</td></tr>
-    <tr><td class="nowrap"><code>{proxy+}</code> 위치</td><td>루트 <code>/{proxy+}</code> vs 부모 <code>/apink-db/{proxy+}</code></td><td>실무는 어느 API인지 파악되도록 <b>부모 경로 아래</b>에 생성. 생성 후 <b>통합 연결 → 기존 통합(Lambda)</b> 선택 필수</td></tr>
-    <tr><td class="nowrap">정류장 검색(<code>dy_api.py</code>)</td><td>HTML(<code>dy_search.html</code>)은 Lambda에 올리지 않고 Live Server로 실행</td><td>Talend API Tester로 <code>?정류장명=구운산</code> 호출 → <code>200 OK</code> 확인. 실서비스 CORS는 <code>*</code> 대신 <b><code>GET, OPTIONS</code></b>만 허용</td></tr>
-    </tbody></table></div>
-
-    <div class="dg-bar warn">API Gateway 주의 — ① <code>{proxy+}</code> 경로를 추가한 뒤 Lambda 통합을 연결하지 않으면 트리거에도 안 뜨고 호출도 안 됨 ② CORS는 브라우저 정책이므로 서버의 IAM 403은 권한부여 설정으로 해결</div>
-  </section>
-
-<section class="sec" id="s-aws-lambda-fastapi-zip">
-    <h2>FastAPI + Mangum · Lambda zip 배포 패키지(pip --platform)</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — Windows PC에서 Linux Lambda용 FastAPI zip 만들기</p><div class="dg-flow"><div class="dg-node"><h4>① requirements.txt</h4><p class="sub">fastapi · pydantic · mangum</p></div><div class="dg-arrow">--platform</div><div class="dg-node key"><h4>② manylinux2014_x86_64</h4><p class="sub">--target build (wheel만)</p></div><div class="dg-arrow">Compress-Archive</div><div class="dg-node"><h4>③ api-test.zip</h4><p class="sub">build\* 내용 전체 (5.4MB)</p></div><div class="dg-arrow">zip 업로드</div><div class="dg-node accent"><h4>④ Lambda 반영</h4><p class="sub">ImportModuleError 500 해결</p></div></div><p class="dg-foot">Lambda 기본 환경엔 <code>boto3</code>만 있고 <code>fastapi·mangum</code>이 없어 <strong>500(Runtime.ImportModuleError)</strong>이 뜸 — Windows에서 <code>--platform manylinux2014_x86_64</code>로 Linux용 wheel을 받아 zip으로 올려야 함</p></div>
-
-    <h3 id="s-aws-lambda-fastapi-zip-h1">images 테이블 · api_test.py(Mangum) · zip 패키징</h3>
-    <p>이미지 바이너리 저장용 DynamoDB 테이블 <code>images</code>(파티션 키 <code>image_id</code> 문자열, S3 미사용)와 함수 <code>img_upload</code>(Python 3.14, <code>x86_64</code>)를 만든 뒤 <code>api_test.py</code> 작성.</p>
-    <div class="code"><pre><code><span class="c"># [VS Code · Lambda 프로젝트 img_upload · api_test.py · admin]</span>
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from mangum import Mangum
-
-app = FastAPI(title="Test", version="0.1")
-
-@app.get("/")
-def web1():
-    return {"message": "GET 통신체크"}
-
-@app.get("/info")
-def web2():
-    return {"message": "GET 개인정보"}
-
-<span class="c"># 스테이지+경로 접두사(/default/img_upload) 제거해 라우트(/, /info)와 일치시킴</span>
-lambda_handler = Mangum(app, api_gateway_base_path="/default/img_upload")</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-
-    <div class="code"><pre><code><span class="c"># [윈도우 PC · PowerShell 관리자 · D:\api · admin]</span>
-<span class="c"># requirements.txt (fastapi, pydantic, mangum) + api_test.py를 D:\api\build 에 복사 후 실행</span>
-cd D:\api
-python -m pip install --platform manylinux2014_x86_64 --python-version 3.14 --implementation cp --abi cp314 --only-binary=:all: --no-cache-dir --target build -r requirements.txt
-
-<span class="c"># build 폴더 자체가 아니라 build 안의 내용(.*\build\*)을 zip으로 압축 (~5.4MB)</span>
-Compress-Archive -Path .\build\* -DestinationPath .\api-test.zip
-<span class="c"># Lambda 콘솔 &gt; 업데이트 &gt; .zip 파일 업로드 (편집기 Deploy 버튼이 아님)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-
-    <div class="dg-bar warn">zip 패키징 3원칙 — ① <code>--python-version</code>·<code>--abi</code>는 Lambda 런타임(3.14)과 일치, <code>--platform</code>은 아키텍처(<code>x86_64</code>/<code>arm64</code>)와 일치 ② <code>.\build\*</code>로 최상위에 코드+패키지가 바로 보이게 압축 ③ 반영은 편집기 Deploy가 아니라 <b>.zip 파일 업로드</b></div>
-  </section>
-
-<section class="sec" id="s-aws-lambda-403-404-500">
-    <h2>403·404·500 오류 분리 · IAM 권한부여 해제 · base_path</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — 상태 코드와 Lambda 호출 기록으로 문제 위치 1초 판별</p><div class="dg-flow"><div class="dg-node"><h4>403</h4><p class="sub">IAM 권한부여(외부 요청 차단)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>404</h4><p class="sub">경로 · base_path 불일치</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>500 (로그 있음)</h4><p class="sub">ImportModuleError 등 서버</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>502 / 503</h4><p class="sub">Lambda · DynamoDB 권한 확인</p></div></div><p class="dg-foot">먼저 <strong>Lambda 모니터링 호출(Invocations) 기록 유무</strong>로 게이트웨이에서 막혔는지(403·경로 없는 404), Lambda 안까지 들어왔는지(500·Logs Insights)를 갈라 봄</p></div>
-
-    <h3 id="s-aws-lambda-403-404-500-h1">오류 코드별 점검 순서와 해결</h3>
-    <div class="table-wrap"><table>
-    <thead><tr><th>응답 코드</th><th>의미·원인</th><th>확인·해결 위치</th></tr></thead><tbody>
-    <tr><td class="nowrap"><b>403</b></td><td>권한 없음 — 외부 HTTP 요청이 IAM 인증 경로를 호출함</td><td>API Gateway &gt; 권한부여: 외부 공개 API는 <b>루트·<code>{proxy+}</code> 경로 모두 IAM 권한부여 해제</b> (authorizer는 별도 발급자 있을 때만)</td></tr>
-    <tr><td class="nowrap"><b>404</b></td><td>게이트웨이 경로 없음(모니터링 기록 없음) 또는 <code>api_gateway_base_path</code> 불일치</td><td><code>/img_upload/{proxy+}</code> 생성·통합 연결 + <code>Mangum(app, api_gateway_base_path="/default/img_upload")</code></td></tr>
-    <tr><td class="nowrap"><b>500</b></td><td>서버 오류 — 이번 실습에선 <code>Runtime.ImportModuleError</code>(패키지 미포함)</td><td>Lambda 모니터링 &gt; <b>CloudWatch Logs Insights</b>에서 <code>@message</code> 확인 후 zip 패키징 배포</td></tr>
-    <tr><td class="nowrap"><b>502 / 503</b></td><td>Lambda 실행·응답 실패 또는 후단 DB 문제</td><td>Lambda 로그 확인 → DynamoDB IAM 권한·테이블명 확인</td></tr>
-    </tbody></table></div>
-
-    <div class="dg-bar warn">디버깅 습관 — HTTP 4xx(요청·경로·권한)와 5xx(서버·코드·패키지)는 담당 부서가 아니라 <b>원인 계층</b>을 구분함. API를 만든 뒤에는 반드시 Talend API Tester로 <code>GET 200</code>부터 확인</div>
-  </section>
-<section class="sec" id="s-aws-dynamo-binary-upload">
-    <h2>이미지 바이너리 업로드 · PutItem AccessDenied 500 · 400KB 한도</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — image_upload.html → FastAPI(POST /upload) → DynamoDB Binary 저장</p><div class="dg-flow"><div class="dg-node"><h4>image_upload.html</h4><p class="sub">Go Live · POST /upload</p></div><div class="dg-arrow">파일 첨부</div><div class="dg-node"><h4>Lambda (api_test.py)</h4><p class="sub">byte → 문자열 / Binary</p></div><div class="dg-arrow">PutItem 권한</div><div class="dg-node key"><h4>IAM 실행 역할</h4><p class="sub">DynamoDBFullAccess 연결</p></div><div class="dg-arrow">저장</div><div class="dg-node accent"><h4>DynamoDB images</h4><p class="sub">항목 최대 400KB</p></div></div><p class="dg-foot">S3 없이 이미지를 <strong>Binary</strong>로 DB에 넣으면 DB 백업만으로 이미지도 복구되지만, DynamoDB는 <strong>한 항목 최대 400KB 고정</strong>이므로 큰 파일은 S3에 두고 키만 저장</p></div>
-
-    <h3 id="s-aws-dynamo-binary-upload-h1">Claude Code(manual) 지시 · PutItem 500 해결</h3>
-    <ul class="facts">
-      <li><strong>인프라 정보 선확보 &amp; <code>manual</code> 모드</strong><div><code>claude</code> 실행 후 요청 안 한 파일까지 지우지 않도록 <b>manual 모드</b> 사용. 리전(<code>ap-southeast-2</code>)·테이블명(<code>images</code>)·파티션 키(<code>image_id</code>)·프런트명(<code>image_upload.html</code>)·트리거 URL(<code>…/default/img_upload/{proxy+}</code>)을 정확히 적어 지시</div></li>
-      <li><strong>소스 수정 vs 재패키징</strong><div><code>fastapi·pydantic·mangum</code>이 이미 zip으로 올라가 있고 <code>base64·json·uuid·datetime</code>(내장)·<code>boto3</code>(기본 포함)만 쓰면 <b>Deploy</b>만으로 반영. 추가 라이브러리 도입 시에만 zip 재패키징</div></li>
-      <li><strong><code>PutItem</code> AccessDenied (500) 해결</strong><div>Lambda 모니터링 &gt; CloudWatch Logs(<code>platform.report</code>) &gt; <code>is not authorized to perform: dynamodb:PutItem</code> 확인 → 실행 역할(<code>img_upload-role-…</code>)에 <code>AmazonDynamoDBFullAccess</code>(및 필요 시 <code>AmazonAPIGatewayAdministrator</code>·Invoke·S3) 정책 추가(기존 정책 유지)</div></li>
-    </ul>
-
-    <div class="dg-bar warn">DynamoDB 바이너리 한계 — DynamoDB <b>항목(item) 크기 한도는 400KB로 고정</b>(늘릴 수 없음). 큰 이미지는 S3에 저장하고 DB에는 S3 키·URL만 넣는 것이 정석</div>
-  </section>
-
-<section class="sec" id="s-aws-lambda-timeout-svg-webp">
-    <h2>Lambda 제한시간(15분)·메모리(128~512MB)·6MB 한도 · SVG/WebP/WebM</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — 큰 이미지 업로드 시 500 원인과 경량 포맷</p><div class="dg-flow"><div class="dg-node"><h4>제한시간(Timeout)</h4><p class="sub">최대 15분 · 실무 30초 안</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>메모리 &amp; 임시공간</h4><p class="sub">기본 128→512MB · /tmp 512MB</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>동기 페이로드 한도</h4><p class="sub">요청·응답 최대 6MB 고정</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>경량 포맷</h4><p class="sub">SVG(XML) · WebP · WebM</p></div></div><p class="dg-foot">이미지 처리 중 시간·메모리 초과로 500이 나면 <strong>Lambda &gt; 구성 &gt; 일반 구성</strong>에서 메모리(512MB)·제한시간을 조정하고, 이미지 자체는 <strong>WebP·SVG</strong>로 경량화</p></div>
-
-    <h3 id="s-aws-lambda-timeout-svg-webp-h1">Lambda 일반 구성 수치 · 차세대 포맷 비교</h3>
-    <div class="table-wrap"><table>
-    <thead><tr><th>항목 / 포맷</th><th>핵심 수치·특징</th><th>실무·시험 포인트</th></tr></thead><tbody>
-    <tr><td class="nowrap">제한 시간(Timeout)</td><td>최대 <b>15분</b>(시험 단골), 실무는 <b>30초 이내</b></td><td>길수록 비용·부하 증가</td></tr>
-    <tr><td class="nowrap">메모리 / 임시 스토리지</td><td>기본 <b>128MB</b> → 큰 이미지 <b>512MB</b> / <code>/tmp</code> 기본 <b>512MB</b></td><td>동기 호출 요청·응답 <b>페이로드 한도는 6MB</b>(메모리 설정과 별개)</td></tr>
-    <tr><td class="nowrap"><b>SVG</b></td><td><b>XML 코드</b>로 된 벡터 이미지(<code>fill</code>·크기 코드로 수정, 그라데이션 가능)</td><td>확대해도 화질 저하 없음 · 바이너리 변환 없이 DB에 코드 저장 가능</td></tr>
-    <tr><td class="nowrap"><b>WebP / WebM</b></td><td>PNG보다 작은 <b>WebP</b>(애니메이션 지원) / mp4보다 작은 웹 영상 <b>WebM</b></td><td>움직이는 WebP는 브라우저에선 움직이고 기본 사진 앱에선 정지</td></tr>
+    <thead><tr><th>타입·개념</th><th>핵심 설명</th><th>정확한 구분</th></tr></thead><tbody>
+    <tr><td class="nowrap"><b>ClusterIP</b></td><td>클러스터 내부 전용 단일 진입점(Virtual IP, k3s 기본 <code>10.43.0.0/16</code>)</td><td>기본값. 외부 직접 접속 불가</td></tr>
+    <tr><td class="nowrap"><b>NodePort</b></td><td>ClusterIP 위에 모든 노드의 특정 포트(예: <code>80</code>·<code>30000~</code>)를 열어 외부 접속</td><td>노드 IP:포트로 접근</td></tr>
+    <tr><td class="nowrap"><b>LoadBalancer</b></td><td>AWS NLB/ALB 등 클라우드 외부 로드밸런서를 자동 프로비전해 트래픽 분산</td><td>파일 공유 기능이 아님</td></tr>
+    <tr><td class="nowrap"><b>ExternalName</b></td><td><code>externalName</code> 필드에 외부 도메인(CNAME)을 매핑</td><td>클러스터 내 서비스명으로 외부 주소 호출</td></tr>
+    <tr><td class="nowrap"><b>HPA vs CA</b></td><td><b>HPA</b> = CPU 등 메트릭(metrics-server) 보고 파드 수 증감 / <b>CA</b> = 노드(EC2) 수 증감</td><td><code>replicas</code> 고정 복제와 다름</td></tr>
     </tbody></table></div>
   </section>
+
+
+<section class="sec" id="s-aws-k3s-clusterip-lb">
+    <h2>ClusterIP(10.43.x.x) 로드밸런싱 · Endpoints 확인</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — curl 10.43.100.100 호출 시 3개 파드로 랜덤 분산</p><div class="dg-flow"><div class="dg-node"><h4>Deployment (webui)</h4><p class="sub">httpd:latest · replicas=3</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>ClusterIP (10.43.100.100)</h4><p class="sub">selector: app=webui</p></div><div class="dg-arrow">Endpoints</div><div class="dg-node accent"><h4>파드 3개 (10.42.0.x)</h4><p class="sub">server1 / server2 / server3</p></div></div><p class="dg-foot"><code>clusterIP</code>는 서비스 CIDR(<code>10.43.0.0/16</code>) 안에서만 지정 가능 — 파드 IP 대역(<code>10.42.x.x</code>)이나 노드 사설 IP(<code>10.0.1.13</code>)를 넣으면 범위 오류</p></div>
+
+    <h3 id="s-aws-k3s-clusterip-lb-h1">httpd 3파드 · ClusterIP YAML · Endpoints 분산 확인</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · /root/k3s/test/svc-httpd.yaml · root] ClusterIP 직접 지정 Service</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: httpd-service
+  namespace: apink
+spec:
+  type: ClusterIP
+  clusterIP: 10.43.100.100
+  selector:
+    app: webui
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] 파드별 식별 페이지 작성 후 ClusterIP 분산 테스트</span>
+kubectl create deploy webui --image=httpd:latest --replicas=3 -n apink
+<span class="c"># 각 파드의 /usr/local/apache2/htdocs/index.html 에 server1, server2, server3 기록</span>
+kubectl create -f svc-httpd.yaml
+kubectl describe svc httpd-service -n apink   <span class="c"># Endpoints: 10.42.0.108:80, 109:80, 110:80</span>
+curl 10.43.100.100                           <span class="c"># 반복 실행 시 server1/2/3 무작위 응답</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+  </section>
+
+
+<section class="sec" id="s-aws-k3s-headless-dns">
+    <h2>Headless Service(clusterIP: None) · Pod DNS 접속</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — ClusterIP(가상 IP) vs Headless(clusterIP: None + DNS)</p><div class="dg-flow"><div class="dg-node"><h4>ClusterIP Service</h4><p class="sub">10.43.100.100 가상 IP 접속</p></div><div class="dg-arrow">vs</div><div class="dg-node key"><h4>Headless Service</h4><p class="sub">clusterIP: None · DNS 직접 해석</p></div><div class="dg-arrow">Pod DNS</div><div class="dg-node accent"><h4>10-42-0-133.apink.pod.cluster.local</h4><p class="sub">IP 점(.) → 대시(-)</p></div></div><p class="dg-foot"><code>&lt;ip-대시&gt;.&lt;ns&gt;.pod.cluster.local</code>은 서비스 종류와 무관한 파드 DNS이며, Headless 서비스 자체의 DNS(<code>&lt;서비스명&gt;.&lt;ns&gt;.svc.cluster.local</code>)는 파드 IP 목록으로 해석됨</p></div>
+
+    <h3 id="s-aws-k3s-headless-dns-h1">Headless YAML 및 테스트 파드 DNS 확인</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · /test/svcless-httpd.yaml · root] clusterIP: None 설정</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: httpd-less-service
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: webui
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] 테스트 파드(centos:7)에서 resolv.conf 및 Pod DNS 접속</span>
+kubectl run testpod -it --image=centos:7 /bin/bash
+cat /etc/resolv.conf
+curl 10-42-0-133.apink.pod.cluster.local</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+  </section>
+
+
+<section class="sec" id="s-aws-k3s-ecr-secret-debug">
+    <h2>ECR imagePullSecrets(12시간 토큰) · Endpoints &lt;none&gt; 디버깅</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 프라이빗 ECR 풀(Secret)과 Headless 접속 디버깅</p><div class="dg-flow"><div class="dg-node"><h4>① Secret 생성</h4><p class="sub">docker-registry · ECR 12시간 토큰</p></div><div class="dg-arrow">imagePullSecrets</div><div class="dg-node key"><h4>② 파드 풀(Pull)</h4><p class="sub">같은 ns · 리전(ap-southeast-2) 일치</p></div><div class="dg-arrow">selector 일치</div><div class="dg-node accent"><h4>③ 외부 port-forward</h4><p class="sub">--address 0.0.0.0 · Tomcat 기동</p></div></div><p class="dg-foot"><strong>프라이빗 레지스트리</strong>(ECR·프라이빗 Docker Hub 모두)는 <code>imagePullSecrets</code> 필요 · <code>.dockerconfigjson</code>은 base64 인코딩(암호화 아님)이며 <code>get-login-password</code> 토큰은 <strong>12시간 유효</strong></p></div>
+
+    <h3 id="s-aws-k3s-ecr-secret-debug-h1">ECR Secret 생성 · 확인 &amp; Headless 접속 장애 해결 3단계</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] ECR 접속용 Secret 생성 및 base64 디코딩 확인</span>
+kubectl create secret docker-registry ecr-secret \
+  --docker-server=&lt;계정ID&gt;.dkr.ecr.ap-southeast-2.amazonaws.com \
+  --docker-username=AWS \
+  --docker-password="$(aws ecr get-login-password --region ap-southeast-2)" \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+kubectl get secret ecr-secret -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d | jq</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] port-forward 타임아웃 / connection refused 해결 흐름</span>
+kubectl get endpoints tomcat-service
+kubectl get svc tomcat-service -o yaml | grep -A 5 "selector:"
+kubectl label pod tomcat-pod app=was
+
+<span class="c"># 파드 내부 8080 프로세스(Tomcat) 미기동 시 직접 기동 후 0.0.0.0으로 포워딩</span>
+kubectl exec -it tomcat-pod -- /home/megazone/tomcat/bin/startup.sh
+kubectl port-forward --address 0.0.0.0 svc/tomcat-service 8080:8080</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">디버깅 요약 — ① <code>port-forward</code> 타임아웃 + <code>ENDPOINTS &lt;none&gt;</code> = Service(ClusterIP/Headless 모두)의 <code>selector</code>와 파드 라벨 불일치 ② <code>127.0.0.1</code>은 로컬 전용이라 외부는 <code>--address 0.0.0.0</code> ③ <code>connection refused</code> = 파드 안 프로세스(Tomcat) 미기동 (참고: Deployment가 안 보이는 건 ECR 때문이 아니라 Pod를 직접 만들었기 때문)</div>
+  </section>
+
+
+<div class="sn-part" id="s-aws-part10"><p class="sn-part-no">10부</p><p class="sn-part-t">k3s 멀티노드(Master·Worker) · ConfigMap · NFS</p></div>
 
 <section class="sec" id="s-aws-k3s-master-worker-prep">
     <h2>k3s 마스터·워커 준비(EC2 2대 · delete svc) · 클러스터·Service·Secret</h2>
@@ -2129,15 +2377,7 @@ kubectl delete svc rocky9-svc psql16 mysql-svc</code></pre><button class="copy" 
 
     <p class="note-verify" data-note-verify="vpc-81">확인 필요: 강의 81:22~81:52 구간의 기본(default) VPC 관련 언급("기본 VPC 사용 금지" vs "기본값으로 두지 말고 같은 VPC 지정")은 원본 영상 확인 권장.</p>
   </section>
-<div class="sn-part" id="s-aws-part9"><p class="sn-part-no">9부</p><p class="sn-part-t">k3s 멀티노드(Master·Worker)와 ConfigMap</p></div>
 
-<section class="sec" id="s-aws-k3s-msa-criteria">
-    <h2>쿠버네티스 사용 4대 기준 · MSA 구성도(Kafka · Eureka)</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — 쿠버네티스가 필요한 4가지 기준 (하나라도 해당하면 도입)</p><div class="dg-flow"><div class="dg-node"><h4>① API 다중 Replica</h4><p class="sub">결제 통보 API · 상시 가동</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 트래픽 급변</h4><p class="sub">이커머스·수강신청·배달</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 잦은 롤링 업데이트</h4><p class="sub">순차 교체로 무중단 유지</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 마이크로서비스(MSA)</h4><p class="sub">기능별 수평 확장 · Kafka</p></div></div><p class="dg-foot">MSA 시스템: 클라이언트 → API 게이트웨이 → 업무별 서비스(회원·주문 등) → 서비스별 DB(MongoDB·MariaDB·Oracle 등) + <strong>Kafka</strong>(데이터 싱크) + 쿠버네티스 + <strong>Eureka</strong></p></div>
-
-    <h3 id="s-aws-k3s-msa-criteria-h1">도입 기준 4가지와 MSA 흐름</h3>
-    <p>포털·금융·증권·이커머스·예매·배달·이러닝처럼 단일 인스턴스로 버티기 어려운 서비스는 위 4가지 중 하나 이상을 충족하며, 인프라 담당자가 먼저 클러스터 기반을 깔아야 개발이 투입됨.</p>
-  </section>
 
 <section class="sec" id="s-aws-k3s-master-worker-join">
     <h2>마스터·워커 조인(node-token·k3s-agent) · 포트 6443·8472·10250</h2>
@@ -2173,6 +2413,7 @@ systemctl status k3s-agent</code></pre><button class="copy" type="button" aria-l
     </tbody></table></div>
   </section>
 
+
 <section class="sec" id="s-aws-k3s-worker-ctr-nodeport">
     <h2>워커 확인(ctr·crictl ps) · replicas=2 · 전용 네임스페이스(apink)</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 마스터에서 배포(replicas=2)하고 워커는 containerd로 확인</p><div class="dg-flow"><div class="dg-node"><h4>kubectl create deploy</h4><p class="sub">--replicas=2 -n apink</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>마스터 + 워커 분산</h4><p class="sub">pods -o wide · endpoints 2개</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>워커 확인</h4><p class="sub">ctr -n k8s.io · crictl ps</p></div></div><p class="dg-foot">워커 노드에는 <code>kubeconfig</code>가 없어 <strong>워커에서 <code>kubectl</code>을 치면 connection refused</strong> — 워커 컨테이너 확인은 <code>ctr -n k8s.io</code>나 <code>crictl ps</code> 사용</p></div>
@@ -2194,6 +2435,7 @@ kubectl get endpoints nginx-svc -n default</code></pre><button class="copy" type
 
     <div class="dg-bar warn">네임스페이스 주의 — ① <code>default</code> 대신 전용 네임스페이스(<code>apink</code>) 사용 ② <b>네임스페이스를 삭제하면 그 안의 서비스·파드가 통째로 삭제</b>됨 ③ 파드만 지우면 Deployment가 바로 재생성하므로 Deployment를 지워야 완전히 제거됨</div>
   </section>
+
 
 <section class="sec" id="s-aws-k3s-configmap-volume">
     <h2>ConfigMap(nginx-html) 볼륨 마운트 · kubectl patch · YAML 탭 금지</h2>
@@ -2229,6 +2471,8 @@ kubectl exec -it &lt;새 파드명&gt; -n apink -- cat /usr/share/nginx/html/ind
 
     <div class="dg-bar warn">실수 방지 3가지 — ① <code>kubectl exec -it &lt;파드&gt; -- 명령</code>에서 <code>--</code> 필수 ② <code>patch</code>/<code>edit</code> 후 파드 이름이 새로 바뀌므로 <code>get pods</code>로 새 파드명 확인 ③ <b>YAML 들여쓰기는 스페이스만</b>(<code>kubectl edit</code>에서 탭을 쓰면 <code>found character that cannot start any token</code> 오류로 <code>/tmp/kubectl-edit-….yaml</code> 저장)</div>
   </section>
+
+
 <section class="sec" id="s-aws-k3s-nfs-server-mount">
     <h2>NFS 서버·워커 마운트(2049·111) · 재연결(k3s-agent.service.env)</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 파일 20개 이상 동기화는 ConfigMap 대신 NFS(AWS에선 EFS)</p><div class="dg-flow"><div class="dg-node"><h4>마스터 NFS 서버</h4><p class="sub">/etc/exports · nfs-server</p></div><div class="dg-arrow">2049·111</div><div class="dg-node key"><h4>워커 마운트</h4><p class="sub">mount -t nfs4 vers=4.1</p></div><div class="dg-arrow">사설 IP</div><div class="dg-node accent"><h4>실시간 동기화</h4><p class="sub">/data/k3s ↔ /mnt/k3s</p></div></div><p class="dg-foot">NFS 포트: <strong>TCP 2049(nfsd) + TCP/UDP 111(rpcbind)</strong> (참고: AWS EFS는 NFSv4.1이라 <strong>TCP 2049 하나만</strong> 필요). 수동 <code>mount</code>는 재부팅 시 풀리므로 영구 마운트는 <code>/etc/fstab</code> 등록</p></div>
@@ -2256,6 +2500,7 @@ systemctl restart k3s-agent</code></pre><button class="copy" type="button" aria-
 
     <div class="dg-bar warn">NFS 옵션·유닛 이름 주의 — ① 서비스 유닛은 <code>nfs</code>가 아니라 <b><code>nfs-server</code></b> ② <code>no_root_squash</code>는 클라이언트 root가 서버에서도 root 권한을 갖도록(squash 끔) 하는 옵션 ③ <code>INTERNAL-IP</code>는 K8S가 아니라 <b>VPC DHCP가 부여한 사설 IP</b>(재부팅 후에도 유지)</div>
   </section>
+
 
 <section class="sec" id="s-aws-k3s-pv-pvc">
     <h2>PV·PVC(RWX·Retain·Bound) · ConfigMap(nginx-cnf) · Deployment 마운트</h2>
@@ -2291,6 +2536,7 @@ kubectl apply -f nginx.yaml</code></pre><button class="copy" type="button" aria-
     <p>Deployment의 <code>volumeMounts</code>와 <code>volumes</code> 연결: <code>volumeMounts.name</code> = <code>volumes.name</code>, <code>persistentVolumeClaim.claimName</code> = <code>nfs-user-pvc</code>/<code>nfs-www-pvc</code>, 설정 ConfigMap(<code>/etc/nginx/conf.d</code>)만 <code>readOnly: true</code>. (주의: NFS PV의 <code>capacity</code>는 선언값이라 실제 쓰기 한도는 NFS 서버 디스크 여유 공간에 따르며, ConfigMap은 비기밀 설정용이고 기밀은 Secret 사용)</p>
   </section>
 
+
 <section class="sec" id="s-aws-k3s-nfs-ops-cleanup">
     <h2>NFS 운영(rollout restart·백업·/etc 공유 금지) · 해제(umount·delete pv)</h2>
     <div class="dg"><p class="dg-title">한눈에 보기 — 운영 3원칙과 삭제 시 PV가 남는 이유</p><div class="dg-flow"><div class="dg-node"><h4>설정 변경 반영</h4><p class="sub">rollout restart deploy</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>백업 위치</h4><p class="sub">로컬 /data/k3s (파드 X)</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>/etc·/usr·/var 금지</h4><p class="sub">OS 섞여 부팅 불능</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>네임스페이스 삭제 후</h4><p class="sub">PV는 Released → 따로 delete</p></div></div><p class="dg-foot"><code>kubectl delete ns apink</code>를 해도 <strong>클러스터 범위인 PV는 <code>Released</code> 상태로 남음</strong> — 별도로 <code>kubectl delete pv</code> 해야 정리됨</p></div>
@@ -2312,145 +2558,4 @@ umount /mnt/k3s/users
 umount /mnt/k3s/www</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
 
     <div class="dg-bar warn">주의 — ① <code>/etc</code>·<code>/usr</code>·<code>/var</code>를 통째로 NFS 공유하면 Rocky와 Amazon Linux OS 파일이 섞여 서버가 부팅 불능이 됨(가상 <code>etc</code> 등 공유 영역 내부만 사용) ② 마스터가 exports를 끊으면 워커는 <code>Permission denied</code>가 뜨므로 <code>umount</code>로 해제</div>
-  </section>
-
-<section class="sec" id="s-aws-k3s-service-4types">
-    <h2>Service 4타입(ClusterIP·NodePort·LoadBalancer·ExternalName) · HPA</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — 쿠버네티스 Service 4가지 타입 비교</p><div class="dg-flow"><div class="dg-node key"><h4>ClusterIP</h4><p class="sub">내부 Virtual IP (10.43.x.x)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>NodePort</h4><p class="sub">모든 노드 포트 개방</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>LoadBalancer</h4><p class="sub">클라우드 NLB/ALB 자동 생성</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>ExternalName</h4><p class="sub">외부 DNS(CNAME) 연결</p></div></div><p class="dg-foot">Service는 파드 그룹의 단일 진입점 · <strong>replicas</strong>는 고정 개수 복제, <strong>HPA</strong>는 메트릭 기반 파드 자동 증감, <strong>Cluster Autoscaler</strong>는 노드(EC2) 증감</p></div>
-
-    <h3 id="s-aws-k3s-service-4types-h1">서비스 4타입 · 오토스케일링 · 통신 프로토콜 정리</h3>
-    <div class="table-wrap"><table>
-    <thead><tr><th>타입·개념</th><th>핵심 설명</th><th>정확한 구분</th></tr></thead><tbody>
-    <tr><td class="nowrap"><b>ClusterIP</b></td><td>클러스터 내부 전용 단일 진입점(Virtual IP, k3s 기본 <code>10.43.0.0/16</code>)</td><td>기본값. 외부 직접 접속 불가</td></tr>
-    <tr><td class="nowrap"><b>NodePort</b></td><td>ClusterIP 위에 모든 노드의 특정 포트(예: <code>80</code>·<code>30000~</code>)를 열어 외부 접속</td><td>노드 IP:포트로 접근</td></tr>
-    <tr><td class="nowrap"><b>LoadBalancer</b></td><td>AWS NLB/ALB 등 클라우드 외부 로드밸런서를 자동 프로비전해 트래픽 분산</td><td>파일 공유 기능이 아님</td></tr>
-    <tr><td class="nowrap"><b>ExternalName</b></td><td><code>externalName</code> 필드에 외부 도메인(CNAME)을 매핑</td><td>클러스터 내 서비스명으로 외부 주소 호출</td></tr>
-    <tr><td class="nowrap"><b>HPA vs CA</b></td><td><b>HPA</b> = CPU 등 메트릭(metrics-server) 보고 파드 수 증감 / <b>CA</b> = 노드(EC2) 수 증감</td><td><code>replicas</code> 고정 복제와 다름</td></tr>
-    </tbody></table></div>
-  </section>
-
-<section class="sec" id="s-aws-k3s-clusterip-lb">
-    <h2>ClusterIP(10.43.x.x) 로드밸런싱 · Endpoints 확인</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — curl 10.43.100.100 호출 시 3개 파드로 랜덤 분산</p><div class="dg-flow"><div class="dg-node"><h4>Deployment (webui)</h4><p class="sub">httpd:latest · replicas=3</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>ClusterIP (10.43.100.100)</h4><p class="sub">selector: app=webui</p></div><div class="dg-arrow">Endpoints</div><div class="dg-node accent"><h4>파드 3개 (10.42.0.x)</h4><p class="sub">server1 / server2 / server3</p></div></div><p class="dg-foot"><code>clusterIP</code>는 서비스 CIDR(<code>10.43.0.0/16</code>) 안에서만 지정 가능 — 파드 IP 대역(<code>10.42.x.x</code>)이나 노드 사설 IP(<code>10.0.1.13</code>)를 넣으면 범위 오류</p></div>
-
-    <h3 id="s-aws-k3s-clusterip-lb-h1">httpd 3파드 · ClusterIP YAML · Endpoints 분산 확인</h3>
-    <div class="code"><pre><code><span class="c"># [마스터 EC2 · /root/k3s/test/svc-httpd.yaml · root] ClusterIP 직접 지정 Service</span>
-apiVersion: v1
-kind: Service
-metadata:
-  name: httpd-service
-  namespace: apink
-spec:
-  type: ClusterIP
-  clusterIP: 10.43.100.100
-  selector:
-    app: webui
-  ports:
-  - protocol: TCP
-    port: 80
-    targetPort: 80</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-
-    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] 파드별 식별 페이지 작성 후 ClusterIP 분산 테스트</span>
-kubectl create deploy webui --image=httpd:latest --replicas=3 -n apink
-<span class="c"># 각 파드의 /usr/local/apache2/htdocs/index.html 에 server1, server2, server3 기록</span>
-kubectl create -f svc-httpd.yaml
-kubectl describe svc httpd-service -n apink   <span class="c"># Endpoints: 10.42.0.108:80, 109:80, 110:80</span>
-curl 10.43.100.100                           <span class="c"># 반복 실행 시 server1/2/3 무작위 응답</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-  </section>
-<div class="sn-part" id="s-aws-part10"><p class="sn-part-no">10부</p><p class="sn-part-t">k3s YAML·Headless·Label·ECR Secret</p></div>
-
-<section class="sec" id="s-aws-k3s-yaml-resources-udp">
-    <h2>YAML 속성(apiVersion·spec·resources 100m/1Gi·targetPort) · UDP 4000</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — 쿠버네티스 YAML 4대 블록과 포트/자원</p><div class="dg-flow"><div class="dg-node"><h4>apiVersion · kind</h4><p class="sub">K8S API 그룹(v1, apps/v1) · 리소스 종류</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>metadata</h4><p class="sub">name · namespace · labels</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>spec.containers</h4><p class="sub">resources(100m=0.1코어) · OCI 컨테이너</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>Service ports</h4><p class="sub">port(노출) → targetPort(파드)</p></div></div><p class="dg-foot"><code>key: 값</code> 콜론 뒤 <strong>공백 1칸 필수</strong> · <code>targetPort</code>는 Service에만 쓰며 파드 컨테이너 포트를 가리킴 · 파드 안 컨테이너도 일반 OCI 컨테이너</p></div>
-
-    <h3 id="s-aws-k3s-yaml-resources-udp-h1">resources 수치와 UDP 4000 포트 열기</h3>
-    <p><code>resources</code>: <code>cpu: "100m"</code>(0.1코어), <code>"1000m"</code>(1코어), <code>memory: "100Mi"</code>/<code>"1Gi"</code>. 지정하지 않으면 노드 자원을 제한 없이 쓰므로 적절히 할당.</p>
-    <div class="code"><pre><code><span class="c"># [EC2 마스터 · PuTTY · root] UDP 4000 포트 열기 및 확인 (nc 없으면 dnf install nc)</span>
-nc -u -l 0.0.0.0 4000
-netstat -lntpu | grep 4000</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-  </section>
-
-<section class="sec" id="s-aws-k3s-kubectl-ops-ctx">
-    <h2>kubectl(logs·describe·top·port-forward) · 기본 네임스페이스 변경</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — 장애 추적·자원 모니터링·컨텍스트 네임스페이스</p><div class="dg-flow"><div class="dg-node"><h4>describe · logs</h4><p class="sub">장애 원인 · 표준 출력</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>top pods / nodes</h4><p class="sub">실시간 CPU·메모리(svc 불가)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>port-forward</h4><p class="sub">임시 로컬-파드 연결</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>set-context</h4><p class="sub">기본 ns 변경(-n 생략)</p></div></div><p class="dg-foot"><code>kubectl config set-context --current --namespace=apink</code>로 기본 네임스페이스를 바꾸면 <code>-n apink</code>를 생략해도 해당 네임스페이스에 조회·생성됨</p></div>
-
-    <h3 id="s-aws-k3s-kubectl-ops-ctx-h1">운영·컨텍스트 명령 모음</h3>
-    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] 로그·자원 사용량·임시 포트포워딩·기본 ns 전환</span>
-kubectl logs &lt;파드명&gt; -n apink --tail=30
-kubectl describe pod &lt;파드명&gt; -n apink
-kubectl top pods -n apink
-kubectl top nodes
-kubectl port-forward pod/&lt;파드명&gt; 8080:80
-
-kubectl config current-context
-kubectl config set-context --current --namespace=apink
-kubectl config set-context --current --namespace=default</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-  </section>
-
-<section class="sec" id="s-aws-k3s-headless-dns">
-    <h2>Headless Service(clusterIP: None) · Pod DNS 접속</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — ClusterIP(가상 IP) vs Headless(clusterIP: None + DNS)</p><div class="dg-flow"><div class="dg-node"><h4>ClusterIP Service</h4><p class="sub">10.43.100.100 가상 IP 접속</p></div><div class="dg-arrow">vs</div><div class="dg-node key"><h4>Headless Service</h4><p class="sub">clusterIP: None · DNS 직접 해석</p></div><div class="dg-arrow">Pod DNS</div><div class="dg-node accent"><h4>10-42-0-133.apink.pod.cluster.local</h4><p class="sub">IP 점(.) → 대시(-)</p></div></div><p class="dg-foot"><code>&lt;ip-대시&gt;.&lt;ns&gt;.pod.cluster.local</code>은 서비스 종류와 무관한 파드 DNS이며, Headless 서비스 자체의 DNS(<code>&lt;서비스명&gt;.&lt;ns&gt;.svc.cluster.local</code>)는 파드 IP 목록으로 해석됨</p></div>
-
-    <h3 id="s-aws-k3s-headless-dns-h1">Headless YAML 및 테스트 파드 DNS 확인</h3>
-    <div class="code"><pre><code><span class="c"># [마스터 EC2 · /test/svcless-httpd.yaml · root] clusterIP: None 설정</span>
-apiVersion: v1
-kind: Service
-metadata:
-  name: httpd-less-service
-spec:
-  type: ClusterIP
-  clusterIP: None
-  selector:
-    app: webui
-  ports:
-  - protocol: TCP
-    port: 80
-    targetPort: 80</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-
-    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] 테스트 파드(centos:7)에서 resolv.conf 및 Pod DNS 접속</span>
-kubectl run testpod -it --image=centos:7 /bin/bash
-cat /etc/resolv.conf
-curl 10-42-0-133.apink.pod.cluster.local</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-  </section>
-
-<section class="sec" id="s-aws-k3s-label-selector">
-    <h2>Label과 Selector(--show-labels·--selector·--overwrite·키-)</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — Key-Value 분류표(Label)와 선택기(Selector)</p><div class="dg-flow"><div class="dg-node"><h4>Label 부여</h4><p class="sub">name=mainui · rel=stable/beta</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>Selector 선택</h4><p class="sub">Service 연결 · 조회/일괄 삭제</p></div><div class="dg-arrow">수정·삭제</div><div class="dg-node accent"><h4>--overwrite / 키-</h4><p class="sub">값 덮어쓰기 · 라벨 제거</p></div></div><p class="dg-foot"><code>kubectl run</code>으로 만든 파드는 <code>run=&lt;파드명&gt;</code>이 자동 부여됨 · 라벨 키는 <code>/</code>·<code>-</code>·<code>.</code> 위주 사용 · 기존 키 값 변경은 <code>--overwrite</code>, 삭제는 <code>키-</code></p></div>
-
-    <h3 id="s-aws-k3s-label-selector-h1">라벨 조회·선택·변경·일괄 삭제 명령</h3>
-    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] Label &amp; Selector 실전 명령</span>
-kubectl get pods --show-labels -n apink2
-kubectl get pods -n apink2 --selector rel=stable
-kubectl delete pods -n apink2 --selector rel=stable
-
-<span class="c"># 새 키 추가(--overwrite 불필요) vs 기존 키 값 변경(--overwrite 필수) vs 삭제(키-)</span>
-kubectl label pod pod-demo -n apink2 rel=alpha
-kubectl label pod pod-demo -n apink2 name=login --overwrite
-kubectl label pod cmdpod -n apink2 run-</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-  </section>
-
-<section class="sec" id="s-aws-k3s-ecr-secret-debug">
-    <h2>ECR imagePullSecrets(12시간 토큰) · Endpoints &lt;none&gt; 디버깅</h2>
-    <div class="dg"><p class="dg-title">한눈에 보기 — 프라이빗 ECR 풀(Secret)과 Headless 접속 디버깅</p><div class="dg-flow"><div class="dg-node"><h4>① Secret 생성</h4><p class="sub">docker-registry · ECR 12시간 토큰</p></div><div class="dg-arrow">imagePullSecrets</div><div class="dg-node key"><h4>② 파드 풀(Pull)</h4><p class="sub">같은 ns · 리전(ap-southeast-2) 일치</p></div><div class="dg-arrow">selector 일치</div><div class="dg-node accent"><h4>③ 외부 port-forward</h4><p class="sub">--address 0.0.0.0 · Tomcat 기동</p></div></div><p class="dg-foot"><strong>프라이빗 레지스트리</strong>(ECR·프라이빗 Docker Hub 모두)는 <code>imagePullSecrets</code> 필요 · <code>.dockerconfigjson</code>은 base64 인코딩(암호화 아님)이며 <code>get-login-password</code> 토큰은 <strong>12시간 유효</strong></p></div>
-
-    <h3 id="s-aws-k3s-ecr-secret-debug-h1">ECR Secret 생성 · 확인 &amp; Headless 접속 장애 해결 3단계</h3>
-    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] ECR 접속용 Secret 생성 및 base64 디코딩 확인</span>
-kubectl create secret docker-registry ecr-secret \
-  --docker-server=&lt;계정ID&gt;.dkr.ecr.ap-southeast-2.amazonaws.com \
-  --docker-username=AWS \
-  --docker-password="$(aws ecr get-login-password --region ap-southeast-2)" \
-  --dry-run=client -o yaml | kubectl apply -f -
-
-kubectl get secret ecr-secret -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d | jq</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-
-    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] port-forward 타임아웃 / connection refused 해결 흐름</span>
-kubectl get endpoints tomcat-service
-kubectl get svc tomcat-service -o yaml | grep -A 5 "selector:"
-kubectl label pod tomcat-pod app=was
-
-<span class="c"># 파드 내부 8080 프로세스(Tomcat) 미기동 시 직접 기동 후 0.0.0.0으로 포워딩</span>
-kubectl exec -it tomcat-pod -- /home/megazone/tomcat/bin/startup.sh
-kubectl port-forward --address 0.0.0.0 svc/tomcat-service 8080:8080</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-
-    <div class="dg-bar warn">디버깅 요약 — ① <code>port-forward</code> 타임아웃 + <code>ENDPOINTS &lt;none&gt;</code> = Service(ClusterIP/Headless 모두)의 <code>selector</code>와 파드 라벨 불일치 ② <code>127.0.0.1</code>은 로컬 전용이라 외부는 <code>--address 0.0.0.0</code> ③ <code>connection refused</code> = 파드 안 프로세스(Tomcat) 미기동 (참고: Deployment가 안 보이는 건 ECR 때문이 아니라 Pod를 직접 만들었기 때문)</div>
   </section>
