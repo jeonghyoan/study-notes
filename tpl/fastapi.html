@@ -10,6 +10,7 @@
 <div class="sn-part" id="s-fastapi-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">API 개념</p></div>
 <section class="sec" id="s-fastapi-api-concept">
     <h2>API 개념과 HTTP 메서드</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>API는 외부에 DB를 통째로 열어 주는 대신 백엔드가 중간에서 DB를 조회해 JSON/XML로 건네주는 '주문 창구' — GET(조회)·POST(등록)·PUT(수정)·DELETE(삭제) 4가지만 알면 됨.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 요청 4개를 받아 JSON·XML로 돌려주는 창구</p><div class="dg-flow"><div class="dg-node"><h4>① 클라이언트 요청</h4><p class="sub">GET · POST · PUT · DELETE</p></div><div class="dg-arrow">포트</div><div class="dg-node key"><h4>② 백엔드 처리</h4><p class="sub">DB 쿼리 · 조건 확인</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 응답</h4><p class="sub">JSON · XML</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 창구 유지</h4><p class="sub">포트 개방 · 키 발급</p></div></div><p class="dg-foot">API는 정의 암기보다 <strong>통신</strong>으로 이해 — 요청이 들어오면 백엔드가 DB를 조회해 결과를 돌려주고, 그 창구는 포트로 열려 있음</p></div>
 
     <h3 id="s-fastapi-api-concept-h1">정의와 동작</h3>
@@ -50,6 +51,7 @@ SELECT a.mid, a.user, b.money FROM member a JOIN point b WHERE a.mid = b.mid;</c
   </section>
 <section class="sec" id="s-fastapi-data-formats">
     <h2>응답 형식 — JSON·XML·CSV</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>같은 데이터라도 <태그>로 감싸면 XML, {"키": "값"} 중괄호로 묶으면 JSON(AI가 가장 선호), 쉼표 표로 내리면 CSV(갱신 불가).</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 태그(XML)·key-value(JSON)·표(CSV)</p><div class="dg-flow"><div class="dg-node"><h4>① XML</h4><p class="sub">&lt;color&gt;blue&lt;/color&gt;</p><ul><li>태그 이름을 직접 정함</li><li>SGML 파생</li></ul></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② JSON</h4><p class="sub">{"key": "value"}</p><ul><li>AI가 선호</li><li>객체 + 배열</li></ul></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>③ CSV</h4><p class="sub">엑셀 표 · 쉼표 구분</p><ul><li>XML/JSON 만들기 번거로울 때</li><li>갱신 불가</li></ul></div></div><p class="dg-foot">요즘 API의 기본 응답은 JSON·XML — 같은 데이터를 태그로 감싸면 XML, 중괄호·대괄호로 묶으면 JSON</p></div>
 
     <h3 id="s-fastapi-data-formats-h1">XML과 JSON 비교</h3>
@@ -79,6 +81,7 @@ SELECT a.mid, a.user, b.money FROM member a JOIN point b WHERE a.mid = b.mid;</c
   </section>
 <section class="sec" id="s-fastapi-rest-fastapi">
     <h2>REST·RESTful과 FastAPI</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>REST는 자원을 URI 주소로 가리키는 설계 원칙, RESTful은 그 원칙을 지킨 API — FastAPI는 파이썬으로 그 API 창구를 빠르게 띄우는 프레임워크이며 포트는 인프라와 협의해 열어야 함.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 자원을 주소로 가져오는 원칙 위에 서버를 세움</p><div class="dg-flow"><div class="dg-node"><h4>① REST</h4><p class="sub">자원을 URI로 지정</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② RESTful</h4><p class="sub">URI · 메서드 · 무상태</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ FastAPI</h4><p class="sub">파이썬 프레임워크</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 포트 개방</h4><p class="sub">인프라 담당자 협의</p></div></div><p class="dg-foot">원칙은 문서·설계 이야기이고, 실제로 접속되려면 포트를 열어야 함 — 면접에서 원칙과 포트 개방 절차를 함께 묻는 이유</p></div>
 
     <h3 id="s-fastapi-rest-fastapi-h1">REST와 RESTful</h3>
@@ -106,6 +109,7 @@ SELECT a.mid, a.user, b.money FROM member a JOIN point b WHERE a.mid = b.mid;</c
   </section>
 <section class="sec" id="s-fastapi-use-cases">
     <h2>FastAPI 활용 분야 3가지</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>FastAPI가 쓰이는 3곳: ① Spark 모델 예측을 실시간으로 답해 주는 모델 서빙 ② Spark 클러스터와 외부를 잇는 창구(브리지) ③ 파이프라인 상태 대시보드 백엔드.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 모델·클러스터·파이프라인을 밖으로 잇는 창구</p><div class="dg-flow"><div class="dg-node"><h4>① 모델 서빙</h4><p class="sub">MLlib · PySpark</p><ul><li>예측 요청을 실시간 처리</li></ul></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 클러스터 브리지</h4><p class="sub">마스터 옆 API 서버</p><ul><li>분석 결과·파일 접근</li></ul></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>③ 파이프라인 대시보드</h4><p class="sub">배치 상태 · 로그</p><ul><li>관리자 웹의 REST API</li></ul></div></div><p class="dg-foot">세 분야 모두 FastAPI가 "창구" 역할 — 무거운 연산은 Spark가 하고, 요청·응답은 API가 받음</p></div>
 
     <div class="table-wrap"><table>
@@ -120,6 +124,7 @@ SELECT a.mid, a.user, b.money FROM member a JOIN point b WHERE a.mid = b.mid;</c
 <div class="sn-part" id="s-fastapi-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">설치와 가동</p></div>
 <section class="sec" id="s-fastapi-install">
     <h2>설치 — fastapi·uvicorn·nest_asyncio</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>fastapi는 API 엔진, uvicorn('유니콘' 아님)은 그 엔진을 실제로 돌리는 실행 서버, nest_asyncio는 Jupyter 안에서 이벤트 루프가 안 꼬이게 해 주는 마스터 전용 패치.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 마스터·워커에 엔진과 실행기, 마스터에 주피터용 패치</p><div class="dg-flow"><div class="dg-node"><h4>① fastapi</h4><p class="sub">마스터 · 워커</p><ul><li>API 기본 엔진</li></ul></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② uvicorn</h4><p class="sub">마스터 · 워커</p><ul><li>앱을 실행하는 서버</li></ul></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>③ nest_asyncio</h4><p class="sub">마스터만</p><ul><li>주피터 이벤트 루프 충돌 해결</li></ul></div></div><p class="dg-foot">계정은 <code>spark</code>, 홈에 들어간 상태에서 설치 — 워커도 터미널을 하나 더 띄워 같은 두 패키지를 설치</p></div>
 
     <div class="table-wrap"><table>
@@ -141,6 +146,7 @@ pip3 install nest_asyncio      <span class="c"># 주피터용 — 주피터가 �
   </section>
 <section class="sec" id="s-fastapi-first-app">
     <h2>앱 객체·라우트 — 기본 코드</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>파일 이름을 fastapi.py로 지으면 라이브러리와 겹쳐 에러 나니 test_api.py로 짓고, app = FastAPI() 위에 @app.get('/경로')를 붙이면 함수가 돌려준 dict가 그대로 JSON이 됨.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 앱 객체를 만들고 데코레이터로 주소를 붙임</p><div class="dg-flow"><div class="dg-node"><h4>① 파일 이름</h4><p class="sub">test_api.py</p><ul><li>fastapi.py 금지</li></ul></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 앱 객체</h4><p class="sub">app = FastAPI()</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 라우트</h4><p class="sub">@app.get("/경로")</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ JSON 응답</h4><p class="sub">return {키: 값}</p></div></div><p class="dg-foot">함수가 돌려준 dict가 그대로 JSON이 됨 — 경로에 <code>{id}</code>를 두면 주소의 값을 인자로 받음</p></div>
 
     <ul class="facts"><li><strong>파일 이름</strong><div>파일 이름을 <code>fastapi.py</code>로 하면 안 됨 — 라이브러리 이름과 중복돼 에러. <code>test_api</code> 같은 다른 이름 사용</div></li><li><strong>샘플 코드</strong><div>예제 코드는 다시 따라 치지 않고 복사해서 자기 환경 값만 바꿔 확인</div></li><li><strong>실행 주체</strong><div>설치한 <code>spark</code> 계정의 홈에서 작성·실행</div></li><li><strong>주피터용 import</strong><div>Jupyter에서 돌릴 때는 <code>asyncio</code>·<code>nest_asyncio</code>·<code>uvicorn</code> import가 추가로 필요 (<a href="#" class="xref" data-go="s-fastapi-jupyter-run">7장</a>)</div></li></ul>
@@ -179,6 +185,7 @@ def read_item(id: str):                  <span class="c"># int=숫자만, str=�
   </section>
 <section class="sec" id="s-fastapi-jupyter-run">
     <h2>Jupyter에서 가동 (문제 많음)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>Jupyter는 이미 이벤트 루프가 돌고 있어 uvicorn.run()을 바로 부르면 멈춤 — nest_asyncio.apply() + uvicorn.Server(Config) + create_task로 비동기 실행하거나 아예 .py로 빼야 함.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 이미 도는 이벤트 루프와 부딪히는 구조</p><div class="dg-flow"><div class="dg-node"><h4>① 증상</h4><p class="sub">멈춤 · 안 뜸 · 됐다 안 됨</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 원인</h4><p class="sub">루프 충돌 · 모듈명 · 포트</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 조치</h4><p class="sub">nest_asyncio · kill · 권한</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 우회</h4><p class="sub">Config + Server + task</p></div></div><p class="dg-foot">주피터는 서버를 오래 붙잡아 두기 어려운 환경 — 그래서 <code>.py</code> 파일 실행이 권장 (<a href="#" class="xref" data-go="s-fastapi-py-run">8장</a>)</p></div>
 
     <h3 id="s-fastapi-jupyter-run-h1">증상과 원인</h3>
@@ -210,6 +217,7 @@ print("FastAPI 서버가 background로 구동되었습니다.")</code></pre><but
   </section>
 <section class="sec" id="s-fastapi-py-run">
     <h2>.py 파일로 가동 (권장)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>실전 정석은 Jupyter 코드를 main.py로 옮긴 뒤 uvicorn main:app --host IP --port 9999로 리눅스에서 직접 실행하고 netstat으로 9999 LISTEN을 확인하는 것.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 주피터 코드를 정리해 리눅스에서 실행</p><div class="dg-flow"><div class="dg-node"><h4>① 복사</h4><p class="sub">노트북 → main.py</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 삭제</h4><p class="sub">주피터 전용 import · task</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 실행부</h4><p class="sub">uvicorn.run("main:app")</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 가동 확인</h4><p class="sub">9999 LISTEN · python</p></div></div><p class="dg-foot">주피터와 파이썬 실행은 같은 코드라도 다름 — 코드는 주피터에서 짜더라도 <code>.py</code>로 만들어 리눅스에서 실행하는 것이 정석</p></div>
 
     <h3 id="s-fastapi-py-run-h1">파일 만들기 — 지울 부분과 실행부</h3>
@@ -253,6 +261,7 @@ uvicorn main:app --host 192.168.222.2 --port 9999 <span class="c"># 서버 가�
 <div class="sn-part" id="s-fastapi-part3"><p class="sn-part-no">3부</p><p class="sn-part-t">라우트와 요청</p></div>
 <section class="sec" id="s-fastapi-routes">
     <h2>라우트 추가와 접근 제어</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>@app.get('/login/{id}')처럼 주소 뒷자리를 변수로 받아 if문으로 거르면 간단한 API 키 검사가 됨 — 단 주소창 테스트는 GET만 되고 POST는 HTML 폼이 필요.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 주소의 값을 받아 조건으로 걸러냄</p><div class="dg-flow"><div class="dg-node"><h4>① 경로 파라미터</h4><p class="sub">/login/{id}</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 조건 비교</h4><p class="sub">id != 허락한아이디</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 통과</h4><p class="sub">{"배열 출력": "aabbcc"}</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 차단</h4><p class="sub">유효하지 않은 API</p></div></div><p class="dg-foot">API 키를 경로로 받아 <code>if</code>로 거르는 최소한의 접근 제어 — 영화진흥위원회 API의 키 검사와 같은 구조</p></div>
 
     <div class="code"><pre><code><span class="c"># [마스터 · /home/spark/main.py 파일 안 · spark]</span>
@@ -273,6 +282,7 @@ def login(id: str):
   </section>
 <section class="sec" id="s-fastapi-post-get">
     <h2>POST·GET 라우트 — 두 통로를 가진 API 파일</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>같은 주소라도 @app.post와 @app.get으로 창구를 나눌 수 있고, 서버는 POST인데 화면이 GET으로 부르면 405(메서드 불일치), 주소가 틀리면 404, 서버 코드가 터지면 500.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 한 파일에 POST 창구와 GET 창구를 따로</p><div class="dg-flow"><div class="dg-node"><h4>① file_api.py</h4><p class="sub">fastapi.py 이름 회피</p><ul><li>앱 객체 하나</li></ul></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② POST 라우트</h4><p class="sub">/notice</p><ul><li>값을 받아 등록</li></ul></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ GET 라우트</h4><p class="sub">/user</p><ul><li>값을 받아 조회</li></ul></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ uvicorn 가동</h4><p class="sub">file_api:app</p><ul><li>포트 9999</li></ul></div></div><p class="dg-foot">통신 방식은 데코레이터가 정함 — 같은 값을 받아도 <code>@app.post</code>는 POST 요청만, <code>@app.get</code>은 GET 요청만 처리</p></div>
 
     <ul class="facts"><li><strong>기본형</strong><div><code>app = FastAPI()</code>·<code>@app.get("/경로")</code>·dict→JSON 변환의 기본 코드와 실행: <a href="#" class="xref" data-go="s-fastapi-first-app">6~8장</a> — 이 장은 POST/GET 두 통로와 405·404 판별만</div></li></ul>
@@ -342,6 +352,30 @@ uvicorn file_api:app --host 192.168.222.2 --port 9999   <span class="c"># 파일
 <div class="sn-part" id="s-fastapi-part4"><p class="sn-part-no">4부</p><p class="sn-part-t">웹 페이지 연동·CORS·업로드</p></div>
 <section class="sec" id="s-fastapi-html-link">
     <h2>웹 페이지와 API 연동 — 바이브 코딩</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>80번 포트(httpd)가 화면(index.html)을 내려 주면 브라우저가 fetch로 9999번 포트(FastAPI)에 값을 보냄 — 포트가 다르니 fetch에 http://IP:9999 전체 주소를 적어야 함.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="웹서버 80과 API 서버 9999 연동 구조">
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">웹(80)과 API(9999)는 별도 프로세스 — fetch에 전체 주소(포트 포함) 필수!</text>
+  <rect x="28" y="60" width="195" height="122" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="125.5" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">1. httpd (80 포트)</text>
+  <text x="125.5" y="110" text-anchor="middle" font-size="10.5" fill="var(--mute)">~/html/index.html</text>
+  <text x="125.5" y="132" text-anchor="middle" font-size="10.5" fill="var(--ink)">HTML·CSS·JS만 저장</text>
+  <text x="125.5" y="154" text-anchor="middle" font-size="10" fill="var(--mute)">(소스·DB정보 절대 금지)</text>
+  <line x1="223" y1="121" x2="275" y2="121" stroke="var(--accent)" stroke-width="2"/>
+  <polygon points="275,121 266,116 266,126" fill="var(--accent)"/>
+  <rect x="280" y="60" width="200" height="122" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="380" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">2. 브라우저 (화면)</text>
+  <text x="380" y="110" text-anchor="middle" font-size="10.5" fill="var(--accent)">fetch("http://IP:9999/notice")</text>
+  <text x="380" y="132" text-anchor="middle" font-size="10.5" fill="var(--ink)">입력값(value) → POST 전송</text>
+  <text x="380" y="154" text-anchor="middle" font-size="10" fill="var(--mute)">포트 빠지면 80번으로 가 404</text>
+  <line x1="480" y1="121" x2="532" y2="121" stroke="var(--accent)" stroke-width="2"/>
+  <polygon points="532,121 523,116 523,126" fill="var(--accent)"/>
+  <rect x="537" y="60" width="195" height="122" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="634.5" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">3. uvicorn (9999 포트)</text>
+  <text x="634.5" y="110" text-anchor="middle" font-size="10.5" fill="var(--ink)">@app.post("/notice")</text>
+  <text x="634.5" y="132" text-anchor="middle" font-size="10.5" fill="var(--ink)">인자 id 받아 처리 → JSON</text>
+  <text x="634.5" y="154" text-anchor="middle" font-size="10" fill="var(--mute)">로그 200 OK 확인</text>
+</svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 80번 화면이 9999번으로 값을 보냄</p><div class="dg-flow"><div class="dg-node"><h4>① 웹(80)</h4><p class="sub">httpd · ~아이디</p><ul><li>index.html 내려 줌</li></ul></div><div class="dg-arrow">fetch</div><div class="dg-node key"><h4>② API(9999)</h4><p class="sub">/notice · POST</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 처리·응답</h4><p class="sub">JSON 반환</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 로그 확인</h4><p class="sub">200 OK</p></div></div><p class="dg-foot">웹은 화면을 내려 주는 쪽, API는 값을 받는 쪽 — 두 프로세스의 포트가 다르므로 전송 주소에 포트를 함께 적어야 함</p></div>
 
     <h3 id="s-fastapi-html-link-h1">웹 서버 준비</h3>
@@ -401,6 +435,23 @@ function send() {
   </section>
 <section class="sec" id="s-fastapi-cors">
     <h2>CORS — 출처가 다른 요청의 차단과 허용</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>80번 화면에서 9999번 API를 부르면 출처(포트)가 달라 브라우저가 응답을 막아 버림(CORS) — 서버가 200 OK를 찍었어도 화면이 실패하면 API 쪽 CORSMiddleware로 허용 헤더를 붙여 줘야 함.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="CORS 브라우저 차단과 서버 CORSMiddleware 허용 흐름">
+  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">CORS: 서버 로그는 200 OK인데 화면만 실패할 때 → 브라우저가 막은 것!</text>
+  <rect x="28" y="56" width="335" height="134" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="195.5" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">CORSMiddleware 없을 때</text>
+  <text x="195.5" y="106" text-anchor="middle" font-size="10.5" fill="var(--ink)">80번 화면 → 9999 API 요청(포트 다름)</text>
+  <text x="195.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--mute)">API는 처리하고 200 OK 응답 보냄</text>
+  <text x="195.5" y="152" text-anchor="middle" font-size="10.5" fill="var(--accent)">브라우저(SOP): 허용 헤더 없네? → 응답 폐기!</text>
+  <text x="195.5" y="172" text-anchor="middle" font-size="10" fill="var(--mute)">F12 Console에 CORS 에러</text>
+  <rect x="397" y="56" width="335" height="134" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="564.5" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">CORSMiddleware 추가 후</text>
+  <text x="564.5" y="106" text-anchor="middle" font-size="10.5" fill="var(--ink)">app.add_middleware(CORSMiddleware, ...)</text>
+  <text x="564.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--ink)">응답에 Access-Control-Allow-Origin 부착</text>
+  <text x="564.5" y="152" text-anchor="middle" font-size="10.5" fill="var(--accent)">브라우저 통과 → 화면에 JSON 정상 출력</text>
+  <text x="564.5" y="172" text-anchor="middle" font-size="10" fill="var(--mute)">운영은 allow_origins에 허용 IP만 명시</text>
+</svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 브라우저가 막고, 서버가 허용 헤더로 푸는 구조</p><div class="dg-flow"><div class="dg-node"><h4>① 80번 화면</h4><p class="sub">Origin : http://IP</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 9999 API 요청</h4><p class="sub">포트가 달라 Cross-Origin</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 브라우저 차단</h4><p class="sub">SOP · Console 에러</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 서버 허용</h4><p class="sub">CORSMiddleware</p></div></div><p class="dg-foot">차단하는 주체는 서버가 아니라 브라우저 — 서버는 응답 헤더로 허용 의사를 알려 주고, 그 헤더를 붙이는 일이 FastAPI의 미들웨어 설정</p></div>
 
     <h3 id="s-fastapi-cors-h1">증상</h3>
@@ -467,6 +518,7 @@ app.add_middleware(CORSMiddleware, allow_origins=se)   <span class="c"># 메서�
   </section>
 <section class="sec" id="s-fastapi-upload">
     <h2>파일 업로드 API — multipart와 저장 경로</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>파일 업로드는 주소가 아니라 본문(body)에 실어 보내야 해서 POST(multipart/form-data) + python-multipart 패키지가 필수 — 파이썬 소스·DB 비밀번호 파일은 절대 html 폴더에 두지 말 것.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 본문으로 파일을 받아 서버 디렉터리에 저장</p><div class="dg-flow"><div class="dg-node"><h4>① multipart 설치</h4><p class="sub">python-multipart</p><ul><li>약 24KB</li></ul></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② POST /upload</h4><p class="sub">UploadFile · File</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 저장</h4><p class="sub">UPLOAD_DIR · shutil</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 확인</h4><p class="sub">uploaded_file 안 파일</p></div></div><p class="dg-foot">파일은 주소가 아니라 본문(body)으로 실려 옴 — 그래서 GET이 아니라 POST, 본문을 해석할 패키지가 따로 필요</p></div>
 
     <h3 id="s-fastapi-upload-h1">준비 — python-multipart</h3>
@@ -531,6 +583,21 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)</code></pre><button class="copy" t
 <div class="sn-part" id="s-fastapi-part5"><p class="sn-part-no">5부</p><p class="sn-part-t">DB 연동 API</p></div>
 <section class="sec" id="s-fastapi-mysql-link">
     <h2>MySQL 연동 — 접속 정보 분리·SELECT·DELETE</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>DB 접속 정보는 db_info.py 한 곳에 빼 두고, SELECT는 execute → fetchall(), INSERT·UPDATE·DELETE는 execute → commit()이 짝 — 값은 반드시 %s로 바인딩해 SQL 인젝션 차단.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="PyMySQL SELECT fetchall과 DELETE commit 처리 짝">
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">PyMySQL 쿼리 처리 짝 — 조회(fetchall) vs 변경(commit) + %s 바인딩</text>
+  <rect x="28" y="58" width="335" height="126" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">SELECT (조회)</text>
+  <text x="195.5" y="108" text-anchor="middle" font-size="11" fill="var(--ink)">cur.execute("SELECT ...")</text>
+  <text x="195.5" y="130" text-anchor="middle" font-size="11" fill="var(--accent)">rows = cur.fetchall()  (1건: fetchone)</text>
+  <text x="195.5" y="154" text-anchor="middle" font-size="10.5" fill="var(--mute)">DictCursor 쓰면 dict 리스트 → 바로 JSON 반환</text>
+  <rect x="397" y="58" width="335" height="126" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="564.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">INSERT · UPDATE · DELETE (변경)</text>
+  <text x="564.5" y="108" text-anchor="middle" font-size="11" fill="var(--ink)">n = cur.execute("DELETE ... WHERE id=%s", (id,))</text>
+  <text x="564.5" y="130" text-anchor="middle" font-size="11" fill="var(--accent)">con.commit()  ← 빠뜨리면 DB 반영 안 됨!</text>
+  <text x="564.5" y="154" text-anchor="middle" font-size="10.5" fill="var(--mute)">%s 바인딩으로 SQL 인젝션 차단 · 반환값 1/0</text>
+</svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 접속 정보는 한 파일, 쿼리는 라우트에서</p><div class="dg-flow"><div class="dg-node"><h4>① db_info.py</h4><p class="sub">접속 정보 한 번만</p><ul><li>연결 함수 하나</li></ul></div><div class="dg-arrow">import</div><div class="dg-node key"><h4>② mysql_db.py</h4><p class="sub">라우트 · SQL</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ SELECT·DELETE</h4><p class="sub">fetchall · commit</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ JSON 출력</h4><p class="sub">/moviedata · /del/{id}</p></div></div><p class="dg-foot">접속 정보를 코드마다 복사하지 않고 파일 하나에서 import — 값이 바뀌면 그 파일만 고치면 모든 API에 반영</p></div>
     <p>DB는 공공 API로 받아 적재해 둔 영화진흥위원회 <code>DailyBoxOffice</code> 테이블 사용 — 수집·적재 절차는 <a href="#" class="xref" data-open="spark|s-spark-spark-api-mysql">Spark 10·11장</a>, 계정·권한은 <a href="#" class="xref" data-open="mysql|s-mysql-least-privilege">MySQL 16장</a>.</p>
 
@@ -631,6 +698,7 @@ def del_movie(id: str):
   </section>
 <section class="sec" id="s-fastapi-fa-travel-api">
     <h2>DB를 API로 노출 — travel_api.py</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>Jupyter data 폴더에 travel_api.py를 만들고 pymysql.connect(**db_config)로 딕셔너리를 풀어 연결하면 /travel 접속 시 DB 행 목록이 JSON으로 바로 출력됨.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 파이썬 파일 하나가 DB 조회 창구가 됨</p><div class="dg-flow"><div class="dg-node"><h4>① 파이썬 파일</h4><p class="sub">travel_api.py · data 폴더</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② db_config</h4><p class="sub">dict · DictCursor</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ @app.get</h4><p class="sub">/travel 라우트</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ uvicorn</h4><p class="sub">--port 11111</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ JSON 응답</h4><p class="sub">/travel → 행 목록</p></div></div><p class="dg-foot">Spark 가 아니라 컨테이너 안 파이썬이 DB 에 붙어 결과를 JSON 으로 내보내는 구조 — 워커는 이 과정에 참여하지 않음</p></div>
 
     <h3 id="s-fastapi-fa-travel-api-h1">파일 만들기</h3>
@@ -736,6 +804,7 @@ uvicorn travel_api:app --host 0.0.0.0 --port 11111 --reload    <span class="c">#
   </section>
 <section class="sec" id="s-fastapi-fa-api-path">
     <h2>경로 파라미터로 조회 건수 받기</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>@app.get('/travel/{ea}')에 ea: int를 걸면 /travel/5는 5건 조회, 숫자가 아닌 /travel/abc는 FastAPI가 422로 자동 차단 — execute(sql, (ea,)) 쉼표로 1개짜리 튜플 유지.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — URL 뒤 숫자가 SQL 의 개수가 됨</p><div class="dg-flow"><div class="dg-node"><h4>① 경로 선언</h4><p class="sub">/travel/{ea}</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 타입 지정</h4><p class="sub">ea: int</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ SQL 자리</h4><p class="sub">limit 0, %s</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 바인딩</h4><p class="sub">execute(sql, (ea,))</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 결과</h4><p class="sub">/travel/5 → 5건</p></div></div><p class="dg-foot">주소에 값을 넣어 호출하는 방식 — 값은 SQL 문자열에 이어 붙이지 않고 자리표시자로 넘겨 인젝션을 막음</p></div>
 
     <div class="code"><pre><code><span class="c"># [spark-master 컨테이너 · /opt/spark/data/travel_api.py 파일 안 · root]</span>

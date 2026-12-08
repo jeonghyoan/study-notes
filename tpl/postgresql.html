@@ -120,23 +120,23 @@ systemctl enable postgresql.service</code></pre><button class="copy" type="butto
     <h2>초기화 · 설치 경로 · 설정 파일</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>설치만 하고 바로 켜면 안 켜짐 — postgresql-setup --initdb로 /var/lib/pgsql/data 방을 먼저 만들어야 하며, 설정 파일도 /etc가 아니라 이 방 안에 있음.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="/var/lib/pgsql/data 초기화와 3대 핵심 파일">
-  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">postgresql-setup --initdb → /var/lib/pgsql/data (/etc가 아님!)</text>
-  <rect x="28" y="58" width="215" height="126" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">postgresql-setup --initdb → /var/lib/pgsql/data (/etc가 아님!)</text>
+  <rect x="28" y="58" width="215" height="126" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="135.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">pg_hba.conf</text>
-  <text x="135.5" y="108" text-anchor="middle" font-size="11" fill="var(--fg)">누가 · 어디서 · 어떤 방식으로</text>
-  <text x="135.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">local(소켓) vs host(TCP)</text>
-  <text x="135.5" y="152" text-anchor="middle" font-size="10.5" fill="var(--muted)">peer · md5 · scram-sha-256</text>
-  <rect x="272.5" y="58" width="215" height="126" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
-  <text x="380" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">postgresql.conf</text>
-  <text x="380" y="108" text-anchor="middle" font-size="11" fill="var(--fg)">데몬 전체 동작 규칙</text>
-  <text x="380" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">listen_addresses = '*'</text>
-  <text x="380" y="152" text-anchor="middle" font-size="10.5" fill="var(--muted)">port 5432 · max_connections</text>
-  <rect x="517" y="58" width="215" height="126" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="624.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">pg_wal / pid</text>
-  <text x="624.5" y="108" text-anchor="middle" font-size="11" fill="var(--fg)">트랜잭션 로그 · 실행 PID</text>
-  <text x="624.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">pg_wal: 복구 기준 로그</text>
-  <text x="624.5" y="152" text-anchor="middle" font-size="10.5" fill="var(--muted)">postmaster.pid: 기동 여부</text>
+  <text x="135.5" y="108" text-anchor="middle" font-size="11" fill="var(--ink)">누가 · 어디서 · 어떤 방식으로</text>
+  <text x="135.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--mute)">local(소켓) vs host(TCP)</text>
+  <text x="135.5" y="152" text-anchor="middle" font-size="10.5" fill="var(--mute)">peer · md5 · scram-sha-256</text>
+  <rect x="272.5" y="58" width="215" height="126" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="380" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">postgresql.conf</text>
+  <text x="380" y="108" text-anchor="middle" font-size="11" fill="var(--ink)">데몬 전체 동작 규칙</text>
+  <text x="380" y="128" text-anchor="middle" font-size="10.5" fill="var(--mute)">listen_addresses = '*'</text>
+  <text x="380" y="152" text-anchor="middle" font-size="10.5" fill="var(--mute)">port 5432 · max_connections</text>
+  <rect x="517" y="58" width="215" height="126" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="624.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">pg_wal / pid</text>
+  <text x="624.5" y="108" text-anchor="middle" font-size="11" fill="var(--ink)">트랜잭션 로그 · 실행 PID</text>
+  <text x="624.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--mute)">pg_wal: 복구 기준 로그</text>
+  <text x="624.5" y="152" text-anchor="middle" font-size="10.5" fill="var(--mute)">postmaster.pid: 기동 여부</text>
 </svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 초기화가 있어야 기동 가능</p><div class="dg-flow">
       <div class="dg-node key"><h4>① initdb</h4><p class="sub">postgresql-setup --initdb</p></div><div class="dg-arrow"></div>
@@ -417,34 +417,34 @@ psql -U postgres
     <h2>접속 인증 — pg_hba.conf와 인증 방식 전환</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>pg_hba.conf는 DB 정문 경비원 규칙표(위에서부터 첫 일치 적용) — 처음엔 비밀번호가 없으니 local만 잠깐 trust로 열어 비밀번호를 정하고 즉시 md5로 잠가야 함.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="pg_hba.conf 인증 전환 순서 trust에서 md5로">
-  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">처음 비밀번호가 없을 때: local peer → 임시 trust → 비번 설정 → md5 복귀</text>
-  <rect x="24" y="60" width="155" height="122" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="101.5" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">1. 초기 (peer)</text>
-  <text x="101.5" y="110" text-anchor="middle" font-size="10.5" fill="var(--muted)">OS명 ≠ DB명이면</text>
-  <text x="101.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">접속 실패</text>
-  <text x="101.5" y="152" text-anchor="middle" font-size="10" fill="var(--muted)">비번도 아직 없음</text>
+  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">처음 비밀번호가 없을 때: local peer → 임시 trust → 비번 설정 → md5 복귀</text>
+  <rect x="24" y="60" width="155" height="122" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="101.5" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">1. 초기 (peer)</text>
+  <text x="101.5" y="110" text-anchor="middle" font-size="10.5" fill="var(--mute)">OS명 ≠ DB명이면</text>
+  <text x="101.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--mute)">접속 실패</text>
+  <text x="101.5" y="152" text-anchor="middle" font-size="10" fill="var(--mute)">비번도 아직 없음</text>
   <line x1="179" y1="121" x2="203" y2="121" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="203,121 195,116 195,126" fill="var(--accent)"/>
-  <rect x="206" y="60" width="160" height="122" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="206" y="60" width="160" height="122" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="286" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">2. 임시 trust</text>
-  <text x="286" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">113행 local만 trust</text>
-  <text x="286" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">restart 후 무인증 진입</text>
+  <text x="286" y="110" text-anchor="middle" font-size="10.5" fill="var(--ink)">113행 local만 trust</text>
+  <text x="286" y="128" text-anchor="middle" font-size="10.5" fill="var(--mute)">restart 후 무인증 진입</text>
   <text x="286" y="152" text-anchor="middle" font-size="10" fill="var(--accent)">방치하면 보안 사고!</text>
   <line x1="366" y1="121" x2="390" y2="121" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="390,121 382,116 382,126" fill="var(--accent)"/>
-  <rect x="393" y="60" width="160" height="122" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
-  <text x="473" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">3. 비번 설정</text>
-  <text x="473" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">ALTER USER postgres</text>
-  <text x="473" y="128" text-anchor="middle" font-size="10.5" fill="var(--fg)">WITH PASSWORD ...</text>
-  <text x="473" y="152" text-anchor="middle" font-size="10" fill="var(--muted)">ALTER ROLE 확인</text>
+  <rect x="393" y="60" width="160" height="122" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="473" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">3. 비번 설정</text>
+  <text x="473" y="110" text-anchor="middle" font-size="10.5" fill="var(--ink)">ALTER USER postgres</text>
+  <text x="473" y="128" text-anchor="middle" font-size="10.5" fill="var(--ink)">WITH PASSWORD ...</text>
+  <text x="473" y="152" text-anchor="middle" font-size="10" fill="var(--mute)">ALTER ROLE 확인</text>
   <line x1="553" y1="121" x2="577" y2="121" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="577,121 569,116 569,126" fill="var(--accent)"/>
-  <rect x="580" y="60" width="156" height="122" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="580" y="60" width="156" height="122" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="658" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">4. md5 복귀</text>
-  <text x="658" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">local · host 모두</text>
-  <text x="658" y="128" text-anchor="middle" font-size="10.5" fill="var(--fg)">md5/scram-sha-256</text>
-  <text x="658" y="152" text-anchor="middle" font-size="10" fill="var(--muted)">restart 후 비번 접속</text>
+  <text x="658" y="110" text-anchor="middle" font-size="10.5" fill="var(--ink)">local · host 모두</text>
+  <text x="658" y="128" text-anchor="middle" font-size="10.5" fill="var(--ink)">md5/scram-sha-256</text>
+  <text x="658" y="152" text-anchor="middle" font-size="10" fill="var(--mute)">restart 후 비번 접속</text>
 </svg></figure>
 <span id="s-postgresql-pg-hba"></span><h3 id="s-postgresql-px-hba-h1">접속 허용(pg_hba.conf)과 데몬 설정(postgresql.conf) <span class="sn-env">VM</span></h3>
 
@@ -1022,22 +1022,22 @@ select * from mg_schema.travel_payment;
     <h2>스키마와 search_path</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>MySQL이 DB>테이블 2단이라면 PostgreSQL은 DB>스키마>테이블 3단 구조 — 전용 스키마를 만들었으면 search_path 맨 앞에 넣어 줘야 public으로 안 샙니다.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="MySQL 2단 vs PostgreSQL 3단 스키마 구조와 search_path">
-  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">MySQL(2단) vs PostgreSQL(3단: DB → Schema → Table) &amp; search_path</text>
-  <rect x="28" y="56" width="260" height="132" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="158" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">MySQL (2단)</text>
-  <text x="158" y="110" text-anchor="middle" font-size="11" fill="var(--fg)">Database (예: mall)</text>
-  <text x="158" y="132" text-anchor="middle" font-size="11" fill="var(--muted)">↓ 바로 아래</text>
-  <text x="158" y="154" text-anchor="middle" font-size="11" fill="var(--fg)">Table (member, orders)</text>
-  <rect x="318" y="56" width="414" height="132" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">MySQL(2단) vs PostgreSQL(3단: DB → Schema → Table) &amp; search_path</text>
+  <rect x="28" y="56" width="260" height="132" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="158" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">MySQL (2단)</text>
+  <text x="158" y="110" text-anchor="middle" font-size="11" fill="var(--ink)">Database (예: mall)</text>
+  <text x="158" y="132" text-anchor="middle" font-size="11" fill="var(--mute)">↓ 바로 아래</text>
+  <text x="158" y="154" text-anchor="middle" font-size="11" fill="var(--ink)">Table (member, orders)</text>
+  <rect x="318" y="56" width="414" height="132" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="525" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">PostgreSQL (3단) + search_path 우선순위</text>
-  <text x="525" y="106" text-anchor="middle" font-size="11" fill="var(--fg)">Database (apink) → Schema 층이 하나 더 있음</text>
-  <rect x="336" y="120" width="180" height="54" rx="8" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="525" y="106" text-anchor="middle" font-size="11" fill="var(--ink)">Database (apink) → Schema 층이 하나 더 있음</text>
+  <rect x="336" y="120" width="180" height="54" rx="8" fill="var(--paper-alt)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="426" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">1순위: sample_schema</text>
-  <text x="426" y="160" text-anchor="middle" font-size="10" fill="var(--muted)">새 테이블이 여기 저장됨</text>
-  <rect x="534" y="120" width="180" height="54" rx="8" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="624" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">2순위: public (기본)</text>
-  <text x="624" y="160" text-anchor="middle" font-size="10" fill="var(--muted)">경로 미설정 시 여기로 빠짐</text>
+  <text x="426" y="160" text-anchor="middle" font-size="10" fill="var(--mute)">새 테이블이 여기 저장됨</text>
+  <rect x="534" y="120" width="180" height="54" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="624" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mute)">2순위: public (기본)</text>
+  <text x="624" y="160" text-anchor="middle" font-size="10" fill="var(--mute)">경로 미설정 시 여기로 빠짐</text>
 </svg></figure>
 <span id="s-postgresql-pg-schema"></span><h3 id="s-postgresql-px-schema-h1">스키마와 public <span class="sn-env">VM</span></h3>
 
@@ -1216,34 +1216,34 @@ alter user mg set search_path to mg_schema, public;
     <h2>백업과 복구 (pg_dump · DROP DATABASE · psql -f)</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>pg_dump로 .sql 보험을 떠 두고, 복구할 땐 DB 재생성·owner 매칭 뒤 psql -U postgres -d 대상DB -f 파일 — 관리자가 -d를 빼면 엉뚱한 postgres DB로 복구됨.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="pg_dump 백업과 -d 지정 복구 절차">
-  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">pg_dump 백업 → DB 재생성·owner → psql -U postgres -d 대상DB -f</text>
-  <rect x="24" y="60" width="156" height="118" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">pg_dump 백업 → DB 재생성·owner → psql -U postgres -d 대상DB -f</text>
+  <rect x="24" y="60" width="156" height="118" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="102" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">1. pg_dump</text>
-  <text x="102" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">-U apink -f sample.sql</text>
-  <text x="102" y="132" text-anchor="middle" font-size="10" fill="var(--muted)">스키마·소유자·행</text>
-  <text x="102" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">SQL 텍스트로 저장</text>
+  <text x="102" y="110" text-anchor="middle" font-size="10.5" fill="var(--ink)">-U apink -f sample.sql</text>
+  <text x="102" y="132" text-anchor="middle" font-size="10" fill="var(--mute)">스키마·소유자·행</text>
+  <text x="102" y="150" text-anchor="middle" font-size="10" fill="var(--mute)">SQL 텍스트로 저장</text>
   <line x1="180" y1="119" x2="204" y2="119" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="204,119 196,114 196,124" fill="var(--accent)"/>
-  <rect x="207" y="60" width="156" height="118" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="285" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">2. DROP DB</text>
-  <text x="285" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">다른 세션 끊고 삭제</text>
-  <text x="285" y="132" text-anchor="middle" font-size="10" fill="var(--muted)">또는 WITH (FORCE)</text>
-  <text x="285" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">DBeaver 연결 종료</text>
+  <rect x="207" y="60" width="156" height="118" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="285" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">2. DROP DB</text>
+  <text x="285" y="110" text-anchor="middle" font-size="10.5" fill="var(--ink)">다른 세션 끊고 삭제</text>
+  <text x="285" y="132" text-anchor="middle" font-size="10" fill="var(--mute)">또는 WITH (FORCE)</text>
+  <text x="285" y="150" text-anchor="middle" font-size="10" fill="var(--mute)">DBeaver 연결 종료</text>
   <line x1="363" y1="119" x2="387" y2="119" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="387,119 379,114 379,124" fill="var(--accent)"/>
-  <rect x="390" y="60" width="160" height="118" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
-  <text x="470" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">3. DB 재생성</text>
-  <text x="470" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">create database apink;</text>
-  <text x="470" y="132" text-anchor="middle" font-size="10" fill="var(--fg)">alter ... owner to apink;</text>
-  <text x="470" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">owner 없으면 생성 불가</text>
+  <rect x="390" y="60" width="160" height="118" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="470" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">3. DB 재생성</text>
+  <text x="470" y="110" text-anchor="middle" font-size="10.5" fill="var(--ink)">create database apink;</text>
+  <text x="470" y="132" text-anchor="middle" font-size="10" fill="var(--ink)">alter ... owner to apink;</text>
+  <text x="470" y="150" text-anchor="middle" font-size="10" fill="var(--mute)">owner 없으면 생성 불가</text>
   <line x1="550" y1="119" x2="574" y2="119" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="574,119 566,114 566,124" fill="var(--accent)"/>
-  <rect x="577" y="60" width="159" height="118" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="577" y="60" width="159" height="118" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="656.5" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">4. 복구 실행</text>
-  <text x="656.5" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">psql -U postgres</text>
+  <text x="656.5" y="110" text-anchor="middle" font-size="10.5" fill="var(--ink)">psql -U postgres</text>
   <text x="656.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--accent)">-d apink -f sample.sql</text>
-  <text x="656.5" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">-d 빠뜨리면 postgres로!</text>
+  <text x="656.5" y="150" text-anchor="middle" font-size="10" fill="var(--mute)">-d 빠뜨리면 postgres로!</text>
 </svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 백업 → DB 삭제 → 재생성·소유자 → 복구</p><div class="dg-flow">
       <div class="dg-node key"><h4>① pg_dump</h4><p class="sub">sample.sql</p></div><div class="dg-arrow"></div>

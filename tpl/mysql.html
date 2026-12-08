@@ -1439,24 +1439,24 @@ alldata = pd.read_sql(
     <h2>분석용 테이블 구성과 ERD</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>하나의 큰 표에 다 우겨넣지 않고 회원·상품·결제 테이블로 쪼갠 뒤 ID(기본키·외래키)로 연결해 두면 중복 없이 깔끔한 분석용 ERD가 됨.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="분석용 테이블 ERD 관계 (PK와 FK 연결)">
-  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">분석용 테이블 쪼개기와 키 연결 (ERD 기본 원리)</text>
-  <rect x="28" y="56" width="200" height="130" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">분석용 테이블 쪼개기와 키 연결 (ERD 기본 원리)</text>
+  <rect x="28" y="56" width="200" height="130" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="128" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">회원 (users)</text>
-  <text x="128" y="106" text-anchor="middle" font-size="11" fill="var(--fg)">🔑 user_id (PK)</text>
-  <text x="128" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted)">name · grade · region</text>
-  <text x="128" y="152" text-anchor="middle" font-size="10.5" fill="var(--muted)">회원 정보 1번만 저장</text>
-  <rect x="280" y="56" width="200" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
-  <text x="380" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">결제 (payments)</text>
-  <text x="380" y="106" text-anchor="middle" font-size="11" fill="var(--fg)">🔑 pay_id (PK)</text>
+  <text x="128" y="106" text-anchor="middle" font-size="11" fill="var(--ink)">🔑 user_id (PK)</text>
+  <text x="128" y="126" text-anchor="middle" font-size="10.5" fill="var(--mute)">name · grade · region</text>
+  <text x="128" y="152" text-anchor="middle" font-size="10.5" fill="var(--mute)">회원 정보 1번만 저장</text>
+  <rect x="280" y="56" width="200" height="130" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="380" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">결제 (payments)</text>
+  <text x="380" y="106" text-anchor="middle" font-size="11" fill="var(--ink)">🔑 pay_id (PK)</text>
   <text x="380" y="126" text-anchor="middle" font-size="11" fill="var(--accent)">🔗 user_id (FK)</text>
   <text x="380" y="146" text-anchor="middle" font-size="11" fill="var(--accent)">🔗 item_id (FK)</text>
-  <text x="380" y="168" text-anchor="middle" font-size="10.5" fill="var(--muted)">amount · paid_at</text>
-  <rect x="532" y="56" width="200" height="130" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="380" y="168" text-anchor="middle" font-size="10.5" fill="var(--mute)">amount · paid_at</text>
+  <rect x="532" y="56" width="200" height="130" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="632" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">상품 (items)</text>
-  <text x="632" y="106" text-anchor="middle" font-size="11" fill="var(--fg)">🔑 item_id (PK)</text>
-  <text x="632" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted)">title · category · price</text>
-  <text x="632" y="152" text-anchor="middle" font-size="10.5" fill="var(--muted)">상품 정보 1번만 저장</text>
+  <text x="632" y="106" text-anchor="middle" font-size="11" fill="var(--ink)">🔑 item_id (PK)</text>
+  <text x="632" y="126" text-anchor="middle" font-size="10.5" fill="var(--mute)">title · category · price</text>
+  <text x="632" y="152" text-anchor="middle" font-size="10.5" fill="var(--mute)">상품 정보 1번만 저장</text>
   <line x1="228" y1="120" x2="276" y2="120" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="276,120 267,115 267,125" fill="var(--accent)"/>
   <line x1="532" y1="120" x2="484" y2="120" stroke="var(--accent)" stroke-width="2"/>
@@ -1582,29 +1582,29 @@ use mg                           <span class="c"># DB 선택</span></code></pre>
     <h2>JOIN과 VIEW 테이블</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>JOIN은 쪼개 둔 두 테이블을 공통 키(ID)로 옆으로 나란히 붙여서 한 번에 보는 것, VIEW는 자주 쓰는 JOIN 결과를 이름 붙인 '가상 창문'으로 저장해 둔 것.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="JOIN으로 테이블 합치기와 VIEW 저장">
-  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">JOIN (공통 열로 가로 합치기) &amp; VIEW (결과 쿼리에 이름표 붙이기)</text>
-  <rect x="28" y="56" width="185" height="62" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="120.5" y="81" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">테이블 A (회원)</text>
-  <text x="120.5" y="101" text-anchor="middle" font-size="10.5" fill="var(--muted)">id · name</text>
-  <rect x="28" y="128" width="185" height="62" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="120.5" y="153" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">테이블 B (결제)</text>
-  <text x="120.5" y="173" text-anchor="middle" font-size="10.5" fill="var(--muted)">user_id · amount</text>
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">JOIN (공통 열로 가로 합치기) &amp; VIEW (결과 쿼리에 이름표 붙이기)</text>
+  <rect x="28" y="56" width="185" height="62" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="120.5" y="81" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">테이블 A (회원)</text>
+  <text x="120.5" y="101" text-anchor="middle" font-size="10.5" fill="var(--mute)">id · name</text>
+  <rect x="28" y="128" width="185" height="62" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="120.5" y="153" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">테이블 B (결제)</text>
+  <text x="120.5" y="173" text-anchor="middle" font-size="10.5" fill="var(--mute)">user_id · amount</text>
   <line x1="213" y1="87" x2="275" y2="115" stroke="var(--accent)" stroke-width="2"/>
   <line x1="213" y1="159" x2="275" y2="131" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="278,123 268,118 269,128" fill="var(--accent)"/>
-  <rect x="282" y="64" width="210" height="118" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="282" y="64" width="210" height="118" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="387" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">JOIN (ON A.id = B.user_id)</text>
-  <text x="387" y="114" text-anchor="middle" font-size="11" fill="var(--fg)">id | name | amount</text>
-  <text x="387" y="136" text-anchor="middle" font-size="10.5" fill="var(--muted)">INNER: 양쪽 다 있는 것만</text>
-  <text x="387" y="154" text-anchor="middle" font-size="10.5" fill="var(--muted)">LEFT: 왼쪽은 무조건 살림</text>
+  <text x="387" y="114" text-anchor="middle" font-size="11" fill="var(--ink)">id | name | amount</text>
+  <text x="387" y="136" text-anchor="middle" font-size="10.5" fill="var(--mute)">INNER: 양쪽 다 있는 것만</text>
+  <text x="387" y="154" text-anchor="middle" font-size="10.5" fill="var(--mute)">LEFT: 왼쪽은 무조건 살림</text>
   <line x1="492" y1="123" x2="540" y2="123" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="540,123 531,118 531,128" fill="var(--accent)"/>
-  <rect x="545" y="64" width="185" height="118" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
-  <text x="637.5" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">CREATE VIEW</text>
+  <rect x="545" y="64" width="185" height="118" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="637.5" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">CREATE VIEW</text>
   <text x="637.5" y="116" text-anchor="middle" font-size="11" fill="var(--accent)">v_user_pay</text>
-  <text x="637.5" y="139" text-anchor="middle" font-size="10.5" fill="var(--muted)">복잡한 JOIN을 저장해 두고</text>
-  <text x="637.5" y="157" text-anchor="middle" font-size="10.5" fill="var(--muted)">테이블처럼 SELECT 조회</text>
+  <text x="637.5" y="139" text-anchor="middle" font-size="10.5" fill="var(--mute)">복잡한 JOIN을 저장해 두고</text>
+  <text x="637.5" y="157" text-anchor="middle" font-size="10.5" fill="var(--mute)">테이블처럼 SELECT 조회</text>
 </svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — ERD 키 → 부모·자식 → 조인 조건 → 뷰 생성 → 스파크 분석</p><div class="dg-flow"><div class="dg-node"><h4>① 키 확인</h4><p class="sub">ERD의 선</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 부모·자식</h4><p class="sub">mall_member 기준</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ JOIN</h4><p class="sub">on · 별칭.컬럼</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ VIEW</h4><p class="sub">create view m_point</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ Spark</h4><p class="sub">뷰 하나만 조회</p></div></div><p class="dg-foot">조인은 부모를 기준으로 자식을 붙이는 절 — 조인이 길어지면 뷰 하나로 접어 스파크에 넘김</p></div>
 
@@ -1943,18 +1943,18 @@ select * from travel_payment order by money desc limit 0,6;   <span class="c">--
     <h2>계정 — 사용자와 접속 위치의 한 쌍</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>MySQL 계정은 이름 하나가 아니라 '아이디'@'접속위치' 한 쌍 — 'mega'@'localhost'는 서버 안에서만, 'mega'@'%'는 외부 PC(DBeaver)에서도 접속 가능.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="MySQL 계정의 사용자명과 접속 위치 한 쌍">
-  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">MySQL 계정 = '아이디'@'접속위치' 한 쌍 (같은 이름이라도 다른 계정!)</text>
-  <rect x="30" y="58" width="320" height="126" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="190" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">'mega'@'localhost'</text>
-  <text x="190" y="108" text-anchor="middle" font-size="11" fill="var(--muted)">리눅스 서버 내부 터미널에서만 접속 가능</text>
-  <text x="190" y="132" text-anchor="middle" font-size="11" fill="var(--fg)">윈도우 DBeaver 접속 → ❌ 거부됨</text>
-  <text x="190" y="156" text-anchor="middle" font-size="10.5" fill="var(--muted)">로컬 관리용·보안 강화용</text>
-  <rect x="410" y="58" width="320" height="126" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">MySQL 계정 = '아이디'@'접속위치' 한 쌍 (같은 이름이라도 다른 계정!)</text>
+  <rect x="30" y="58" width="320" height="126" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="190" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">'mega'@'localhost'</text>
+  <text x="190" y="108" text-anchor="middle" font-size="11" fill="var(--mute)">리눅스 서버 내부 터미널에서만 접속 가능</text>
+  <text x="190" y="132" text-anchor="middle" font-size="11" fill="var(--ink)">윈도우 DBeaver 접속 → ❌ 거부됨</text>
+  <text x="190" y="156" text-anchor="middle" font-size="10.5" fill="var(--mute)">로컬 관리용·보안 강화용</text>
+  <rect x="410" y="58" width="320" height="126" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="570" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">'mega'@'%'</text>
-  <text x="570" y="108" text-anchor="middle" font-size="11" fill="var(--fg)">어느 IP에서든 접속 가능 (% = 모든 호스트)</text>
-  <text x="570" y="132" text-anchor="middle" font-size="11" fill="var(--fg)">윈도우 DBeaver·외부 앱 → ⭕ 접속 허용</text>
-  <text x="570" y="156" text-anchor="middle" font-size="10.5" fill="var(--muted)">원격 접속·포트포워딩용 (실무는 특정 IP 권장)</text>
+  <text x="570" y="108" text-anchor="middle" font-size="11" fill="var(--ink)">어느 IP에서든 접속 가능 (% = 모든 호스트)</text>
+  <text x="570" y="132" text-anchor="middle" font-size="11" fill="var(--ink)">윈도우 DBeaver·외부 앱 → ⭕ 접속 허용</text>
+  <text x="570" y="156" text-anchor="middle" font-size="10.5" fill="var(--mute)">원격 접속·포트포워딩용 (실무는 특정 IP 권장)</text>
 </svg></figure>
 <span id="s-mysql-sec-user-grant"></span><h3 id="s-mysql-mx-account-h1">사용자 · 호스트 · 권한(GRANT) · DBeaver 원격 접속 <span class="sn-env">VM</span></h3>
 
@@ -2904,28 +2904,28 @@ SELECT COUNT(*) FROM members;</code></pre><button class="copy" type="button" ari
     <h2>마스터 · 워커 복제(Replica)와 동기화 점검</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>원본 DB(Master)에 쓰기 작업이 들어오면 복제본 DB(Worker/Replica)가 그 변경 로그(binlog)를 실시간으로 따라 적어 읽기를 분산하고 장애에 대비하는 이중화 구조.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 225" width="100%" role="img" aria-label="MySQL Master와 Worker 복제 구조">
-  <rect x="10" y="12" width="740" height="200" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">Master · Worker(Replica) 복제 — 쓰기는 원본, 읽기는 복제본으로 분산</text>
-  <rect x="30" y="64" width="180" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="120" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">애플리케이션</text>
+  <rect x="10" y="12" width="740" height="200" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Master · Worker(Replica) 복제 — 쓰기는 원본, 읽기는 복제본으로 분산</text>
+  <rect x="30" y="64" width="180" height="120" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="120" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">애플리케이션</text>
   <text x="120" y="120" text-anchor="middle" font-size="11" fill="var(--accent)">INSERT/UPDATE (쓰기)</text>
-  <text x="120" y="154" text-anchor="middle" font-size="11" fill="var(--fg)">SELECT (대량 조회)</text>
+  <text x="120" y="154" text-anchor="middle" font-size="11" fill="var(--ink)">SELECT (대량 조회)</text>
   <line x1="210" y1="114" x2="275" y2="98" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="275,98 265,95 267,104" fill="var(--accent)"/>
-  <line x1="210" y1="148" x2="495" y2="152" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
-  <polygon points="495,152 486,147 486,157" fill="var(--muted)"/>
-  <rect x="280" y="58" width="185" height="90" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <line x1="210" y1="148" x2="495" y2="152" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polygon points="495,152 486,147 486,157" fill="var(--mute)"/>
+  <rect x="280" y="58" width="185" height="90" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="372.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">Master DB (원본)</text>
-  <text x="372.5" y="106" text-anchor="middle" font-size="10.5" fill="var(--fg)">변경 이력(binlog) 기록</text>
-  <text x="372.5" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted)">server-id = 1</text>
+  <text x="372.5" y="106" text-anchor="middle" font-size="10.5" fill="var(--ink)">변경 이력(binlog) 기록</text>
+  <text x="372.5" y="126" text-anchor="middle" font-size="10.5" fill="var(--mute)">server-id = 1</text>
   <line x1="465" y1="103" x2="520" y2="103" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="520,103 511,98 511,108" fill="var(--accent)"/>
   <text x="492" y="93" text-anchor="middle" font-size="10" fill="var(--accent)">binlog</text>
-  <rect x="525" y="58" width="205" height="126" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
-  <text x="627.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">Worker / Replica</text>
-  <text x="627.5" y="106" text-anchor="middle" font-size="10.5" fill="var(--fg)">binlog 받아 그대로 재실행</text>
-  <text x="627.5" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted)">server-id = 2 · read_only</text>
-  <text x="627.5" y="154" text-anchor="middle" font-size="10.5" fill="var(--muted)">Master 장애 시 승격·백업</text>
+  <rect x="525" y="58" width="205" height="126" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="627.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Worker / Replica</text>
+  <text x="627.5" y="106" text-anchor="middle" font-size="10.5" fill="var(--ink)">binlog 받아 그대로 재실행</text>
+  <text x="627.5" y="126" text-anchor="middle" font-size="10.5" fill="var(--mute)">server-id = 2 · read_only</text>
+  <text x="627.5" y="154" text-anchor="middle" font-size="10.5" fill="var(--mute)">Master 장애 시 승격·백업</text>
 </svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 마스터 설정에서 워커 동기화 확인까지</p><div class="dg-flow">
       <div class="dg-node"><h4>① 마스터 설정</h4><p class="sub">my.cnf 편집</p></div><div class="dg-arrow"></div>

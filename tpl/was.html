@@ -52,26 +52,26 @@
     <h2>WAS 컨테이너 구성과 Java·Tomcat 버전 조합</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>Java 11(Tomcat 8.5)과 Java 17(Tomcat 10.1)을 동시에 서비스하려면 한 컨테이너에 섞지 말고 was11·was17로 컨테이너를 나누고 호스트 포트만 9800·9801로 다르게 열면 됨.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 245" width="100%" role="img" aria-label="was11과 was17 컨테이너 분리 및 포트 매핑">
-  <rect x="10" y="14" width="740" height="220" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">버전별 WAS 컨테이너 분리 (안쪽 포트는 둘 다 8080, 바깥 포트만 분리)</text>
-  <rect x="28" y="60" width="175" height="150" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="10" y="14" width="740" height="220" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">버전별 WAS 컨테이너 분리 (안쪽 포트는 둘 다 8080, 바깥 포트만 분리)</text>
+  <rect x="28" y="60" width="175" height="150" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="115.5" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">브라우저 · 고객</text>
-  <text x="115.5" y="122" text-anchor="middle" font-size="11" fill="var(--fg)">http://IP:9800</text>
-  <text x="115.5" y="139" text-anchor="middle" font-size="10.5" fill="var(--muted)">Java 11 요청 확인</text>
-  <text x="115.5" y="172" text-anchor="middle" font-size="11" fill="var(--fg)">http://IP:9801</text>
-  <text x="115.5" y="189" text-anchor="middle" font-size="10.5" fill="var(--muted)">Java 17 요청 확인</text>
+  <text x="115.5" y="122" text-anchor="middle" font-size="11" fill="var(--ink)">http://IP:9800</text>
+  <text x="115.5" y="139" text-anchor="middle" font-size="10.5" fill="var(--mute)">Java 11 요청 확인</text>
+  <text x="115.5" y="172" text-anchor="middle" font-size="11" fill="var(--ink)">http://IP:9801</text>
+  <text x="115.5" y="189" text-anchor="middle" font-size="10.5" fill="var(--mute)">Java 17 요청 확인</text>
   <line x1="203" y1="120" x2="263" y2="100" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="263,100 253,96 255,105" fill="var(--accent)"/>
   <line x1="203" y1="172" x2="263" y2="180" stroke="var(--accent)" stroke-width="2"/>
   <polygon points="263,180 254,174 253,183" fill="var(--accent)"/>
-  <rect x="268" y="58" width="462" height="72" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="499" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">컨테이너 was11 (9800 → 8080)</text>
-  <text x="499" y="102" text-anchor="middle" font-size="11" fill="var(--muted)">Java 11 + Tomcat 8.5.98 · 실행 사용자 mz</text>
-  <text x="499" y="119" text-anchor="middle" font-size="10.5" fill="var(--muted)">8005(정지 포트)는 컨테이너 내부 전용</text>
-  <rect x="268" y="142" width="462" height="72" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="499" y="165" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">컨테이너 was17 (9801 → 8080)</text>
-  <text x="499" y="186" text-anchor="middle" font-size="11" fill="var(--muted)">Java 17 + Tomcat 10.1.60 · 실행 사용자 mz</text>
-  <text x="499" y="203" text-anchor="middle" font-size="10.5" fill="var(--muted)">서로 완전히 격리 → 한쪽 종료해도 다른 쪽 유지</text>
+  <rect x="268" y="58" width="462" height="72" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="499" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">컨테이너 was11 (9800 → 8080)</text>
+  <text x="499" y="102" text-anchor="middle" font-size="11" fill="var(--mute)">Java 11 + Tomcat 8.5.98 · 실행 사용자 mz</text>
+  <text x="499" y="119" text-anchor="middle" font-size="10.5" fill="var(--mute)">8005(정지 포트)는 컨테이너 내부 전용</text>
+  <rect x="268" y="142" width="462" height="72" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="499" y="165" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">컨테이너 was17 (9801 → 8080)</text>
+  <text x="499" y="186" text-anchor="middle" font-size="11" fill="var(--mute)">Java 17 + Tomcat 10.1.60 · 실행 사용자 mz</text>
+  <text x="499" y="203" text-anchor="middle" font-size="10.5" fill="var(--mute)">서로 완전히 격리 → 한쪽 종료해도 다른 쪽 유지</text>
 </svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 버전이 다른 WAS는 컨테이너를 나눈다</p><div class="dg-flow"><div class="dg-node"><h4>① hosting.yaml</h4><p class="sub">was11 · was17 서비스</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② docker compose up -d</h4><p class="sub">지정 파일로 생성·실행</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 포트 게시 확인</h4><p class="sub">9800 · 9801 → 8080</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 버전 조합</h4><p class="sub">Tomcat 8.5 ↔ Java 11 · 10.1 ↔ 17</p></div></div></div>
 
@@ -492,26 +492,26 @@ wget https://archive.apache.org/dist/tomcat/tomcat-10/v10.1.60/bin/apache-tomcat
     <h2>Tomcat 설정 — server.xml 포트 3개와 web.xml 첫 화면</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>server.xml에는 8005(정지)·8080(웹 접속)·8443(HTTPS) 세 문이 있고, web.xml의 welcome-file-list는 도메인만 쳤을 때 위에서부터 차례로 찾는 대문(랜딩 페이지) 목록.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 225" width="100%" role="img" aria-label="Tomcat server.xml 핵심 포트 3개와 사용자별 배정">
-  <rect x="10" y="14" width="740" height="200" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">conf/server.xml 핵심 포트 3개 (사용자마다 겹치지 않게 배정)</text>
-  <rect x="30" y="58" width="215" height="136" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="10" y="14" width="740" height="200" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">conf/server.xml 핵심 포트 3개 (사용자마다 겹치지 않게 배정)</text>
+  <rect x="30" y="58" width="215" height="136" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="137.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">8005 · 정지(Shutdown)</text>
-  <text x="137.5" y="107" text-anchor="middle" font-size="11" fill="var(--fg)">22번 줄 &lt;Server port="8005"&gt;</text>
-  <text x="137.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">./shutdown.sh가 종료 신호 보냄</text>
-  <text x="137.5" y="150" text-anchor="middle" font-size="10.5" fill="var(--muted)">2번 사용자: 8006</text>
-  <text x="137.5" y="168" text-anchor="middle" font-size="10.5" fill="var(--muted)">3번 사용자: 8007</text>
-  <rect x="272" y="58" width="215" height="136" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="137.5" y="107" text-anchor="middle" font-size="11" fill="var(--ink)">22번 줄 &lt;Server port="8005"&gt;</text>
+  <text x="137.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--mute)">./shutdown.sh가 종료 신호 보냄</text>
+  <text x="137.5" y="150" text-anchor="middle" font-size="10.5" fill="var(--mute)">2번 사용자: 8006</text>
+  <text x="137.5" y="168" text-anchor="middle" font-size="10.5" fill="var(--mute)">3번 사용자: 8007</text>
+  <rect x="272" y="58" width="215" height="136" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="379.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">8080 · 서비스(HTTP)</text>
-  <text x="379.5" y="107" text-anchor="middle" font-size="11" fill="var(--fg)">70번 줄 &lt;Connector port="8080"&gt;</text>
-  <text x="379.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">브라우저 http://IP:8080 접속</text>
-  <text x="379.5" y="150" text-anchor="middle" font-size="10.5" fill="var(--muted)">2번 사용자: 8081</text>
-  <text x="379.5" y="168" text-anchor="middle" font-size="10.5" fill="var(--muted)">3번 사용자: 8082</text>
-  <rect x="514" y="58" width="215" height="136" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="621.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">8443 · 리다이렉트(SSL)</text>
-  <text x="621.5" y="107" text-anchor="middle" font-size="11" fill="var(--fg)">redirectPort="8443"</text>
-  <text x="621.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">HTTPS(443) 앞에 8을 붙인 포트</text>
-  <text x="621.5" y="150" text-anchor="middle" font-size="10.5" fill="var(--muted)">2번 사용자: 8444</text>
-  <text x="621.5" y="168" text-anchor="middle" font-size="10.5" fill="var(--muted)">겹치면 나중 인스턴스 기동 충돌</text>
+  <text x="379.5" y="107" text-anchor="middle" font-size="11" fill="var(--ink)">70번 줄 &lt;Connector port="8080"&gt;</text>
+  <text x="379.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--mute)">브라우저 http://IP:8080 접속</text>
+  <text x="379.5" y="150" text-anchor="middle" font-size="10.5" fill="var(--mute)">2번 사용자: 8081</text>
+  <text x="379.5" y="168" text-anchor="middle" font-size="10.5" fill="var(--mute)">3번 사용자: 8082</text>
+  <rect x="514" y="58" width="215" height="136" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="621.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">8443 · 리다이렉트(SSL)</text>
+  <text x="621.5" y="107" text-anchor="middle" font-size="11" fill="var(--ink)">redirectPort="8443"</text>
+  <text x="621.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--mute)">HTTPS(443) 앞에 8을 붙인 포트</text>
+  <text x="621.5" y="150" text-anchor="middle" font-size="10.5" fill="var(--mute)">2번 사용자: 8444</text>
+  <text x="621.5" y="168" text-anchor="middle" font-size="10.5" fill="var(--mute)">겹치면 나중 인스턴스 기동 충돌</text>
 </svg></figure>
 <span id="s-was-was-ports"></span><h3 id="s-was-wx-conf-h1">Tomcat 포트 (server.xml) — 8005 · 8080 · 8443</h3>
 

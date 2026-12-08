@@ -61,18 +61,18 @@ print("password:", user_pw)            <span class="c"># 저장한 값 출력</s
 <h2>함수 (def·return·lambda)</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>def는 레시피(정의)만 적어 두는 것이고 불러야(호출) 실행됨 — return은 계산 결과를 호출한 쪽에 돌려주는 것, print는 화면에 찍기만 하는 것.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="return 함수와 print 함수의 차이">
-  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">return (값 돌려주기) vs print (화면에 찍기만 하기)</text>
-  <rect x="28" y="58" width="335" height="126" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">return (값 돌려주기) vs print (화면에 찍기만 하기)</text>
+  <rect x="28" y="58" width="335" height="126" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="195.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">return 함수: 값을 돌려줌</text>
-  <text x="195.5" y="108" text-anchor="middle" font-size="11" fill="var(--fg)">def add(a, b): return a + b</text>
-  <text x="195.5" y="132" text-anchor="middle" font-size="11" fill="var(--fg)">s = add(3, 4)  →  s에 7 저장</text>
-  <text x="195.5" y="156" text-anchor="middle" font-size="10.5" fill="var(--muted)">다른 계산에 재사용 가능 · print(s)로 출력</text>
-  <rect x="397" y="58" width="335" height="126" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="564.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">print만 있는 함수: 찍고 끝</text>
-  <text x="564.5" y="108" text-anchor="middle" font-size="11" fill="var(--fg)">def add(a, b): print(a + b)</text>
-  <text x="564.5" y="132" text-anchor="middle" font-size="11" fill="var(--fg)">add(10, 40)  →  화면 50 출력</text>
-  <text x="564.5" y="156" text-anchor="middle" font-size="10.5" fill="var(--muted)">변수에 받아도 값이 None · 재사용 불가</text>
+  <text x="195.5" y="108" text-anchor="middle" font-size="11" fill="var(--ink)">def add(a, b): return a + b</text>
+  <text x="195.5" y="132" text-anchor="middle" font-size="11" fill="var(--ink)">s = add(3, 4)  →  s에 7 저장</text>
+  <text x="195.5" y="156" text-anchor="middle" font-size="10.5" fill="var(--mute)">다른 계산에 재사용 가능 · print(s)로 출력</text>
+  <rect x="397" y="58" width="335" height="126" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="564.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">print만 있는 함수: 찍고 끝</text>
+  <text x="564.5" y="108" text-anchor="middle" font-size="11" fill="var(--ink)">def add(a, b): print(a + b)</text>
+  <text x="564.5" y="132" text-anchor="middle" font-size="11" fill="var(--ink)">add(10, 40)  →  화면 50 출력</text>
+  <text x="564.5" y="156" text-anchor="middle" font-size="10.5" fill="var(--mute)">변수에 받아도 값이 None · 재사용 불가</text>
 </svg></figure>
 <div class="dg"><p class="dg-title">한눈에 보기 — 정의는 준비, 호출해야 실행</p><div class="dg-flow"><div class="dg-node"><h4>① def 정의</h4><p class="sub">읽기만 하고 실행 안 됨</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 호출 add(3,4)</h4><p class="sub">a=3, b=4 전달</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ return a+b</h4><p class="sub">호출한 쪽에 7을 돌려줌</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ sum 이 받아 print</h4><p class="sub">출력 7</p></div></div><p class="dg-foot">호출을 안 하면 아무것도 출력 안 됨 — 함수만 만들고 실행해서 출력이 없으면 호출을 빠뜨린 것</p></div>
 <h3 id="s-python-py0-func-h1">return 함수</h3>
@@ -116,20 +116,20 @@ print (sum)              <span class="c"># print 안에 바로 넣든 변수에 
 <h2>자료형과 조건문 (문자·숫자·if·elif·else·중첩 if·and·or)</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>따옴표가 붙으면 문자("20"+"25"="2025")고 떼야 숫자 — 조건문은 줄 끝 콜론(:)과 들여쓰기로 묶고, 둘 다 맞아야 통과할 땐 and를 씀.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="중첩 if와 and 조건 분기 비교">
-  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">중첩 if (단계별 원인 구분) vs and (한 줄 통과 검사)</text>
-  <rect x="28" y="56" width="340" height="134" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">중첩 if (단계별 원인 구분) vs and (한 줄 통과 검사)</text>
+  <rect x="28" y="56" width="340" height="134" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="198" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">중첩 if: 어디가 죽었는지 구분</text>
-  <text x="198" y="104" text-anchor="middle" font-size="10.5" fill="var(--fg)">1. master IP 틀림 → "Spark Error!!"</text>
-  <text x="198" y="124" text-anchor="middle" font-size="10.5" fill="var(--fg)">2. master OK, worker 틀림 → "Worker dead!!"</text>
-  <text x="198" y="144" text-anchor="middle" font-size="10.5" fill="var(--fg)">3. 둘 다 OK → "Spark Open!!"</text>
-  <text x="198" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">안쪽 if는 두 번 들여쓰기</text>
-  <rect x="392" y="56" width="340" height="134" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
-  <text x="562" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">and / or: 한 줄 논리 연산</text>
-  <text x="562" y="108" text-anchor="middle" font-size="10.5" fill="var(--fg)">master == ... and worker == ...</text>
+  <text x="198" y="104" text-anchor="middle" font-size="10.5" fill="var(--ink)">1. master IP 틀림 → "Spark Error!!"</text>
+  <text x="198" y="124" text-anchor="middle" font-size="10.5" fill="var(--ink)">2. master OK, worker 틀림 → "Worker dead!!"</text>
+  <text x="198" y="144" text-anchor="middle" font-size="10.5" fill="var(--ink)">3. 둘 다 OK → "Spark Open!!"</text>
+  <text x="198" y="168" text-anchor="middle" font-size="10" fill="var(--mute)">안쪽 if는 두 번 들여쓰기</text>
+  <rect x="392" y="56" width="340" height="134" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="562" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">and / or: 한 줄 논리 연산</text>
+  <text x="562" y="108" text-anchor="middle" font-size="10.5" fill="var(--ink)">master == ... and worker == ...</text>
   <text x="562" y="128" text-anchor="middle" font-size="10.5" fill="var(--accent)">둘 다 참일 때만 Spark open!!</text>
-  <text x="562" y="152" text-anchor="middle" font-size="10.5" fill="var(--muted)">or는 하나만 맞아도 통과(주의!)</text>
-  <text x="562" y="170" text-anchor="middle" font-size="10" fill="var(--muted)">&amp;&amp; · || 기호는 파이썬에 없음</text>
+  <text x="562" y="152" text-anchor="middle" font-size="10.5" fill="var(--mute)">or는 하나만 맞아도 통과(주의!)</text>
+  <text x="562" y="170" text-anchor="middle" font-size="10" fill="var(--mute)">&amp;&amp; · || 기호는 파이썬에 없음</text>
 </svg></figure>
 <div class="dg"><p class="dg-title">한눈에 보기 — 중첩 조건문으로 Spark 서버 확인</p><div class="dg-flow"><div class="dg-node"><h4>① master IP 확인</h4><p class="sub">틀리면 Spark Error!!</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② worker IP 확인</h4><p class="sub">틀리면 Worker dead!!</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>③ 둘 다 맞음</h4><p class="sub">Spark Open!!</p></div></div><p class="dg-foot">마스터 서버가 죽어 있으면 워커는 작동 자체가 안 됨 — 마스터가 살아 있는지부터 검토</p></div>
 <h3 id="s-python-py0-cond-h1">문자와 숫자 구분 — py2.py</h3>
@@ -508,26 +508,26 @@ print(aa['total'])</code></pre><button class="copy" type="button" aria-label="�
     <h2>파이썬 클래스 — 인스턴스·정적·클래스 메서드</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>클래스는 관련 함수 묶음 — 첫 인자로 구분: self(객체)면 인스턴스 메서드, 아무것도 없으면 @staticmethod, cls(클래스 자체)면 @classmethod.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="파이썬 클래스 3가지 메서드 비교">
-  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
-  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">파이썬 클래스 메서드 3종 — 기준은 첫 번째 인자!</text>
-  <rect x="28" y="56" width="215" height="134" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">파이썬 클래스 메서드 3종 — 기준은 첫 번째 인자!</text>
+  <rect x="28" y="56" width="215" height="134" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="135.5" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">인스턴스 메서드</text>
-  <text x="135.5" y="104" text-anchor="middle" font-size="10.5" fill="var(--fg)">def fn(self):</text>
-  <text x="135.5" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted)">객체 생성 후 z.fn()</text>
-  <text x="135.5" y="148" text-anchor="middle" font-size="10.5" fill="var(--fg)">인스턴스 변수(self.name)</text>
-  <text x="135.5" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">객체별 고유 값 다룰 때</text>
-  <rect x="272.5" y="56" width="215" height="134" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
-  <text x="380" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">정적 메서드</text>
-  <text x="380" y="104" text-anchor="middle" font-size="10.5" fill="var(--fg)">@staticmethod · 인자 없음</text>
-  <text x="380" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted)">클래스명.fn(3, 4)</text>
-  <text x="380" y="148" text-anchor="middle" font-size="10.5" fill="var(--fg)">self · cls 참조 안 함</text>
-  <text x="380" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">독립 유틸 계산만 할 때</text>
-  <rect x="517" y="56" width="215" height="134" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="135.5" y="104" text-anchor="middle" font-size="10.5" fill="var(--ink)">def fn(self):</text>
+  <text x="135.5" y="126" text-anchor="middle" font-size="10.5" fill="var(--mute)">객체 생성 후 z.fn()</text>
+  <text x="135.5" y="148" text-anchor="middle" font-size="10.5" fill="var(--ink)">인스턴스 변수(self.name)</text>
+  <text x="135.5" y="168" text-anchor="middle" font-size="10" fill="var(--mute)">객체별 고유 값 다룰 때</text>
+  <rect x="272.5" y="56" width="215" height="134" rx="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="380" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">정적 메서드</text>
+  <text x="380" y="104" text-anchor="middle" font-size="10.5" fill="var(--ink)">@staticmethod · 인자 없음</text>
+  <text x="380" y="126" text-anchor="middle" font-size="10.5" fill="var(--mute)">클래스명.fn(3, 4)</text>
+  <text x="380" y="148" text-anchor="middle" font-size="10.5" fill="var(--ink)">self · cls 참조 안 함</text>
+  <text x="380" y="168" text-anchor="middle" font-size="10" fill="var(--mute)">독립 유틸 계산만 할 때</text>
+  <rect x="517" y="56" width="215" height="134" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="624.5" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">클래스 메서드</text>
-  <text x="624.5" y="104" text-anchor="middle" font-size="10.5" fill="var(--fg)">@classmethod · def fn(cls):</text>
-  <text x="624.5" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted)">클래스명.fn()</text>
-  <text x="624.5" y="148" text-anchor="middle" font-size="10.5" fill="var(--fg)">클래스 변수(cls.c) · cls()</text>
-  <text x="624.5" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">카운팅·인스턴스 공장</text>
+  <text x="624.5" y="104" text-anchor="middle" font-size="10.5" fill="var(--ink)">@classmethod · def fn(cls):</text>
+  <text x="624.5" y="126" text-anchor="middle" font-size="10.5" fill="var(--mute)">클래스명.fn()</text>
+  <text x="624.5" y="148" text-anchor="middle" font-size="10.5" fill="var(--ink)">클래스 변수(cls.c) · cls()</text>
+  <text x="624.5" y="168" text-anchor="middle" font-size="10" fill="var(--mute)">카운팅·인스턴스 공장</text>
 </svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 함수 묶음 → 인스턴스 메서드 → 정적 메서드 → 클래스 메서드</p><div class="dg-flow"><div class="dg-node"><h4>① 클래스</h4><p class="sub">메서드 묶음</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 인스턴스 메서드</h4><p class="sub">첫 인자 self(aa)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 정적 메서드</h4><p class="sub">@staticmethod</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 클래스 메서드</h4><p class="sub">@classmethod · cls</p></div></div><p class="dg-foot">구분 기준은 첫 인자 — 인스턴스를 받으면 인스턴스 메서드, 아무것도 받지 않으면 정적 메서드, 클래스를 받으면 클래스 메서드</p></div>
 
