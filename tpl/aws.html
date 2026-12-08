@@ -3,11 +3,11 @@
   <header>
     <h1>AWS 클라우드 통합 학습노트</h1>
 
-    <div class="core3"><div class="cs cs-flow"><p class="cs-h">핵심 흐름</p><ol><li><b>Lambda 기본</b> 서버리스 → 함수 생성 → 편집기 <code class="n">Deploy</code> → 테스트 이벤트 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a><a href="#" class="xref" data-go="s-aws-console-editor">5장</a><a href="#" class="xref" data-go="s-aws-test-event">6장</a></li><li><b>이벤트 처리</b> JSON에서 키 추출, 한글 응답 <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><b>VS Code 연결</b> IAM 액세스 키 → Toolkit 로그인 → 리전 → 런타임 일치 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a><a href="#" class="xref" data-go="s-aws-toolkit-login">10장</a><a href="#" class="xref" data-go="s-aws-region-setup">11장</a><a href="#" class="xref" data-go="s-aws-vscode-upload">12장</a></li><li><b>S3</b> 프라이빗 버킷 → 트리거 → 실행 역할 권한 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a><a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a><a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li><b>업로드 서비스</b> presigned URL을 발급하는 Lambda <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li><b>웹 연결</b> HTML 페이지 → API Gateway → CORS <a href="#" class="xref" data-go="s-aws-upload-html">23장</a><a href="#" class="xref" data-go="s-aws-api-gateway">24장</a><a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li><b>EC2·ECR·ECS 배포</b> CLI·ECR 로그인 → minimal 이미지·포트 → Fargate 서비스·ECS Exec <a href="#" class="xref" data-go="s-aws-ec2-cli-ecr">26장</a><a href="#" class="xref" data-go="s-aws-minimal-container">28장</a><a href="#" class="xref" data-go="s-aws-ecs-cluster-exec">29장</a></li></ol></div><div class="cs cs-why"><p class="cs-h">왜 그렇게 하나</p><ul><li>Lambda는 서버리스 — 이벤트(JSON)를 <code class="n">lambda_handler(event, context)</code>가 받아 <code class="n">statusCode</code>·<code class="n">body</code>로 응답한다 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a></li><li>코드를 고치면 <code class="n">Deploy</code>해야 반영된다 — <code class="n">Ctrl+S</code>는 편집기 저장일 뿐이다 <a href="#" class="xref" data-go="s-aws-console-editor">5장</a></li><li>presigned URL은 만료 시간이 있는 주소 — 접근 가능 기간을 제한하는 보안 장치다 <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li>S3 버킷은 기본이 프라이빗 — 퍼블릭 액세스 차단을 풀지 않는다 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a></li><li>권한은 최소로 — <code class="n">FullAccess</code>는 모든 버킷에 접근할 수 있다 <a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li>minimal 이미지는 <code class="n">microdnf</code>만 사용 — <code class="n">dnf</code> 설치 시 이미지가 GB로 커져 ECS 비용 증가 <a href="#" class="xref" data-go="s-aws-minimal-container">28장</a></li><li>Fargate는 task 재시작마다 IP가 바뀌고 임시 스토리지가 초기화됨 — 영속 데이터는 EFS·RDS, 주소는 네임스페이스 <a href="#" class="xref" data-go="s-aws-ecs-mysql-volatile">30장</a><a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">31장</a></li></ul></div><div class="cs cs-trap"><p class="cs-h">자주 막히는 곳</p><ul><li>입력·출력에 같은 버킷을 쓰면 업로드가 함수를 다시 호출한다 — 재귀 호출로 요금이 끝없이 늘어난다 <a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a></li><li>액세스 키는 한 번만 표시된다 — GitHub에 올리지 않고 유출이 의심되면 그 키만 폐기 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a></li><li>연결 직후 리전이 <code class="n">us-east-1</code>이라 서울 함수가 안 보인다 — 두 곳을 서울로 바꾼다 <a href="#" class="xref" data-go="s-aws-region-setup">11장</a></li><li>CORS는 S3·Lambda·API Gateway 세 곳에서 맞추고 <code class="n">file_name</code>·<code class="n">PUT</code>·<code class="n">Content-Type</code>이 일치해야 한다 <a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li>한글이 <code class="n">\uXXXX</code>로 나오면 <code class="n">json.dumps</code>에 <code class="n">ensure_ascii=False</code> <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><code class="n">put_object</code> 인자는 대문자 <code class="n">Bucket</code>·<code class="n">Key</code>이고, 폴더는 Key 끝에 <code class="n">/</code>를 붙인다 <a href="#" class="xref" data-go="s-aws-boto3-client">21장</a></li><li>실행 중 컨테이너 포트 추가는 <code class="n">docker stop</code> 후 <code class="n">systemctl stop docker</code> 상태에서 <code class="n">hostconfig.json</code> 수정 <a href="#" class="xref" data-go="s-aws-minimal-container">28장</a></li><li>EC2를 중지해도 EBS·탄력적 IP 과금은 유지 — 볼륨을 삭제해야 과금 멈춤 <a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">31장</a></li></ul></div></div>
+    <div class="core3"><div class="cs cs-flow"><p class="cs-h">핵심 흐름</p><ol><li><b>Lambda 기본</b> 서버리스 → 함수 생성 → 편집기 <code class="n">Deploy</code> → 테스트 이벤트 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a><a href="#" class="xref" data-go="s-aws-console-editor">5장</a><a href="#" class="xref" data-go="s-aws-test-event">6장</a></li><li><b>이벤트 처리</b> JSON에서 키 추출, 한글 응답 <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><b>VS Code 연결</b> IAM 액세스 키 → Toolkit 로그인 → 리전 → 런타임 일치 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a><a href="#" class="xref" data-go="s-aws-toolkit-login">10장</a><a href="#" class="xref" data-go="s-aws-region-setup">11장</a><a href="#" class="xref" data-go="s-aws-vscode-upload">12장</a></li><li><b>S3</b> 프라이빗 버킷 → 트리거 → 실행 역할 권한 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a><a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a><a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li><b>업로드 서비스</b> presigned URL을 발급하는 Lambda <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li><b>웹 연결</b> HTML 페이지 → API Gateway → CORS <a href="#" class="xref" data-go="s-aws-upload-html">23장</a><a href="#" class="xref" data-go="s-aws-api-gateway">24장</a><a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li><b>EC2·ECR·ECS 배포</b> CLI·ECR 로그인 → minimal·PostgreSQL → Fargate·ECS Exec <a href="#" class="xref" data-go="s-aws-ec2-cli-ecr">26장</a><a href="#" class="xref" data-go="s-aws-ecs-exec-detail">32장</a><a href="#" class="xref" data-go="s-aws-ecs-postgres">33장</a></li><li><b>k3s 입문</b> Docker 정지 → k3s 설치 → deployment·NodePort → Traefik Ingress <a href="#" class="xref" data-go="s-aws-k8s-overview-install">34장</a><a href="#" class="xref" data-go="s-aws-kubectl-nodeport">35장</a><a href="#" class="xref" data-go="s-aws-k3s-ingress-iptables">36장</a></li></ol></div><div class="cs cs-why"><p class="cs-h">왜 그렇게 하나</p><ul><li>Lambda는 서버리스 — 이벤트(JSON)를 <code class="n">lambda_handler(event, context)</code>가 받아 <code class="n">statusCode</code>·<code class="n">body</code>로 응답한다 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a></li><li>코드를 고치면 <code class="n">Deploy</code>해야 반영된다 — <code class="n">Ctrl+S</code>는 편집기 저장일 뿐이다 <a href="#" class="xref" data-go="s-aws-console-editor">5장</a></li><li>presigned URL은 만료 시간이 있는 주소 — 접근 가능 기간을 제한하는 보안 장치다 <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li>S3 버킷은 기본이 프라이빗 — 퍼블릭 액세스 차단을 풀지 않는다 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a></li><li>권한은 최소로 — <code class="n">FullAccess</code>는 모든 버킷에 접근할 수 있다 <a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li>minimal 이미지는 <code class="n">microdnf</code>만 사용 — <code class="n">dnf</code> 설치 시 이미지가 GB로 커져 ECS 비용 증가 <a href="#" class="xref" data-go="s-aws-minimal-container">28장</a></li><li>Fargate는 task 재시작마다 IP가 바뀌고 임시 스토리지가 초기화됨 — 영속 데이터는 EFS·RDS, 주소는 네임스페이스 <a href="#" class="xref" data-go="s-aws-ecs-mysql-volatile">30장</a><a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">31장</a></li></ul></div><div class="cs cs-trap"><p class="cs-h">자주 막히는 곳</p><ul><li>입력·출력에 같은 버킷을 쓰면 업로드가 함수를 다시 호출한다 — 재귀 호출로 요금이 끝없이 늘어난다 <a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a></li><li>액세스 키는 한 번만 표시된다 — GitHub에 올리지 않고 유출이 의심되면 그 키만 폐기 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a></li><li>연결 직후 리전이 <code class="n">us-east-1</code>이라 서울 함수가 안 보인다 — 두 곳을 서울로 바꾼다 <a href="#" class="xref" data-go="s-aws-region-setup">11장</a></li><li>CORS는 S3·Lambda·API Gateway 세 곳에서 맞추고 <code class="n">file_name</code>·<code class="n">PUT</code>·<code class="n">Content-Type</code>이 일치해야 한다 <a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li>한글이 <code class="n">\uXXXX</code>로 나오면 <code class="n">json.dumps</code>에 <code class="n">ensure_ascii=False</code> <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><code class="n">put_object</code> 인자는 대문자 <code class="n">Bucket</code>·<code class="n">Key</code>이고, 폴더는 Key 끝에 <code class="n">/</code>를 붙인다 <a href="#" class="xref" data-go="s-aws-boto3-client">21장</a></li><li>실행 중 컨테이너 포트 추가는 <code class="n">docker stop</code> 후 <code class="n">systemctl stop docker</code> 상태에서 <code class="n">hostconfig.json</code> 수정 <a href="#" class="xref" data-go="s-aws-minimal-container">28장</a></li><li>EC2를 중지해도 EBS·탄력적 IP 과금은 유지 — 볼륨을 삭제해야 과금 멈춤 <a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">31장</a></li><li><code class="n">docker commit</code>은 볼륨 마운트 데이터를 포함하지 않음 — 설정을 이미지에 넣으려면 <code class="n">Dockerfile</code>의 <code class="n">COPY</code> 사용 <a href="#" class="xref" data-go="s-aws-ecs-postgres">33장</a></li><li>k3s에서 <code class="n">NodePort</code>만 열면 외부 80 접속이 안 됨 — 내장 <code class="n">Traefik Ingress</code> 적용 + <code class="n">iptables</code> 정리·재시작 <a href="#" class="xref" data-go="s-aws-k3s-ingress-iptables">36장</a></li></ul></div></div>
   </header>
 
   <!-- 1 -->
-<nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-aws-part1"><b>1부</b> Lambda 기본</a><ol><li><a href="#" data-go="s-aws-lambda-overview"><i>1</i>Lambda 개요 — 서버리스와 과금</a></li><li><a href="#" data-go="s-aws-create-function"><i>2</i>함수 생성 — 이름·런타임·권한</a></li><li><a href="#" data-go="s-aws-stateful-stateless"><i>3</i>사용자 지정 설정 — 스테이트풀·스테이트리스</a></li><li><a href="#" data-go="s-aws-advanced-settings"><i>4</i>추가 설정 8항목 — 모두 기본값</a></li><li><a href="#" data-go="s-aws-console-editor"><i>5</i>콘솔 코드 편집기와 Deploy</a></li><li><a href="#" data-go="s-aws-test-event"><i>6</i>테스트 이벤트로 실행</a></li><li><a href="#" data-go="s-aws-event-handling"><i>7</i>이벤트 처리 — 키 추출·한글 응답</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part2"><b>2부</b> VS Code로 Lambda 개발</a><ol><li><a href="#" data-go="s-aws-toolkit-cli"><i>8</i>VS Code 준비 — Toolkit·AWS CLI</a></li><li><a href="#" data-go="s-aws-iam-access-key"><i>9</i>IAM 액세스 키 발급</a></li><li><a href="#" data-go="s-aws-toolkit-login"><i>10</i>Toolkit 로그인 — IAM 자격 증명</a></li><li><a href="#" data-go="s-aws-region-setup"><i>11</i>리전 설정과 리소스 확인</a></li><li><a href="#" data-go="s-aws-vscode-upload"><i>12</i>Lambda ↔ VS Code 연결·업로드</a></li><li><a href="#" data-go="s-aws-lambda-exception"><i>13</i>Lambda 예외 처리 — try·except·finally</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part3"><b>3부</b> 결합 실습 준비와 S3 기본</a><ol><li><a href="#" data-go="s-aws-lab-environment"><i>14</i>실습 환경 — Lambda·S3·API Gateway 결합</a></li><li><a href="#" data-go="s-aws-s3-overview"><i>15</i>S3 개요 — 거대 창고와 내구성</a></li><li><a href="#" data-go="s-aws-bucket-types"><i>16</i>버킷 유형 — 범용과 디렉터리</a></li><li><a href="#" data-go="s-aws-bucket-options"><i>17</i>버킷 만들기 옵션 — 이름부터 객체 잠금까지</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part4"><b>4부</b> S3와 Lambda 연동</a><ol><li><a href="#" data-go="s-aws-s3-trigger"><i>18</i>S3 트리거 — 버킷 이벤트로 Lambda 실행</a></li><li><a href="#" data-go="s-aws-iam-s3-policy"><i>19</i>권한 설정 — Lambda 실행 역할에 S3 정책</a></li><li><a href="#" data-go="s-aws-s3-console-upload"><i>20</i>콘솔에서 S3 폴더·파일 올리기와 삭제</a></li><li><a href="#" data-go="s-aws-boto3-client"><i>21</i>boto3 — 클라이언트 설정과 폴더 만들기</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part5"><b>5부</b> 업로드 서비스 완성</a><ol><li><a href="#" data-go="s-aws-presigned-url"><i>22</i>presigned URL 업로드 Lambda — fileup.py</a></li><li><a href="#" data-go="s-aws-upload-html"><i>23</i>HTML 업로드 페이지 — 클로드로 생성</a></li><li><a href="#" data-go="s-aws-api-gateway"><i>24</i>API Gateway 연결 — HTTP API</a></li><li><a href="#" data-go="s-aws-cors"><i>25</i>CORS 오류 해결 — S3·Lambda·API Gateway</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part6"><b>6부</b> EC2·ECR·ECS 배포와 운영</a><ol><li><a href="#" data-go="s-aws-ec2-cli-ecr"><i>26</i>EC2·AWS CLI·ECR 준비 — 액세스 키·로그인</a></li><li><a href="#" data-go="s-aws-sg-ports"><i>27</i>보안그룹 포트 개방 — 8080·9021·패시브 30000-30004</a></li><li><a href="#" data-go="s-aws-minimal-container"><i>28</i>Rocky 9 minimal 이미지·Tomcat·vsftpd·hostconfig.json</a></li><li><a href="#" data-go="s-aws-ecs-cluster-exec"><i>29</i>ECS 클러스터·ECR 푸시·Fargate·ECS Exec·SSH 포트</a></li><li><a href="#" data-go="s-aws-ecs-mysql-volatile"><i>30</i>MySQL Compose 배포·DBeaver·task 재시작과 데이터 휘발</a></li><li><a href="#" data-go="s-aws-ecs-concepts-compare"><i>31</i>ECS 구조·네임스페이스·Batch·ECS·Lambda 비교·EBS</a></li></ol></li></ol></nav>
+<nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-aws-part1"><b>1부</b> Lambda 기본</a><ol><li><a href="#" data-go="s-aws-lambda-overview"><i>1</i>Lambda 개요 — 서버리스와 과금</a></li><li><a href="#" data-go="s-aws-create-function"><i>2</i>함수 생성 — 이름·런타임·권한</a></li><li><a href="#" data-go="s-aws-stateful-stateless"><i>3</i>사용자 지정 설정 — 스테이트풀·스테이트리스</a></li><li><a href="#" data-go="s-aws-advanced-settings"><i>4</i>추가 설정 8항목 — 모두 기본값</a></li><li><a href="#" data-go="s-aws-console-editor"><i>5</i>콘솔 코드 편집기와 Deploy</a></li><li><a href="#" data-go="s-aws-test-event"><i>6</i>테스트 이벤트로 실행</a></li><li><a href="#" data-go="s-aws-event-handling"><i>7</i>이벤트 처리 — 키 추출·한글 응답</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part2"><b>2부</b> VS Code로 Lambda 개발</a><ol><li><a href="#" data-go="s-aws-toolkit-cli"><i>8</i>VS Code 준비 — Toolkit·AWS CLI</a></li><li><a href="#" data-go="s-aws-iam-access-key"><i>9</i>IAM 액세스 키 발급</a></li><li><a href="#" data-go="s-aws-toolkit-login"><i>10</i>Toolkit 로그인 — IAM 자격 증명</a></li><li><a href="#" data-go="s-aws-region-setup"><i>11</i>리전 설정과 리소스 확인</a></li><li><a href="#" data-go="s-aws-vscode-upload"><i>12</i>Lambda ↔ VS Code 연결·업로드</a></li><li><a href="#" data-go="s-aws-lambda-exception"><i>13</i>Lambda 예외 처리 — try·except·finally</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part3"><b>3부</b> 결합 실습 준비와 S3 기본</a><ol><li><a href="#" data-go="s-aws-lab-environment"><i>14</i>실습 환경 — Lambda·S3·API Gateway 결합</a></li><li><a href="#" data-go="s-aws-s3-overview"><i>15</i>S3 개요 — 거대 창고와 내구성</a></li><li><a href="#" data-go="s-aws-bucket-types"><i>16</i>버킷 유형 — 범용과 디렉터리</a></li><li><a href="#" data-go="s-aws-bucket-options"><i>17</i>버킷 만들기 옵션 — 이름부터 객체 잠금까지</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part4"><b>4부</b> S3와 Lambda 연동</a><ol><li><a href="#" data-go="s-aws-s3-trigger"><i>18</i>S3 트리거 — 버킷 이벤트로 Lambda 실행</a></li><li><a href="#" data-go="s-aws-iam-s3-policy"><i>19</i>권한 설정 — Lambda 실행 역할에 S3 정책</a></li><li><a href="#" data-go="s-aws-s3-console-upload"><i>20</i>콘솔에서 S3 폴더·파일 올리기와 삭제</a></li><li><a href="#" data-go="s-aws-boto3-client"><i>21</i>boto3 — 클라이언트 설정과 폴더 만들기</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part5"><b>5부</b> 업로드 서비스 완성</a><ol><li><a href="#" data-go="s-aws-presigned-url"><i>22</i>presigned URL 업로드 Lambda — fileup.py</a></li><li><a href="#" data-go="s-aws-upload-html"><i>23</i>HTML 업로드 페이지 — 클로드로 생성</a></li><li><a href="#" data-go="s-aws-api-gateway"><i>24</i>API Gateway 연결 — HTTP API</a></li><li><a href="#" data-go="s-aws-cors"><i>25</i>CORS 오류 해결 — S3·Lambda·API Gateway</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part6"><b>6부</b> EC2·ECR·ECS 배포와 운영</a><ol><li><a href="#" data-go="s-aws-ec2-cli-ecr"><i>26</i>EC2·AWS CLI·ECR 준비 — 액세스 키·로그인</a></li><li><a href="#" data-go="s-aws-sg-ports"><i>27</i>보안그룹 포트 개방 — 8080·9021·패시브 30000-30004</a></li><li><a href="#" data-go="s-aws-minimal-container"><i>28</i>Rocky 9 minimal 이미지·Tomcat·vsftpd·hostconfig.json</a></li><li><a href="#" data-go="s-aws-ecs-cluster-exec"><i>29</i>ECS 클러스터·ECR 푸시·Fargate·ECS Exec·SSH 포트</a></li><li><a href="#" data-go="s-aws-ecs-mysql-volatile"><i>30</i>MySQL Compose 배포·DBeaver·task 재시작과 데이터 휘발</a></li><li><a href="#" data-go="s-aws-ecs-concepts-compare"><i>31</i>ECS 구조·네임스페이스·Batch·ECS·Lambda 비교·EBS</a></li><li><a href="#" data-go="s-aws-ecs-exec-detail"><i>32</i>AWS CLI(서울)·ECR 로그인 오류와 ECS Exec 실습</a></li><li><a href="#" data-go="s-aws-ecs-postgres"><i>33</i>PostgreSQL 16 ECR 푸시(볼륨 주의)와 Fargate 실행</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part7"><b>7부</b> Kubernetes와 k3s 입문</a><ol><li><a href="#" data-go="s-aws-k8s-overview-install"><i>34</i>Kubernetes 개요·사양 비교와 k3s 설치(Docker 정지·swap·PATH)</a></li><li><a href="#" data-go="s-aws-kubectl-nodeport"><i>35</i>kubectl 기본·deployment·pod·NodePort 서비스</a></li><li><a href="#" data-go="s-aws-k3s-ingress-iptables"><i>36</i>k3s 외부 접속 — 단계별 도달 확인·Traefik Ingress·iptables</a></li></ol></li></ol></nav>
 <div class="sn-part" id="s-aws-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">Lambda 기본</p></div>
 <section class="sec" id="s-aws-lambda-overview">
     <h2>Lambda 개요 — 서버리스와 과금</h2>
@@ -1337,4 +1337,261 @@ flush privileges;</code></pre><button class="copy" type="button" aria-label="코
 
     <div class="dg-bar warn">EBS 과금 — EC2를 중지해 Public IP가 사라져도 CPU·메모리 요금만 멈출 뿐, 연결된 <b>EBS 볼륨과 탄력적 IP 요금은 계속 청구</b>됨. 실습 후 요금을 막으려면 볼륨까지 삭제</div>
     <div class="dg-bar warn">컴퓨팅 3종 선택 — 대량 배치 <b>Batch</b>(<code>job</code> 단위, 최저가·Spot 회수 위험), 상시 웹·속도 유지 <b>ECS</b>(24시간 구동), 짧은 이벤트·API <b>Lambda</b>(최대 15분·900초 제한)</div>
+  </section>
+<section class="sec" id="s-aws-ecs-exec-detail">
+    <h2>AWS CLI(서울)·ECR 로그인 오류와 ECS Exec 실습</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — ECS Exec으로 Fargate 컨테이너 셸에 들어가는 4단계</p><div class="dg-flow"><div class="dg-node"><h4>① task 역할 권한</h4><p class="sub">ssmmessages 4개 인라인 정책</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 플러그인 설치</h4><p class="sub">session-manager-plugin</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ execute-command</h4><p class="sub">--enable-execute-command</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 내부 데몬 기동</h4><p class="sub">nginx &amp; · ./startup.sh</p></div></div><p class="dg-foot">SSH 포트(22)가 없는 Fargate 컨테이너에 들어가려면 AWS Session Manager 통로를 열어야 함 — <strong>task 실행 역할</strong>이 아니라 <strong>task 역할</strong>에 권한을 붙이는 게 핵심</p></div>
+
+    <h3 id="s-aws-ecs-exec-detail-h1">AWS CLI(서울 리전)와 ECR 로그인 실패 대응</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+cd /usr/local/bin/                              <span class="c"># docker 폴더 등에서 ./aws 실행 시 No such file 발생</span>
+./aws configure                                 <span class="c"># 액세스 키 · 비밀 키 · ap-southeast-2/ap-northeast-2 · json</span>
+./aws --version                                 <span class="c"># CLI 버전 확인</span>
+./aws sts get-caller-identity                   <span class="c"># 현재 연결된 AWS 계정 확인</span>
+<span class="c"># ECR 로그인 (서울 리전 ap-northeast-2 기준, --username AWS 고정)</span>
+./aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin &lt;ECR URI&gt;</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>실패 증상·에러</th><th>원인</th><th>해결</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>password is empty</code></td><td>실습 종료 후 액세스 키가 초기화돼 사라짐</td><td>IAM &gt; 보안 자격 증명에서 기존 키 삭제 → CLI용 재생성 → <code>./aws configure</code> 재입력 (키 값은 노트에 기록 금지)</td></tr>
+    <tr><td class="nowrap"><code>400 Bad Request</code> (login attempt failed)</td><td><code>--region</code>(예: 시드니 <code>ap-southeast-2</code>)과 ECR 리포지토리 리전(서울 <code>ap-northeast-2</code>) 불일치</td><td><code>--region ap-northeast-2</code>로 리전 일치 후 재로그인</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-aws-ecs-exec-detail-h2">task 역할 인라인 정책 · Session Manager 플러그인 · 컨테이너 접속</h3>
+    <p>경로: IAM 콘솔 &gt; 역할 &gt; <b>task 역할</b> 선택(task 실행 역할 아님) &gt; 권한 탭 &gt; 권한 추가 &gt; <b>인라인 정책 생성</b> &gt; JSON 붙여넣기 &gt; 정책 생성 (반영까지 잠시 대기 필요).</p>
+    <div class="code"><pre><code><span class="c"># [AWS 콘솔 · IAM task 역할 인라인 정책 JSON · admin]</span>
+<span class="c"># Version: 2012-10-17 = AWS IAM JSON 정책 표준 날짜 (생략 시 옛 버전 동작)</span>
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ssmmessages:CreateControlChannel",
+        "ssmmessages:CreateDataChannel",
+        "ssmmessages:OpenControlChannel",
+        "ssmmessages:OpenDataChannel"
+      ],
+      "Resource": "*"
+    }
+  ]
+}</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+<span class="c"># session-manager-plugin 미설치 시 RPM 다운로드 후 설치 (-f: HTTP오류 실패, -S: -s와 함께 에러표시, -L: 리다이렉트, -o: 저장파일명)</span>
+curl -fSL "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/linux_64bit/session-manager-plugin.rpm" -o session-manager-plugin.rpm
+dnf install -y ./session-manager-plugin.rpm
+chmod +x /usr/local/bin/session-manager-plugin
+session-manager-plugin                          <span class="c"># 설치 확인 (yum install -y &lt;RPM URL&gt; 방식도 가능)</span>
+
+<span class="c"># 실행 중인 task 상태 확인 후 tomcat 컨테이너 셸 접속 (사전에 --enable-execute-command로 실행 필수)</span>
+./aws ecs describe-tasks --cluster jsy-ecs --tasks &lt;task ID 또는 ARN&gt; --region ap-northeast-2
+./aws ecs execute-command --cluster jsy-ecs --task caa747266b4d49ef86cba1b2ad7c7e05 --container tomcat --region ap-northeast-2 --interactive --command "/bin/bash"
+
+<span class="c"># [ECS tomcat 컨테이너 · root]</span>
+nginx &amp;                                         <span class="c"># Nginx 백그라운드 실행</span>
+cd /home/megazone/tomcat/bin
+./startup.sh                                    <span class="c"># Tomcat 시작</span>
+exit                                            <span class="c"># 셸에서 나와도 Nginx·Tomcat은 계속 실행됨</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">ECS Exec 권한 위치 — 정책은 <b>task 실행 역할(Execution Role)</b>이 아니라 <b>task 역할(Task Role)</b>에 붙이고, 서비스·태스크 실행 시 <code>--enable-execute-command</code>가 켜져 있어야 <code>execute-command</code>가 동작</div>
+  </section>
+
+<section class="sec" id="s-aws-ecs-postgres">
+    <h2>PostgreSQL 16 ECR 푸시(볼륨 주의)와 Fargate 실행</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — docker commit vs Dockerfile COPY (설정이 이미지에 남는 차이)</p><div class="dg-flow"><div class="dg-node"><h4>볼륨 마운트 (./data)</h4><p class="sub">호스트에 파일이 있음</p></div><div class="dg-arrow">commit</div><div class="dg-node key"><h4>docker commit 한계</h4><p class="sub">볼륨 안 수정은 빠짐</p></div><div class="dg-arrow">해결</div><div class="dg-node accent"><h4>Dockerfile COPY</h4><p class="sub">/etc/postgresql/에 복사</p></div></div><p class="dg-foot"><code>docker commit</code>은 볼륨 마운트 안의 데이터를 이미지에 담지 않음 — 설정을 이미지에 넣으려면 볼륨 밖 경로(<code>/etc/postgresql/</code>)로 <code>COPY</code>하고 <code>CMD</code>로 지정해야 함</p></div>
+
+    <h3 id="s-aws-ecs-postgres-h1">EC2 PostgreSQL 16 Compose와 ECR 푸시(commit vs Dockerfile)</h3>
+    <p>16 버전을 쓰는 이유는 <b>pgvector(vector 확장)</b> 호환 때문(하위 버전도 설치는 가능). 작업 전 기존 <code>docker-compose.yml</code>은 <code>docker-mysql.yml</code>로 이름 변경.</p>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · /root/docker/docker-compose.yml 파일 안 · root]</span>
+services:
+  <span class="c"># PostgreSQL 서비스</span>
+  postgresql:
+    <span class="c"># 16 버전 공식 이미지</span>
+    image: postgres:16
+    <span class="c"># 컨테이너 이름</span>
+    container_name: postgres16
+    <span class="c"># 직접 stop 하기 전까지 자동 재시작</span>
+    restart: unless-stopped
+    environment:
+      <span class="c"># postgres 계정 비밀번호 (연습값)</span>
+      POSTGRES_PASSWORD: "megazone01"
+    ports:
+      <span class="c"># 호스트:컨테이너 포트 매핑</span>
+      - "5432:5432"
+    volumes:
+      <span class="c"># DB 데이터를 호스트 ./data에 보관</span>
+      - ./data:/var/lib/postgresql/data</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+cd /root/docker &amp;&amp; mv docker-compose.yml docker-mysql.yml
+docker compose up -d &amp;&amp; docker ps               <span class="c"># postgres16 기동 확인</span>
+docker exec -it postgres16 bash
+<span class="c"># [postgres16 컨테이너 · root]</span>
+vi /var/lib/postgresql/data/pg_hba.conf         <span class="c"># trust → scram-sha-256 (비밀번호 인증) 변경</span>
+vi /var/lib/postgresql/data/postgresql.conf     <span class="c"># 64·65·96·97·98번 줄 앞 # 제거</span>
+exit
+<span class="c"># [호스트 EC2 · root]</span>
+docker stop postgres16                          <span class="c"># commit 전 컨테이너 정지</span>
+docker commit postgres16 &lt;계정ID&gt;.dkr.ecr.ap-northeast-2.amazonaws.com/postgre16
+docker push &lt;계정ID&gt;.dkr.ecr.ap-northeast-2.amazonaws.com/postgre16   <span class="c"># ECR(ap-northeast-2) 업로드</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="note-verify"><span class="nv-tag">🔍 직접 확인 · 필기</span><code>postgresql.conf</code> 64·65·96·97·98번 줄이 정확히 어떤 설정 항목인지 파일을 열어 확인 필요</div>
+
+    <p><b>설정을 이미지에 넣는 올바른 방식</b>: <code>docker commit</code>은 볼륨(<code>./data</code>) 안의 설정 수정·DB 데이터를 이미지에 넣지 않음(공식 이미지가 기본 <code>listen_addresses='*'</code>와 <code>scram-sha-256</code>으로 초기화해 접속은 됐던 것). 설정을 이미지에 묶으려면 아래처럼 Dockerfile로 복사.</p>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · /root/docker/pg16/Dockerfile 파일 안 · root]</span>
+<span class="c"># 공식 PostgreSQL 16 이미지 기반</span>
+FROM postgres:16
+<span class="c"># 수정한 설정 파일을 볼륨이 아닌 경로에 복사해 이미지에 포함</span>
+COPY postgresql.conf /etc/postgresql/postgresql.conf
+COPY pg_hba.conf /etc/postgresql/pg_hba.conf
+<span class="c"># 서버가 복사한 설정 파일을 읽도록 config_file·hba_file 지정</span>
+CMD ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "hba_file=/etc/postgresql/pg_hba.conf"]</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+    <p>Dockerfile 방식은 컨테이너 환경변수가 따라오지 않으므로 task 정의 환경변수에 <code>POSTGRES_PASSWORD</code>를 추가해야 DB 초기화가 성공함.</p>
+
+    <h3 id="s-aws-ecs-postgres-h2">Fargate에서 PostgreSQL 실행 · 단독 task 정리 · psql/DBeaver 접속</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>단계</th><th>설정·확인</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">사전 정리·task 정의</td><td>기존 테스트 서비스 강제 삭제 · task Stop all(30초~1분) → 새 task 정의(Fargate · 1 vCPU · 3 GiB · <code>ecsTaskExecutionRole</code> · 컨테이너 <code>postgres16</code> · 필수 체크 · 포트 5432)</td><td><b>재시작 정책</b>은 건드리지 않음(초기화로 세팅 소실 위험). Fargate는 <code>GPU sharing</code> 미지원(추후 벡터·ML에서 CUDA 필요 시 참고)</td></tr>
+    <tr><td class="nowrap">보안그룹 5432</td><td>인바운드 규칙 추가: 사용자 지정 TCP · 포트 <code>5432</code> · 소스 <code>0.0.0.0/0</code> · 설명 <code>psql</code></td><td>기존 22·9022·80/443·8080·9021 유지. 실무는 대상 IP만 허용</td></tr>
+    <tr><td class="nowrap">task 실행·서비스 생성</td><td>클러스터 <code>apink-cs</code> &gt; 새 task 실행(Fargate · 퍼블릭 IP 사용 · 프라이빗 서브넷 제외) 후 서비스 생성</td><td>서비스 소속 + 단독 task 2개가 뜰 수 있음 → 서비스 소속 task만 남기고 단독 task <b>선택 항목 중지</b> (서비스 소속 task를 중지하면 스케줄러가 새로 띄우며, 서비스를 없애려면 서비스 삭제 필요)</td></tr>
+    <tr><td class="nowrap">DBeaver·실습 후 정리</td><td>Host = ECS 퍼블릭 IP · Port 5432 · DB/사용자 <code>postgres</code> (Driver <code>42.7.13</code>, 실무는 일반 사용자 권장). 끝난 뒤 task 정지 → <b>서비스만 삭제</b></td><td>ECR 리포지토리(<code>mysqlservice</code>·<code>postgre16</code>·<code>tomcat</code>)와 클러스터는 삭제 금지</td></tr>
+    </tbody></table></div>
+
+    <div class="note-verify"><span class="nv-tag">🔍 직접 확인 · 23:30·25:30 화면</span>task 실행·서비스 생성에서 문제 해결 관련 체크 항목과 선택된 서브넷(프라이빗 칩) 화면 재확인 필요</div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+docker start postgres16 &amp;&amp; docker exec -it postgres16 bash
+<span class="c"># [postgres16 컨테이너 · root]</span>
+psql -h 54.253.149.252 -p 5432 -U postgres      <span class="c"># ECS Fargate 퍼블릭 IP로 외부 접속</span>
+<span class="c"># 접속 후 \dn(public | pg_database_owner), \du(postgres Superuser) 확인 후 exit</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="note-verify"><span class="nv-tag">🔍 직접 확인 · 31:06</span><code>psql</code>에서 DB 지정 옵션(<code>-d</code>) 생략 시 사용자명과 같은 DB로 붙는지 확인 필요</div>
+
+    <div class="dg-bar warn"><code>docker commit</code>과 볼륨 — 마운트된 볼륨(<code>./data</code>) 안의 설정·DB 파일은 <code>commit</code> 이미지에 들어가지 않음. 설정을 이미지에 포함하려면 볼륨 밖(<code>/etc/postgresql/</code>)으로 <code>COPY</code>하고 <code>POSTGRES_PASSWORD</code> 환경변수를 task 정의에 추가</div>
+  </section>
+
+<div class="sn-part" id="s-aws-part7"><p class="sn-part-no">7부</p><p class="sn-part-t">Kubernetes와 k3s 입문</p></div>
+
+<section class="sec" id="s-aws-k8s-overview-install">
+    <h2>Kubernetes 개요·사양 비교와 k3s 설치(Docker 정지·swap·PATH)</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 왜 k3s로 먼저 연습하고 설치 전 뭘 꺼야 하나?</p><div class="dg-flow"><div class="dg-node"><h4>① Docker 정지</h4><p class="sub">socket · service 둘 다 중지</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② k3s 한 줄 설치</h4><p class="sub">curl -sfL get.k3s.io</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ swap 끄기</h4><p class="sub">swapoff -a (K8S 필수)</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ PATH 등록</h4><p class="sub">/usr/local/bin → kubectl</p></div></div><p class="dg-foot">Kubernetes(K8S)는 마스터(컨트롤 플레인) + 워커 노드 구조와 CNI(컨테이너 네트워크)로 동작 — 사양이 크고 EKS 비용이 비싸 경량판 <strong>k3s</strong>로 먼저 개념과 <code>kubectl</code> 명령을 익힘</p></div>
+
+    <h3 id="s-aws-k8s-overview-install-h1">K8S 개념과 Docker vs K8S 요구 사양 비교</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>Docker</th><th>Kubernetes (K8S · EKS)</th></tr></thead><tbody>
+    <tr><td class="nowrap"><b>구조·네트워크</b></td><td>단일 호스트 컨테이너 실행 · 100Mbps급 가능</td><td><b>컨트롤 플레인(마스터) + 워커 노드</b> · <b>CNI</b>(Container Network Interface, 쿠버네티스의 DHCP 역할) <b>1Gbps</b> 필요</td></tr>
+    <tr><td class="nowrap"><b>CPU·메모리·swap</b></td><td>1코어 1GB도 동작(2코어 4GB 충분) · swap 사용</td><td><b>4코어 8GB × 2</b>(마스터·워커 각각) · <b>swap 사용 안 함</b></td></tr>
+    <tr><td class="nowrap"><b>디스크·비용</b></td><td>하드디스크도 가능 · 비용 낮음</td><td><b>SSD / M.2 NVMe</b> 필수(느리면 실패) · EKS 1개 ≈ ECS 4개 비용</td></tr>
+    <tr><td class="nowrap"><b>k3s 쓰는 이유</b></td><td>dnf·compose 기반</td><td><code>k3s</code>는 학습용 경량 K8S — 명령어는 K8S와 동일하며 agent 노드를 붙여 멀티 노드도 가능(실습은 단일 control-plane 노드)</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-aws-k8s-overview-install-h2">k3s 설치 · 가상 파티션 확인 · swapoff · kubectl PATH</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+<span class="c"># 1. K8S와 충돌 방지를 위해 Docker 전체(service + socket) 정지</span>
+ntsysv                                          <span class="c"># docker.service · docker.socket 체크 해제 후 OK</span>
+systemctl stop docker.socket
+systemctl stop docker.service
+docker ps                                       <span class="c"># 아무것도 안 떠야 정상</span>
+
+<span class="c"># 2. k3s 스크립트 한 줄 설치 (dnf 미사용, curl 필수)</span>
+curl -sfL https://get.k3s.io | sudo sh -
+systemctl status k3s                            <span class="c"># active (running) 확인, q 종료</span>
+free -m                                         <span class="c"># 설치 후 메모리 약 1.5GB 사용</span>
+df -h -x tmpfs -x overlay -x shm                <span class="c"># -x: K8S 가상 파티션 제외하고 실제 파티션만 보기</span>
+
+<span class="c"># 3. swap 확인 및 끄기 (EC2 기본 0, 집 리눅스는 필수)</span>
+swapon --show
+swapoff -a                                      <span class="c"># K8S용으로 전체 swap 비활성화 (Docker 쓸 땐 swapon -a)</span>
+
+<span class="c"># 4. kubectl: command not found 해결 (/usr/local/bin PATH 등록)</span>
+which kubectl || find / -name kubectl 2&gt;/dev/null
+vi /root/.bashrc                                <span class="c"># 맨 아래 추가: export PATH="/usr/local/bin:$PATH" (쌍따옴표 필수)</span>
+source /root/.bashrc                            <span class="c"># 적용 (임시 실행: /usr/local/bin/./kubectl 또는 k3s kubectl)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">k3s 설치 전후 — <code>docker.socket</code>과 <code>docker.service</code>를 둘 다 꺼야 충돌이 없고, <code>kubectl: command not found</code>는 <code>~/.bashrc</code>에 <code>/usr/local/bin</code>을 <code>PATH</code>에 추가하면 영구 해결</div>
+  </section>
+
+<section class="sec" id="s-aws-kubectl-nodeport">
+    <h2>kubectl 기본·deployment·pod·NodePort 서비스</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — K8S에서 앱을 띄우고 포트를 여는 3단 구조</p><div class="dg-flow"><div class="dg-node"><h4>Deployment (nginx)</h4><p class="sub">이미지 관리 · 자동 복구</p></div><div class="dg-arrow">자동 생성</div><div class="dg-node key"><h4>Pod (실제 컨테이너)</h4><p class="sub">고유 IP (10.42.0.10)</p></div><div class="dg-arrow">expose</div><div class="dg-node accent"><h4>Service (NodePort)</h4><p class="sub">ClusterIP · 80:32497/TCP</p></div></div><p class="dg-foot"><code>create deployment</code> 한 번으로 이미지 받기와 pod 생성이 끝남 — 단, pod에 외부에서 접속하려면 반드시 <strong>Service(svc)</strong>로 노출해야 함</p></div>
+
+    <h3 id="s-aws-kubectl-nodeport-h1">노드 확인 · deployment 생성 · NodePort 노출과 재생성</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl get nodes -o wide                       <span class="c"># 노드 IP · OS(Rocky 9.9) · 런타임(containerd) 확인</span>
+kubectl create deployment nginx --image=nginx:latest   <span class="c"># 이미지 pull + pod 생성 한 번에</span>
+kubectl get deploy -A                           <span class="c"># 전체 네임스페이스 deployment 확인</span>
+kubectl get pods -o wide                        <span class="c"># 실행 중 pod(= 컨테이너) 및 내부 IP(예 10.42.0.10) 확인</span>
+kubectl describe pod &lt;pod 이름&gt;                 <span class="c"># pod 상세 정보</span>
+crictl ps                                       <span class="c"># 노드에서 도는 실제 컨테이너 프로세스 확인</span>
+
+<span class="c"># pod를 NodePort 서비스로 노출 (포트 80 → pod 80, NodePort 3xxxx 자동 할당)</span>
+kubectl expose pod &lt;pod 이름&gt; --name=nginx-svc --port=80 --target-port=80 --type=NodePort
+kubectl get svc -o wide                         <span class="c"># 예: nginx-svc NodePort 10.43.128.49 80:32497/TCP</span>
+kubectl get svc nginx-svc -o yaml               <span class="c"># clusterIP · nodePort · selector(app: nginx) 확인</span>
+
+<span class="c"># 서비스 삭제 후 재생성 → pod는 그대로 남고 새 IP·NodePort로 바뀜</span>
+kubectl delete svc nginx-svc
+kubectl expose pod &lt;pod 이름&gt; --name=nginx-svc2 --port=8080 --target-port=8080 --type=NodePort</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="note-verify"><span class="nv-tag">🔍 직접 확인 · 100:00</span><code>nginx-svc2</code>를 만든 <code>expose</code> 명령의 <code>--port</code>·<code>--target-port</code> 입력 줄이 화면에서 잘림(결과 <code>8080:30490</code>)</div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>개념</th><th>핵심 특징</th><th>주의·차이점</th></tr></thead><tbody>
+    <tr><td class="nowrap"><b>Deployment vs Pod</b></td><td>Deployment = 이미지 단위 관리 / Pod = 실제 실행 컨테이너(내부 진입은 <code>exec</code>)</td><td>Deployment를 삭제하면 하위 ReplicaSet·Pod는 함께 삭제되지만, <b>Service(svc)는 라벨 셀렉터로 연결된 별도 오브젝트라 남으므로</b> <code>kubectl delete svc</code>로 따로 삭제</td></tr>
+    <tr><td class="nowrap"><b>Service 삭제·재생성</b></td><td><code>kubectl delete svc</code>로 서비스만 지워도 <b>Pod는 초기화되지 않고 유지</b></td><td><code>expose</code>로 다시 만들면 ClusterIP와 NodePort가 새로 바뀜(<code>expose</code>에서는 NodePort 직접 지정 불가, YAML <code>nodePort</code>로는 30000~32767 지정 가능)</td></tr>
+    </tbody></table></div>
+
+    <div class="dg-bar warn">Deployment vs Service — Deployment 삭제 시 Pod는 같이 사라지지만 Service는 남음. 반대로 Service만 지우고 재생성하면 Pod 데이터는 안 날아가고 서비스 IP·NodePort만 새로 배정됨</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-ingress-iptables">
+    <h2>k3s 외부 접속 — 단계별 도달 확인·Traefik Ingress·iptables</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 왜 NodePort를 열어도 404/502가 뜨고 어떻게 뚫을까?</p><div class="dg-flow"><div class="dg-node"><h4>① 외부 80 요청</h4><p class="sub">초기 404 (Ingress 없음)</p></div><div class="dg-arrow">Ingress YAML</div><div class="dg-node key"><h4>② Traefik Ingress</h4><p class="sub">502 Bad Gateway</p></div><div class="dg-arrow">규칙 충돌</div><div class="dg-node"><h4>③ iptables 비우기</h4><p class="sub">-F · -t nat -F</p></div><div class="dg-arrow">재시작</div><div class="dg-node accent"><h4>④ systemctl restart k3s</h4><p class="sub">200 OK · Nginx 화면</p></div></div><p class="dg-foot">k3s는 <strong>Traefik Ingress 컨트롤러</strong>를 기본 내장하고 있음 — Ingress 규칙을 먼저 적용하고, <code>502 Bad Gateway</code>가 뜨면 꼬인 <code>iptables</code> 규칙을 비운 뒤 k3s를 재시작해 해결</p></div>
+
+    <h3 id="s-aws-k3s-ingress-iptables-h1">단계별 도달 확인 (Pod → Service → NodePort)</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+curl -I http://&lt;퍼블릭 IP&gt;:80                    <span class="c"># 외부 접속 확인 (-I: 헤더만 확인) → Connection refused / 404</span>
+kubectl get endpoints nginx-svc                 <span class="c"># 서비스 뒤 실제 연결된 pod IP:포트 확인</span>
+curl -I http://10.42.0.10/                      <span class="c"># pod IP 직접 호출 → 200 OK 나오면 앱은 정상</span>
+curl -I http://10.43.108.214:80                 <span class="c"># ClusterIP는 클러스터 내부 전용</span>
+curl -I http://127.0.0.1:32389/                 <span class="c"># NodePort 로컬 호출 → 에러여도 보안그룹에 NodePort 개방 불필요</span>
+netstat -lntpu | grep "80"                      <span class="c"># 80 포트 listen 확인 (-l 대기, -n 숫자, -t TCP, -u UDP, -p 프로세스)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="note-verify"><span class="nv-tag">🔍 직접 확인 · 116:20</span><code>netstat</code> 뒤에 붙인 정확한 옵션이 OCR에 미포착 — <code>ss -tlnp | grep 80</code> 등으로 80 listen 확인</div>
+
+    <h3 id="s-aws-k3s-ingress-iptables-h2">Traefik Ingress 적용과 Bad Gateway 해결</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl get svc -n kube-system traefik -o wide  <span class="c"># k3s 내장 Traefik LoadBalancer 확인</span>
+<span class="c"># Ingress YAML 적용 (외부 80 요청 → nginx-svc:80 라우팅)</span>
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nginx-ingress
+  namespace: default
+spec:
+  ingressClassName: traefik
+  rules:
+  - http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: nginx-svc
+            port:
+              number: 80
+EOF
+kubectl get ingress -A -o wide                  <span class="c"># 적용 확인 (이 단계에서 curl -v 시 502 Bad Gateway 발생 가능)</span>
+
+<span class="c"># 502 Bad Gateway 해결: 기존 filter·nat iptables 규칙 초기화 후 k3s 재시작</span>
+iptables -L &amp;&amp; iptables -F                      <span class="c"># filter 테이블 KUBE-* 규칙 확인 및 전체 삭제</span>
+iptables -t nat -L &amp;&amp; iptables -t nat -F        <span class="c"># nat 테이블 규칙 확인 및 전체 삭제</span>
+systemctl restart k3s                           <span class="c"># 재시작 (EC2 보안그룹 80만 열려 있으면 웹 화면 정상 표시)</span>
+kubectl get ingress -A -o wide                  <span class="c"># 재시작 후에도 nginx-ingress 유지 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="note-verify"><span class="nv-tag">🔍 직접 확인 · 136:30</span>재시작 후 pod 목록의 <code>curl-test 0/1 Error</code> 생성 명령과 <code>kubectl exec</code> 사용 내역 화면 재확인 필요</div>
+
+    <div class="dg-bar warn">k3s 외부 접속 — 접속이 안 될 때는 ① <code>kubectl get endpoints</code>로 pod IP 직접 <code>curl</code> 확인 ② <b>Traefik Ingress</b> 적용 ③ <code>502</code>면 <code>iptables -F</code> &amp; <code>iptables -t nat -F</code> 후 <code>systemctl restart k3s</code>. Ingress를 두 번 중복 적용해도 안 뜰 수 있으니 주의</div>
   </section>

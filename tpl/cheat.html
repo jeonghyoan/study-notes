@@ -1646,4 +1646,16 @@
 <tr><td><code>./aws ecs execute-command --cluster &lt;클러스터&gt; --task &lt;task-ID&gt; --interactive --command "/bin/sh"</code></td><td>ECS Exec — Fargate 컨테이너 셸 접속(task 역할 <code>ssmmessages</code> 4권한 + <code>session-manager-plugin</code> 필수)</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-ecs-cluster-exec">AWS 29장</a></td></tr>
 <tr><td><code>docker compose config --quiet</code> · <code>docker compose up -d</code></td><td>Compose 문법 검사(출력 없으면 정상) 후 백그라운드 기동</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-ecs-mysql-volatile">AWS 30장</a></td></tr>
 </tbody></table></div>
+<h3 id="s-cheat-cx-aws-h10">k3s · kubectl · Ingress</h3>
+<p class="cx-src">원래 묶음: AWS › Kubernetes와 k3s (<a href="#" class="xref" data-open="aws|s-aws-k8s-overview-install">34~36장</a>)</p>
+<div class="table-wrap"><table class="cheat cx"><thead><tr><th>명령어</th><th>기능 및 핵심 메모</th><th>출처</th></tr></thead><tbody>
+<tr><td><code>systemctl stop docker.socket &amp;&amp; systemctl stop docker.service</code></td><td>k3s 설치 전 Docker 전체 정지(<code>ntsysv</code> 해제 병행)</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k8s-overview-install">AWS 34장</a></td></tr>
+<tr><td><code>curl -sfL https://get.k3s.io | sudo sh -</code></td><td>k3s 스크립트 한 줄 설치. 확인은 <code>systemctl status k3s</code></td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k8s-overview-install">AWS 34장</a></td></tr>
+<tr><td><code>swapoff -a</code> · <code>swapon -a</code></td><td>K8S용 swap 끄기(필수) / Docker용 다시 켜기</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k8s-overview-install">AWS 34장</a></td></tr>
+<tr><td><code>kubectl get nodes -o wide</code> · <code>kubectl get pods -o wide</code></td><td>노드 상태·내부 IP / 실행 중 pod 확인. <code>crictl ps</code>로 컨테이너 직접 확인</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-kubectl-nodeport">AWS 35장</a></td></tr>
+<tr><td><code>kubectl create deployment nginx --image=nginx:latest</code></td><td>이미지 pull과 pod 생성을 한 번에 실행</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-kubectl-nodeport">AWS 35장</a></td></tr>
+<tr><td><code>kubectl expose pod &lt;pod&gt; --name=nginx-svc --port=80 --target-port=80 --type=NodePort</code></td><td>pod를 NodePort 서비스로 노출. 삭제는 <code>kubectl delete svc &lt;이름&gt;</code></td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-kubectl-nodeport">AWS 35장</a></td></tr>
+<tr><td><code>kubectl get endpoints &lt;svc&gt;</code> · <code>kubectl apply -f -</code></td><td>서비스 뒤 pod IP 도달 확인 및 Traefik Ingress YAML 적용</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-ingress-iptables">AWS 36장</a></td></tr>
+<tr><td><code>iptables -F &amp;&amp; iptables -t nat -F &amp;&amp; systemctl restart k3s</code></td><td>Traefik Ingress 적용 후 502 Bad Gateway 발생 시 규칙 초기화 후 k3s 재시작</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-ingress-iptables">AWS 36장</a></td></tr>
+</tbody></table></div>
 </section>
