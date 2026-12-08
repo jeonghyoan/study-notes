@@ -1211,7 +1211,7 @@ aws configure
 # AWS Access Key ID [None]: <IAM 액세스 키 ID>
 # AWS Secret Access Key [None]: <IAM 비밀 액세스 키>
 # Default region name [None]: ap-northeast-2
-# Default output format [None]: json</code><button class="copy-btn" type="button">복사</button></pre>
+# Default output format [None]: json</code></pre>
 
 <h3>3. PartiQL 조회·삽입 vs 기본 API (<code>put-item</code>)</h3>
 <div class="table-wrap"><table>
@@ -1238,12 +1238,12 @@ aws dynamodb put-item \
   --item '{
     "ordernm": {"S": "폐기"},
     "orderid": {"S": "p100"}
-  }'</code><button class="copy-btn" type="button">복사</button></pre>
+  }'</code></pre>
 
 <pre><code class="language-sql">-- [AWS 콘솔 · DynamoDB PartiQL 편집기]
 -- 식별자는 쌍따옴표("order"), 문자열 값은 외따옴표('p001')
 select * from "order";
-select * from "order" where orderid='p001';</code><button class="copy-btn" type="button">복사</button></pre>
+select * from "order" where orderid='p001';</code></pre>
 
 <h3>4. Windows 자격 증명 설정 및 DataGrip 연동</h3>
 <pre><code class="language-powershell"># [윈도우 PC · PowerShell 관리자 권한]
@@ -1255,7 +1255,7 @@ cd \aws
 Get-Content "C:\Users\MZC\.aws\credentials"
 c:
 cd C:\Users\mzc\.aws\
-.\credentials                                               # 메모장으로 credentials 파일 열기</code><button class="copy-btn" type="button">복사</button></pre>
+.\credentials                                               # 메모장으로 credentials 파일 열기</code></pre>
 
 <pre><code class="language-ini"># [윈도우 PC · C:\Users\mzc\.aws\credentials 파일 안]
 # 발급한 액세스 키·비밀 키 입력 후 저장 (DataGrip default 프로파일 연동용 — 예시 값)
@@ -1265,7 +1265,7 @@ aws_secret_access_key = <IAM 비밀 액세스 키>
 
 [hyoan]
 aws_access_key_id = <IAM 액세스 키 ID>
-aws_secret_access_key = <IAM 비밀 액세스 키></code><button class="copy-btn" type="button">복사</button></pre>
+aws_secret_access_key = <IAM 비밀 액세스 키></code></pre>
 
 <div class="table-wrap"><table>
 <thead><tr><th>DataGrip 설정 항목</th><th>입력 값</th><th>비고</th></tr></thead>
@@ -1318,7 +1318,7 @@ insert into member value {
 select * from "member";
 select userinfo.name, userinfo.tel from "member" where userid='kim';
 update "member" set userinfo.email='hongil@gmail.com' where userid='hong';
-delete from "member" where userid='kim';</code><button class="copy-btn" type="button">복사</button></pre>
+delete from "member" where userid='kim';</code></pre>
 
 <h3>2. AWS 콘솔 수동 생성(해시) · 입력 순서 규칙 · 백업</h3>
 <div class="table-wrap"><table>
@@ -1345,7 +1345,7 @@ aws dynamodb scan \
   --table-name member \
   --output json > member.json
 
-ls -al                                                       # member.json 크기 및 존재 확인</code><button class="copy-btn" type="button">복사</button></pre>
+ls -al                                                       # member.json 크기 및 존재 확인</code></pre>
 
 <h3>3. 공공데이터포털 Open API → DynamoDB 적재 (Python)</h3>
 <div class="table-wrap"><table>
@@ -2623,7 +2623,7 @@ kubectl set env deploy/postgre16 POSTGRES_PASSWORD="usagi1004"    # 연습값
 
 # env 적용 후 재시작된 새 파드 이름 확인 뒤 bash 진입
 kubectl get pods
-kubectl exec -it postgre16-968ffdf94-lg69c -- /bin/bash</code><button class="copy-btn" type="button">복사</button></pre>
+kubectl exec -it postgre16-968ffdf94-lg69c -- /bin/bash</code></pre>
 
 <h3>2. 파드 내부 외부 접근 허용 (<code>pg_hba.conf</code> · <code>postgresql.conf</code> · <code>pg_ctl reload</code>)</h3>
 <pre><code class="language-bash"># [postgre16 파드 · root]
@@ -2646,7 +2646,7 @@ cd /usr/lib/postgresql/16/bin                                # PostgreSQL 제어
 psql -U postgres                                             # 비밀번호(usagi1004) 입력 확인
 \q
 exit
-exit                                                         # 파드에서 마스터 호스트로 복귀</code><button class="copy-btn" type="button">복사</button></pre>
+exit                                                         # 파드에서 마스터 호스트로 복귀</code></pre>
 
 <h3>3. 외부 노출용 Service(NodePort) 생성 및 5432 포트 고정</h3>
 <div class="table-wrap"><table>
@@ -2664,7 +2664,7 @@ kubectl get svc
 
 cd /home/k3s/                                                # 기존 yaml 작업 경로로 이동
 kubectl get svc psql16 -o yaml &gt; psql16.yaml
-vi psql16.yaml                                               # 불필요한 메타데이터 제거 후 아래 내용으로 수정</code><button class="copy-btn" type="button">복사</button></pre>
+vi psql16.yaml                                               # 불필요한 메타데이터 제거 후 아래 내용으로 수정</code></pre>
 
 <pre><code class="language-yaml"># [k3s 마스터(EC2) · /home/k3s/psql16.yaml 파일 안]
 # Service API 버전과 리소스 종류
@@ -2686,11 +2686,11 @@ spec:
   selector:
     app: postgre16
   # 호스트 IP:5432로 외부 노출
-  type: NodePort</code><button class="copy-btn" type="button">복사</button></pre>
+  type: NodePort</code></pre>
 
 <pre><code class="language-bash"># [k3s 마스터(EC2) · root · /home/k3s]
 kubectl apply -f psql16.yaml
-kubectl get svc                                              # 5432:5432/TCP 포트 매핑 확인</code><button class="copy-btn" type="button">복사</button></pre>
+kubectl get svc                                              # 5432:5432/TCP 포트 매핑 확인</code></pre>
 
 <div class="dg-bar warn"><code>su - postgres</code> 주의 — 로그인 셸 전환 시 <code>PGDATA</code> 환경변수가 초기화되므로 <code>export PGDATA=/var/lib/postgresql/data</code> 재등록 후 <code>./pg_ctl reload</code> 실행 필수</div>
 </section>
