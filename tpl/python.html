@@ -11,6 +11,7 @@
 <div class="sn-part" id="s-python-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">기초</p></div>
 <section class="sec" id="s-python-py0-run">
 <h2>파이썬 실행 환경과 첫 파일 (셔뱅·chmod·print·input)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>파일 맨 윗줄에 #!/usr/bin/env python(셔뱅)을 쓰고 chmod 700으로 실행 권한을 주면 python 명령 없이 ./파일.py만으로 바로 실행됨.</div>
 <div class="dg"><p class="dg-title">한눈에 보기 — nano로 쓰고, 셔뱅으로 바로 실행</p><div class="dg-flow"><div class="dg-node"><h4>① nano 파일.py</h4><p class="sub">편집 · Ctrl-O → 엔터 → Ctrl-X</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 셔뱅 1줄</h4><p class="sub">#!/usr/bin/env python</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ chmod 700</h4><p class="sub">파일마다 처음 한 번</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ ./파일.py</h4><p class="sub">결과가 안 나오면 에러</p></div></div><p class="dg-foot">서버에는 파이썬 3 하나뿐이라 <code>python3</code> 대신 <code>python</code>으로 써도 됨</p></div>
 <h3 id="s-python-py0-run-h1">실습 환경</h3>
 <div class="table-wrap"><table>
@@ -58,6 +59,21 @@ print("password:", user_pw)            <span class="c"># 저장한 값 출력</s
 </section>
 <section class="sec" id="s-python-py0-func">
 <h2>함수 (def·return·lambda)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>def는 레시피(정의)만 적어 두는 것이고 불러야(호출) 실행됨 — return은 계산 결과를 호출한 쪽에 돌려주는 것, print는 화면에 찍기만 하는 것.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="return 함수와 print 함수의 차이">
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">return (값 돌려주기) vs print (화면에 찍기만 하기)</text>
+  <rect x="28" y="58" width="335" height="126" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="195.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">return 함수: 값을 돌려줌</text>
+  <text x="195.5" y="108" text-anchor="middle" font-size="11" fill="var(--fg)">def add(a, b): return a + b</text>
+  <text x="195.5" y="132" text-anchor="middle" font-size="11" fill="var(--fg)">s = add(3, 4)  →  s에 7 저장</text>
+  <text x="195.5" y="156" text-anchor="middle" font-size="10.5" fill="var(--muted)">다른 계산에 재사용 가능 · print(s)로 출력</text>
+  <rect x="397" y="58" width="335" height="126" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="564.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">print만 있는 함수: 찍고 끝</text>
+  <text x="564.5" y="108" text-anchor="middle" font-size="11" fill="var(--fg)">def add(a, b): print(a + b)</text>
+  <text x="564.5" y="132" text-anchor="middle" font-size="11" fill="var(--fg)">add(10, 40)  →  화면 50 출력</text>
+  <text x="564.5" y="156" text-anchor="middle" font-size="10.5" fill="var(--muted)">변수에 받아도 값이 None · 재사용 불가</text>
+</svg></figure>
 <div class="dg"><p class="dg-title">한눈에 보기 — 정의는 준비, 호출해야 실행</p><div class="dg-flow"><div class="dg-node"><h4>① def 정의</h4><p class="sub">읽기만 하고 실행 안 됨</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 호출 add(3,4)</h4><p class="sub">a=3, b=4 전달</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ return a+b</h4><p class="sub">호출한 쪽에 7을 돌려줌</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ sum 이 받아 print</h4><p class="sub">출력 7</p></div></div><p class="dg-foot">호출을 안 하면 아무것도 출력 안 됨 — 함수만 만들고 실행해서 출력이 없으면 호출을 빠뜨린 것</p></div>
 <h3 id="s-python-py0-func-h1">return 함수</h3>
 <div class="code"><pre><code><span class="c"># [spark-master · aidata · /home/aidata/python]</span>
@@ -98,6 +114,23 @@ print (sum)              <span class="c"># print 안에 바로 넣든 변수에 
 </section>
 <section class="sec" id="s-python-py0-cond">
 <h2>자료형과 조건문 (문자·숫자·if·elif·else·중첩 if·and·or)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>따옴표가 붙으면 문자("20"+"25"="2025")고 떼야 숫자 — 조건문은 줄 끝 콜론(:)과 들여쓰기로 묶고, 둘 다 맞아야 통과할 땐 and를 씀.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="중첩 if와 and 조건 분기 비교">
+  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">중첩 if (단계별 원인 구분) vs and (한 줄 통과 검사)</text>
+  <rect x="28" y="56" width="340" height="134" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="198" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">중첩 if: 어디가 죽었는지 구분</text>
+  <text x="198" y="104" text-anchor="middle" font-size="10.5" fill="var(--fg)">1. master IP 틀림 → "Spark Error!!"</text>
+  <text x="198" y="124" text-anchor="middle" font-size="10.5" fill="var(--fg)">2. master OK, worker 틀림 → "Worker dead!!"</text>
+  <text x="198" y="144" text-anchor="middle" font-size="10.5" fill="var(--fg)">3. 둘 다 OK → "Spark Open!!"</text>
+  <text x="198" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">안쪽 if는 두 번 들여쓰기</text>
+  <rect x="392" y="56" width="340" height="134" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
+  <text x="562" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">and / or: 한 줄 논리 연산</text>
+  <text x="562" y="108" text-anchor="middle" font-size="10.5" fill="var(--fg)">master == ... and worker == ...</text>
+  <text x="562" y="128" text-anchor="middle" font-size="10.5" fill="var(--accent)">둘 다 참일 때만 Spark open!!</text>
+  <text x="562" y="152" text-anchor="middle" font-size="10.5" fill="var(--muted)">or는 하나만 맞아도 통과(주의!)</text>
+  <text x="562" y="170" text-anchor="middle" font-size="10" fill="var(--muted)">&amp;&amp; · || 기호는 파이썬에 없음</text>
+</svg></figure>
 <div class="dg"><p class="dg-title">한눈에 보기 — 중첩 조건문으로 Spark 서버 확인</p><div class="dg-flow"><div class="dg-node"><h4>① master IP 확인</h4><p class="sub">틀리면 Spark Error!!</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② worker IP 확인</h4><p class="sub">틀리면 Worker dead!!</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>③ 둘 다 맞음</h4><p class="sub">Spark Open!!</p></div></div><p class="dg-foot">마스터 서버가 죽어 있으면 워커는 작동 자체가 안 됨 — 마스터가 살아 있는지부터 검토</p></div>
 <h3 id="s-python-py0-cond-h1">문자와 숫자 구분 — py2.py</h3>
 <div class="code"><pre><code><span class="c"># [spark-master · aidata · /home/aidata/python · py2.py (셔뱅 포함, chmod 700 후 실행)]</span>
@@ -165,6 +198,7 @@ else:
 </section>
 <section class="sec" id="s-python-py0-loop">
 <h2>반복문과 배열 (for·range·while·리스트·sort)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>range(5)는 0부터 4까지(끝값 미포함), 역순은 음수 step(-1) 필수 — 리스트는 0번부터 세고 sort()로 오름·내림차순 정렬.</div>
 <div class="dg"><p class="dg-title">한눈에 보기 — range(시작, 종료, 증가폭)</p><div class="dg-flow"><div class="dg-node"><h4>① start</h4><p class="sub">시작값 · 생략하면 0</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② stop</h4><p class="sub">종료값 · 포함 안 됨</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>③ step</h4><p class="sub">증가폭 · 생략 가능, 역순은 -1</p></div></div><p class="dg-foot"><code>range(5)</code> = 0~4 · <code>range(1,10,2)</code> = 1 3 5 7 9 · <code>range(10,4,-1)</code> = 10~5</p></div>
 <h3 id="s-python-py0-loop-h1">for + range — py4.py</h3>
 <div class="code"><pre><code><span class="c"># [spark-master · aidata · /home/aidata/python · py4.py]</span>
@@ -235,6 +269,7 @@ print (data)                   <span class="c"># → [9, 8, 7, 5, 3, 1]</span>
 </section>
 <section class="sec" id="s-python-py0-env">
 <h2>윈도우 개발환경 (Node.js·Python·VS Code·Claude Code·Remote SSH)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>윈도우에 Python을 깔 땐 Add python.exe to PATH 체크가 필수고, VS Code의 Claude Code는 신뢰한 특정 폴더에서 manual 모드로 쓰는 게 안전함.</div>
 <div class="dg"><p class="dg-title">한눈에 보기 — 한 VS Code에서 코드 작성·AI·서버 접속</p><div class="dg-flow"><div class="dg-node"><h4>① Node.js</h4><p class="sub">npm 설치용</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② Python</h4><p class="sub">Add python.exe to PATH</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ VS Code</h4><p class="sub">Python 확장</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>④ Claude Code</h4><p class="sub">Trust → 로그인 → manual</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ Remote SSH</h4><p class="sub">계정@IP</p></div></div><p class="dg-foot">이미 설치돼 있으면 건너뜀 — 환경 정보는 <a href="#" class="xref" data-go="s-python-py0-run">1장</a></p></div>
 <h3 id="s-python-py0-env-h1">Node.js 설치</h3>
 <div class="table-wrap"><table>
@@ -337,6 +372,7 @@ ntsysv                       <span class="c"># 서비스 설정 화면 — 이 �
 <div class="sn-part" id="s-python-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">문법</p></div>
 <section class="sec" id="s-python-py-syntax">
     <h2>파이썬 문법 최소 세트 — import·from·as와 파일 읽기</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>from 모듈 import 이름 은 다른 도구상자에서 필요한 도구 하나만 내 책상으로 가져오는 문법 — Spark 코드는 from pyspark.sql import SparkSession으로 시작.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 모듈을 가져오고, 별칭을 붙이고, 파일을 읽는다</p><div class="dg-flow"><div class="dg-node"><h4>① import</h4><p class="sub">모듈 로드</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② from … import</h4><p class="sub">첫 줄 문법</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ as</h4><p class="sub">별칭 pd·np</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ pd.read_</h4><p class="sub">csv·json…</p></div></div><p class="dg-foot">Spark 코드는 거의 <code>from</code>으로 시작 — <code>from pyspark.sql import SparkSession</code> 한 줄이 Spark 실행의 출발점이고, 이 줄이 없으면 일반 파이썬 코드로만 돎</p></div>
 
     <h3 id="s-python-py-syntax-h1">import · from · as</h3>
@@ -400,6 +436,7 @@ print(aa['total'])</code></pre><button class="copy" type="button" aria-label="�
   </section>
 <section class="sec" id="s-python-py-basics">
     <h2>파이썬 기초로 동작 확인</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>sort(key=lambda b: b[1])는 튜플 리스트를 두 번째 칸(숫자 등) 기준으로 정렬하는 한 줄 트릭 — key=는 고정 키워드라 바꾸면 에러.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 함수 안에 쓰면 콘솔 로그로 확인</p><div class="dg-flow"><div class="dg-node"><h4>① handler 안에 작성</h4><p class="sub">if · for · lambda</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② VS Code 저장</h4><p class="sub">= Lambda 업로드</p></div><div class="dg-arrow">새로고침</div><div class="dg-node"><h4>③ 콘솔 Accept</h4><p class="sub">최신 배포 받기</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 콘솔 Test</h4><p class="sub">Function Logs에서 확인</p></div></div><p class="dg-foot">출력은 콘솔 Test 결과의 <strong>Function Logs</strong>에서 확인 — 파이썬 문법 확인도 이 순서로 반복</p></div>
 
     <h3 id="s-python-py-basics-h1">실행 순서</h3>
@@ -447,6 +484,7 @@ print(aa['total'])</code></pre><button class="copy" type="button" aria-label="�
   </section>
 <section class="sec" id="s-python-py-lambda">
     <h2>lambda 표현식 — 익명 함수</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>lambda 매개변수: 식 은 def 없이 한 줄로 만드는 이름 없는 함수(식 결과가 바로 return) — AWS Lambda 서비스와는 이름만 같고 별개.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 이름 붙인 함수 vs 이름 없는 함수</p><div class="dg-flow"><div class="dg-node"><h4>def 함수</h4><p class="sub">이름 있는 함수</p><ul><li>여러 줄 본문</li><li>이름으로 호출</li></ul></div><div class="dg-arrow">대비</div><div class="dg-node key"><h4>lambda 식</h4><p class="sub">이름 없는 함수</p><ul><li>한 줄 표현식</li><li>변수·인자로 전달</li></ul></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>형식</h4><p class="sub">lambda 매개변수: 반환식</p></div></div><p class="dg-foot">파이썬의 <strong>lambda 표현식</strong>은 키워드로 만드는 익명 함수 — 서비스 이름 Lambda와는 이름만 같고 별개</p></div>
 
     <div class="table-wrap"><table>
@@ -468,6 +506,29 @@ print(aa['total'])</code></pre><button class="copy" type="button" aria-label="�
   </section>
 <section class="sec" id="s-python-py-class">
     <h2>파이썬 클래스 — 인스턴스·정적·클래스 메서드</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>클래스는 관련 함수 묶음 — 첫 인자로 구분: self(객체)면 인스턴스 메서드, 아무것도 없으면 @staticmethod, cls(클래스 자체)면 @classmethod.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="파이썬 클래스 3가지 메서드 비교">
+  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">파이썬 클래스 메서드 3종 — 기준은 첫 번째 인자!</text>
+  <rect x="28" y="56" width="215" height="134" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="135.5" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">인스턴스 메서드</text>
+  <text x="135.5" y="104" text-anchor="middle" font-size="10.5" fill="var(--fg)">def fn(self):</text>
+  <text x="135.5" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted)">객체 생성 후 z.fn()</text>
+  <text x="135.5" y="148" text-anchor="middle" font-size="10.5" fill="var(--fg)">인스턴스 변수(self.name)</text>
+  <text x="135.5" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">객체별 고유 값 다룰 때</text>
+  <rect x="272.5" y="56" width="215" height="134" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
+  <text x="380" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">정적 메서드</text>
+  <text x="380" y="104" text-anchor="middle" font-size="10.5" fill="var(--fg)">@staticmethod · 인자 없음</text>
+  <text x="380" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted)">클래스명.fn(3, 4)</text>
+  <text x="380" y="148" text-anchor="middle" font-size="10.5" fill="var(--fg)">self · cls 참조 안 함</text>
+  <text x="380" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">독립 유틸 계산만 할 때</text>
+  <rect x="517" y="56" width="215" height="134" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="624.5" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">클래스 메서드</text>
+  <text x="624.5" y="104" text-anchor="middle" font-size="10.5" fill="var(--fg)">@classmethod · def fn(cls):</text>
+  <text x="624.5" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted)">클래스명.fn()</text>
+  <text x="624.5" y="148" text-anchor="middle" font-size="10.5" fill="var(--fg)">클래스 변수(cls.c) · cls()</text>
+  <text x="624.5" y="168" text-anchor="middle" font-size="10" fill="var(--muted)">카운팅·인스턴스 공장</text>
+</svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 함수 묶음 → 인스턴스 메서드 → 정적 메서드 → 클래스 메서드</p><div class="dg-flow"><div class="dg-node"><h4>① 클래스</h4><p class="sub">메서드 묶음</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 인스턴스 메서드</h4><p class="sub">첫 인자 self(aa)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 정적 메서드</h4><p class="sub">@staticmethod</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 클래스 메서드</h4><p class="sub">@classmethod · cls</p></div></div><p class="dg-foot">구분 기준은 첫 인자 — 인스턴스를 받으면 인스턴스 메서드, 아무것도 받지 않으면 정적 메서드, 클래스를 받으면 클래스 메서드</p></div>
 
     <h3 id="s-python-py-class-h1">실습 환경과 범위</h3>
@@ -647,6 +708,7 @@ print(test3.get_data())  <span class="c"># 4 출력</span></code></pre><button c
 <div class="sn-part" id="s-python-part3"><p class="sn-part-no">3부</p><p class="sn-part-t">활용: 웹 크롤링</p></div>
 <section class="sec" id="s-python-py-crawling">
     <h2>이미지 수집 — 웹 크롤링</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>웹 크롤링(selenium)은 서버에서 돌리면 부하와 IP 차단 위험이 있으니 내 윈도우 PC에서 긁어온 뒤 Jupyter 업로드로 서버에 올림.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 필요한 이미지 100장을 자동으로 모으기</p><div class="dg-flow"><div class="dg-node key"><h4>① 로컬 실행</h4><p class="sub">D:\py</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② img.py</h4><p class="sub">자동 스크롤</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ travel_images</h4><p class="sub">travel_1.jpg</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 주피터 업로드</h4><p class="sub">data 폴더</p></div></div><p class="dg-foot">이미지 처리 실습에 쓸 사진을 모으는 단계 — 브라우저를 자동으로 움직여 이미지를 내려받는 크롤링이며, <b>반드시 로컬 윈도우에서 실행</b>하고 서버에서는 실행하지 않음</p></div>
 
     <h3 id="s-python-py-crawling-h1">목적과 원칙</h3>
