@@ -3,11 +3,11 @@
   <header>
     <h1>AWS 클라우드 통합 학습노트</h1>
 
-    <div class="core3"><div class="cs cs-flow"><p class="cs-h">핵심 흐름</p><ol><li><b>Lambda 기본</b> 서버리스 → 함수 생성 → 편집기 <code class="n">Deploy</code> → 테스트 이벤트 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a><a href="#" class="xref" data-go="s-aws-console-editor">5장</a><a href="#" class="xref" data-go="s-aws-test-event">6장</a></li><li><b>이벤트 처리</b> JSON에서 키 추출, 한글 응답 <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><b>VS Code 연결</b> IAM 액세스 키 → Toolkit 로그인 → 리전 → 런타임 일치 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a><a href="#" class="xref" data-go="s-aws-toolkit-login">10장</a><a href="#" class="xref" data-go="s-aws-region-setup">11장</a><a href="#" class="xref" data-go="s-aws-vscode-upload">12장</a></li><li><b>S3</b> 프라이빗 버킷 → 트리거 → 실행 역할 권한 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a><a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a><a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li><b>업로드 서비스</b> presigned URL을 발급하는 Lambda <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li><b>웹 연결</b> HTML 페이지 → API Gateway → CORS <a href="#" class="xref" data-go="s-aws-upload-html">23장</a><a href="#" class="xref" data-go="s-aws-api-gateway">24장</a><a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li><b>EC2·ECR·ECS 배포</b> CLI·ECR 로그인 → minimal·PostgreSQL → Fargate·ECS Exec <a href="#" class="xref" data-go="s-aws-ec2-cli-ecr">26장</a><a href="#" class="xref" data-go="s-aws-ecs-exec-detail">32장</a><a href="#" class="xref" data-go="s-aws-ecs-postgres">33장</a></li><li><b>k3s 입문·운영</b> Docker 정지 → k3s 설치 → scale·YAML·patch → config.yaml·Traefik 해제 <a href="#" class="xref" data-go="s-aws-k8s-overview-install">34장</a><a href="#" class="xref" data-go="s-aws-k3s-scale-svc">38장</a><a href="#" class="xref" data-go="s-aws-k3s-yaml-patch">39장</a><a href="#" class="xref" data-go="s-aws-k3s-nodeport-traefik">40장</a></li></ol></div><div class="cs cs-why"><p class="cs-h">왜 그렇게 하나</p><ul><li>Lambda는 서버리스 — 이벤트(JSON)를 <code class="n">lambda_handler(event, context)</code>가 받아 <code class="n">statusCode</code>·<code class="n">body</code>로 응답한다 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a></li><li>코드를 고치면 <code class="n">Deploy</code>해야 반영된다 — <code class="n">Ctrl+S</code>는 편집기 저장일 뿐이다 <a href="#" class="xref" data-go="s-aws-console-editor">5장</a></li><li>presigned URL은 만료 시간이 있는 주소 — 접근 가능 기간을 제한하는 보안 장치다 <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li>S3 버킷은 기본이 프라이빗 — 퍼블릭 액세스 차단을 풀지 않는다 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a></li><li>권한은 최소로 — <code class="n">FullAccess</code>는 모든 버킷에 접근할 수 있다 <a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li>minimal 이미지는 <code class="n">microdnf</code>만 사용 — <code class="n">dnf</code> 설치 시 이미지가 GB로 커져 ECS 비용 증가 <a href="#" class="xref" data-go="s-aws-minimal-container">28장</a></li><li>Fargate는 task 재시작마다 IP가 바뀌고 임시 스토리지가 초기화됨 — 영속 데이터는 EFS·RDS, 주소는 네임스페이스 <a href="#" class="xref" data-go="s-aws-ecs-mysql-volatile">30장</a><a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">31장</a></li></ul></div><div class="cs cs-trap"><p class="cs-h">자주 막히는 곳</p><ul><li>입력·출력에 같은 버킷을 쓰면 업로드가 함수를 다시 호출한다 — 재귀 호출로 요금이 끝없이 늘어난다 <a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a></li><li>액세스 키는 한 번만 표시된다 — GitHub에 올리지 않고 유출이 의심되면 그 키만 폐기 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a></li><li>연결 직후 리전이 <code class="n">us-east-1</code>이라 서울 함수가 안 보인다 — 두 곳을 서울로 바꾼다 <a href="#" class="xref" data-go="s-aws-region-setup">11장</a></li><li>CORS는 S3·Lambda·API Gateway 세 곳에서 맞추고 <code class="n">file_name</code>·<code class="n">PUT</code>·<code class="n">Content-Type</code>이 일치해야 한다 <a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li>한글이 <code class="n">\uXXXX</code>로 나오면 <code class="n">json.dumps</code>에 <code class="n">ensure_ascii=False</code> <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><code class="n">put_object</code> 인자는 대문자 <code class="n">Bucket</code>·<code class="n">Key</code>이고, 폴더는 Key 끝에 <code class="n">/</code>를 붙인다 <a href="#" class="xref" data-go="s-aws-boto3-client">21장</a></li><li>실행 중 컨테이너 포트 추가는 <code class="n">docker stop</code> 후 <code class="n">systemctl stop docker</code> 상태에서 <code class="n">hostconfig.json</code> 수정 <a href="#" class="xref" data-go="s-aws-minimal-container">28장</a></li><li>EC2를 중지해도 EBS·탄력적 IP 과금은 유지 — 볼륨을 삭제해야 과금 멈춤 <a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">31장</a></li><li><code class="n">docker commit</code>은 볼륨 마운트 데이터를 포함하지 않음 — 설정을 이미지에 넣으려면 <code class="n">Dockerfile</code>의 <code class="n">COPY</code> 사용 <a href="#" class="xref" data-go="s-aws-ecs-postgres">33장</a></li><li>k3s에서 <code class="n">NodePort</code>만 열면 외부 80 접속이 안 됨 — 내장 <code class="n">Traefik Ingress</code> 적용 + <code class="n">iptables</code> 정리·재시작 <a href="#" class="xref" data-go="s-aws-k3s-ingress-iptables">36장</a></li><li><code class="n">scale --replicas=0</code>으로 deploy를 끄면 파드 안 설정이 초기화됨 — 평소엔 <code class="n">svc</code>만 다룸 <a href="#" class="xref" data-go="s-aws-k3s-scale-svc">38장</a></li><li>k3s가 80/443을 Traefik으로 기본 점유 — 80을 직접 열려면 <code class="n">/etc/rancher/k3s/config.yaml</code>에 <code class="n">disable: - traefik</code> 필수 <a href="#" class="xref" data-go="s-aws-k3s-nodeport-traefik">40장</a></li></ul></div></div>
+    <div class="core3"><div class="cs cs-flow"><p class="cs-h">핵심 흐름</p><ol><li><b>Lambda 기본</b> 서버리스 → 함수 생성 → 편집기 <code class="n">Deploy</code> → 테스트 이벤트 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a><a href="#" class="xref" data-go="s-aws-console-editor">5장</a><a href="#" class="xref" data-go="s-aws-test-event">6장</a></li><li><b>이벤트 처리</b> JSON에서 키 추출, 한글 응답 <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><b>VS Code 연결</b> IAM 액세스 키 → Toolkit 로그인 → 리전 → 런타임 일치 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a><a href="#" class="xref" data-go="s-aws-toolkit-login">10장</a><a href="#" class="xref" data-go="s-aws-region-setup">11장</a><a href="#" class="xref" data-go="s-aws-vscode-upload">12장</a></li><li><b>S3</b> 프라이빗 버킷 → 트리거 → 실행 역할 권한 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a><a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a><a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li><b>업로드 서비스</b> presigned URL을 발급하는 Lambda <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li><b>웹 연결</b> HTML 페이지 → API Gateway → CORS <a href="#" class="xref" data-go="s-aws-upload-html">23장</a><a href="#" class="xref" data-go="s-aws-api-gateway">24장</a><a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li><b>EC2·ECR·ECS 배포</b> CLI·ECR 로그인 → minimal·PostgreSQL → Fargate·ECS Exec <a href="#" class="xref" data-go="s-aws-ec2-cli-ecr">26장</a><a href="#" class="xref" data-go="s-aws-ecs-exec-detail">32장</a><a href="#" class="xref" data-go="s-aws-ecs-postgres">33장</a></li><li><b>k3s 입문·운영</b> Docker 정지 → k3s 설치 → scale·YAML·patch → config.yaml·Traefik 해제 <a href="#" class="xref" data-go="s-aws-k8s-overview-install">34장</a><a href="#" class="xref" data-go="s-aws-k3s-scale-svc">38장</a><a href="#" class="xref" data-go="s-aws-k3s-yaml-patch">39장</a><a href="#" class="xref" data-go="s-aws-k3s-nodeport-traefik">40장</a></li><li><b>k3s 파드 구축</b> Debian nginx 수정 → Rocky 9 minimal(SSH·vsftpd·Apache) → MySQL(set env) <a href="#" class="xref" data-go="s-aws-k3s-debian-nginx">41장</a><a href="#" class="xref" data-go="s-aws-k3s-rocky-ssh">42장</a><a href="#" class="xref" data-go="s-aws-k3s-rocky-ftp-apache">43장</a><a href="#" class="xref" data-go="s-aws-k3s-mysql-pod">44장</a></li></ol></div><div class="cs cs-why"><p class="cs-h">왜 그렇게 하나</p><ul><li>Lambda는 서버리스 — 이벤트(JSON)를 <code class="n">lambda_handler(event, context)</code>가 받아 <code class="n">statusCode</code>·<code class="n">body</code>로 응답한다 <a href="#" class="xref" data-go="s-aws-lambda-overview">1장</a></li><li>코드를 고치면 <code class="n">Deploy</code>해야 반영된다 — <code class="n">Ctrl+S</code>는 편집기 저장일 뿐이다 <a href="#" class="xref" data-go="s-aws-console-editor">5장</a></li><li>presigned URL은 만료 시간이 있는 주소 — 접근 가능 기간을 제한하는 보안 장치다 <a href="#" class="xref" data-go="s-aws-presigned-url">22장</a></li><li>S3 버킷은 기본이 프라이빗 — 퍼블릭 액세스 차단을 풀지 않는다 <a href="#" class="xref" data-go="s-aws-s3-overview">15장</a><a href="#" class="xref" data-go="s-aws-bucket-options">17장</a></li><li>권한은 최소로 — <code class="n">FullAccess</code>는 모든 버킷에 접근할 수 있다 <a href="#" class="xref" data-go="s-aws-iam-s3-policy">19장</a></li><li>minimal 이미지는 <code class="n">microdnf</code>만 사용 — <code class="n">dnf</code> 설치 시 이미지가 GB로 커져 ECS 비용 증가 <a href="#" class="xref" data-go="s-aws-minimal-container">28장</a></li><li>Fargate는 task 재시작마다 IP가 바뀌고 임시 스토리지가 초기화됨 — 영속 데이터는 EFS·RDS, 주소는 네임스페이스 <a href="#" class="xref" data-go="s-aws-ecs-mysql-volatile">30장</a><a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">31장</a></li></ul></div><div class="cs cs-trap"><p class="cs-h">자주 막히는 곳</p><ul><li>입력·출력에 같은 버킷을 쓰면 업로드가 함수를 다시 호출한다 — 재귀 호출로 요금이 끝없이 늘어난다 <a href="#" class="xref" data-go="s-aws-s3-trigger">18장</a></li><li>액세스 키는 한 번만 표시된다 — GitHub에 올리지 않고 유출이 의심되면 그 키만 폐기 <a href="#" class="xref" data-go="s-aws-iam-access-key">9장</a></li><li>연결 직후 리전이 <code class="n">us-east-1</code>이라 서울 함수가 안 보인다 — 두 곳을 서울로 바꾼다 <a href="#" class="xref" data-go="s-aws-region-setup">11장</a></li><li>CORS는 S3·Lambda·API Gateway 세 곳에서 맞추고 <code class="n">file_name</code>·<code class="n">PUT</code>·<code class="n">Content-Type</code>이 일치해야 한다 <a href="#" class="xref" data-go="s-aws-cors">25장</a></li><li>한글이 <code class="n">\uXXXX</code>로 나오면 <code class="n">json.dumps</code>에 <code class="n">ensure_ascii=False</code> <a href="#" class="xref" data-go="s-aws-event-handling">7장</a></li><li><code class="n">put_object</code> 인자는 대문자 <code class="n">Bucket</code>·<code class="n">Key</code>이고, 폴더는 Key 끝에 <code class="n">/</code>를 붙인다 <a href="#" class="xref" data-go="s-aws-boto3-client">21장</a></li><li>실행 중 컨테이너 포트 추가는 <code class="n">docker stop</code> 후 <code class="n">systemctl stop docker</code> 상태에서 <code class="n">hostconfig.json</code> 수정 <a href="#" class="xref" data-go="s-aws-minimal-container">28장</a></li><li>EC2를 중지해도 EBS·탄력적 IP 과금은 유지 — 볼륨을 삭제해야 과금 멈춤 <a href="#" class="xref" data-go="s-aws-ecs-concepts-compare">31장</a></li><li><code class="n">docker commit</code>은 볼륨 마운트 데이터를 포함하지 않음 — 설정을 이미지에 넣으려면 <code class="n">Dockerfile</code>의 <code class="n">COPY</code> 사용 <a href="#" class="xref" data-go="s-aws-ecs-postgres">33장</a></li><li>k3s에서 <code class="n">NodePort</code>만 열면 외부 80 접속이 안 됨 — 내장 <code class="n">Traefik Ingress</code> 적용 + <code class="n">iptables</code> 정리·재시작 <a href="#" class="xref" data-go="s-aws-k3s-ingress-iptables">36장</a></li><li><code class="n">scale --replicas=0</code>으로 deploy를 끄면 파드 안 설정이 초기화됨 — 평소엔 <code class="n">svc</code>만 다룸 <a href="#" class="xref" data-go="s-aws-k3s-scale-svc">38장</a></li><li>k3s가 80/443을 Traefik으로 기본 점유 — 80을 직접 열려면 <code class="n">/etc/rancher/k3s/config.yaml</code>에 <code class="n">disable: - traefik</code> 필수 <a href="#" class="xref" data-go="s-aws-k3s-nodeport-traefik">40장</a></li><li><code class="n">delete deploy</code>해도 <code class="n">svc</code>는 남아 쓰레기 포트(공격 대상)가 됨 — <code class="n">delete svc</code>까지 함께 정리 <a href="#" class="xref" data-go="s-aws-k3s-debian-nginx">41장</a></li><li>MySQL 파드는 <code class="n">MYSQL_ROOT_PASSWORD</code> 없으면 <code class="n">0/1 Error</code>(exec 불가) — <code class="n">kubectl set env</code>로 해결 <a href="#" class="xref" data-go="s-aws-k3s-mysql-pod">44장</a></li></ul></div></div>
   </header>
 
   <!-- 1 -->
-<nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-aws-part1"><b>1부</b> Lambda 기본</a><ol><li><a href="#" data-go="s-aws-lambda-overview"><i>1</i>Lambda 개요 — 서버리스와 과금</a></li><li><a href="#" data-go="s-aws-create-function"><i>2</i>함수 생성 — 이름·런타임·권한</a></li><li><a href="#" data-go="s-aws-stateful-stateless"><i>3</i>사용자 지정 설정 — 스테이트풀·스테이트리스</a></li><li><a href="#" data-go="s-aws-advanced-settings"><i>4</i>추가 설정 8항목 — 모두 기본값</a></li><li><a href="#" data-go="s-aws-console-editor"><i>5</i>콘솔 코드 편집기와 Deploy</a></li><li><a href="#" data-go="s-aws-test-event"><i>6</i>테스트 이벤트로 실행</a></li><li><a href="#" data-go="s-aws-event-handling"><i>7</i>이벤트 처리 — 키 추출·한글 응답</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part2"><b>2부</b> VS Code로 Lambda 개발</a><ol><li><a href="#" data-go="s-aws-toolkit-cli"><i>8</i>VS Code 준비 — Toolkit·AWS CLI</a></li><li><a href="#" data-go="s-aws-iam-access-key"><i>9</i>IAM 액세스 키 발급</a></li><li><a href="#" data-go="s-aws-toolkit-login"><i>10</i>Toolkit 로그인 — IAM 자격 증명</a></li><li><a href="#" data-go="s-aws-region-setup"><i>11</i>리전 설정과 리소스 확인</a></li><li><a href="#" data-go="s-aws-vscode-upload"><i>12</i>Lambda ↔ VS Code 연결·업로드</a></li><li><a href="#" data-go="s-aws-lambda-exception"><i>13</i>Lambda 예외 처리 — try·except·finally</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part3"><b>3부</b> 결합 실습 준비와 S3 기본</a><ol><li><a href="#" data-go="s-aws-lab-environment"><i>14</i>실습 환경 — Lambda·S3·API Gateway 결합</a></li><li><a href="#" data-go="s-aws-s3-overview"><i>15</i>S3 개요 — 거대 창고와 내구성</a></li><li><a href="#" data-go="s-aws-bucket-types"><i>16</i>버킷 유형 — 범용과 디렉터리</a></li><li><a href="#" data-go="s-aws-bucket-options"><i>17</i>버킷 만들기 옵션 — 이름부터 객체 잠금까지</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part4"><b>4부</b> S3와 Lambda 연동</a><ol><li><a href="#" data-go="s-aws-s3-trigger"><i>18</i>S3 트리거 — 버킷 이벤트로 Lambda 실행</a></li><li><a href="#" data-go="s-aws-iam-s3-policy"><i>19</i>권한 설정 — Lambda 실행 역할에 S3 정책</a></li><li><a href="#" data-go="s-aws-s3-console-upload"><i>20</i>콘솔에서 S3 폴더·파일 올리기와 삭제</a></li><li><a href="#" data-go="s-aws-boto3-client"><i>21</i>boto3 — 클라이언트 설정과 폴더 만들기</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part5"><b>5부</b> 업로드 서비스 완성</a><ol><li><a href="#" data-go="s-aws-presigned-url"><i>22</i>presigned URL 업로드 Lambda — fileup.py</a></li><li><a href="#" data-go="s-aws-upload-html"><i>23</i>HTML 업로드 페이지 — 클로드로 생성</a></li><li><a href="#" data-go="s-aws-api-gateway"><i>24</i>API Gateway 연결 — HTTP API</a></li><li><a href="#" data-go="s-aws-cors"><i>25</i>CORS 오류 해결 — S3·Lambda·API Gateway</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part6"><b>6부</b> EC2·ECR·ECS 배포와 운영</a><ol><li><a href="#" data-go="s-aws-ec2-cli-ecr"><i>26</i>EC2·AWS CLI·ECR 준비 — 액세스 키·로그인</a></li><li><a href="#" data-go="s-aws-sg-ports"><i>27</i>보안그룹 포트 개방 — 8080·9021·패시브 30000-30004</a></li><li><a href="#" data-go="s-aws-minimal-container"><i>28</i>Rocky 9 minimal 이미지·Tomcat·vsftpd·hostconfig.json</a></li><li><a href="#" data-go="s-aws-ecs-cluster-exec"><i>29</i>ECS 클러스터·ECR 푸시·Fargate·ECS Exec·SSH 포트</a></li><li><a href="#" data-go="s-aws-ecs-mysql-volatile"><i>30</i>MySQL Compose 배포·DBeaver·task 재시작과 데이터 휘발</a></li><li><a href="#" data-go="s-aws-ecs-concepts-compare"><i>31</i>ECS 구조·네임스페이스·Batch·ECS·Lambda 비교·EBS</a></li><li><a href="#" data-go="s-aws-ecs-exec-detail"><i>32</i>AWS CLI(서울)·ECR 로그인 오류와 ECS Exec 실습</a></li><li><a href="#" data-go="s-aws-ecs-postgres"><i>33</i>PostgreSQL 16 ECR 푸시(볼륨 주의)와 Fargate 실행</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part7"><b>7부</b> Kubernetes와 k3s 입문</a><ol><li><a href="#" data-go="s-aws-k8s-overview-install"><i>34</i>Kubernetes 개요·사양 비교와 k3s 설치(Docker 정지·swap·PATH)</a></li><li><a href="#" data-go="s-aws-kubectl-nodeport"><i>35</i>kubectl 기본·deployment·pod·NodePort 서비스</a></li><li><a href="#" data-go="s-aws-k3s-ingress-iptables"><i>36</i>k3s 외부 접속 — 단계별 도달 확인·Traefik Ingress·iptables</a></li><li><a href="#" data-go="s-aws-k8s-arch-nodes"><i>37</i>Docker↔K8S 개념 대응 · 노드 구성·비용 · 실습 아키텍처</a></li><li><a href="#" data-go="s-aws-k3s-scale-svc"><i>38</i>deploy 정지·가동(replicas) · 서비스 삭제·expose·404 구분</a></li><li><a href="#" data-go="s-aws-k3s-yaml-patch"><i>39</i>YAML 추출(-o yaml) · patch · 편집 · apply 반영</a></li><li><a href="#" data-go="s-aws-k3s-nodeport-traefik"><i>40</i>NodePort 범위 변경(config.yaml) · 80 직접 지정 · Traefik 비활성화</a></li></ol></li></ol></nav>
+<nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-aws-part1"><b>1부</b> Lambda 기본</a><ol><li><a href="#" data-go="s-aws-lambda-overview"><i>1</i>Lambda 개요 — 서버리스와 과금</a></li><li><a href="#" data-go="s-aws-create-function"><i>2</i>함수 생성 — 이름·런타임·권한</a></li><li><a href="#" data-go="s-aws-stateful-stateless"><i>3</i>사용자 지정 설정 — 스테이트풀·스테이트리스</a></li><li><a href="#" data-go="s-aws-advanced-settings"><i>4</i>추가 설정 8항목 — 모두 기본값</a></li><li><a href="#" data-go="s-aws-console-editor"><i>5</i>콘솔 코드 편집기와 Deploy</a></li><li><a href="#" data-go="s-aws-test-event"><i>6</i>테스트 이벤트로 실행</a></li><li><a href="#" data-go="s-aws-event-handling"><i>7</i>이벤트 처리 — 키 추출·한글 응답</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part2"><b>2부</b> VS Code로 Lambda 개발</a><ol><li><a href="#" data-go="s-aws-toolkit-cli"><i>8</i>VS Code 준비 — Toolkit·AWS CLI</a></li><li><a href="#" data-go="s-aws-iam-access-key"><i>9</i>IAM 액세스 키 발급</a></li><li><a href="#" data-go="s-aws-toolkit-login"><i>10</i>Toolkit 로그인 — IAM 자격 증명</a></li><li><a href="#" data-go="s-aws-region-setup"><i>11</i>리전 설정과 리소스 확인</a></li><li><a href="#" data-go="s-aws-vscode-upload"><i>12</i>Lambda ↔ VS Code 연결·업로드</a></li><li><a href="#" data-go="s-aws-lambda-exception"><i>13</i>Lambda 예외 처리 — try·except·finally</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part3"><b>3부</b> 결합 실습 준비와 S3 기본</a><ol><li><a href="#" data-go="s-aws-lab-environment"><i>14</i>실습 환경 — Lambda·S3·API Gateway 결합</a></li><li><a href="#" data-go="s-aws-s3-overview"><i>15</i>S3 개요 — 거대 창고와 내구성</a></li><li><a href="#" data-go="s-aws-bucket-types"><i>16</i>버킷 유형 — 범용과 디렉터리</a></li><li><a href="#" data-go="s-aws-bucket-options"><i>17</i>버킷 만들기 옵션 — 이름부터 객체 잠금까지</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part4"><b>4부</b> S3와 Lambda 연동</a><ol><li><a href="#" data-go="s-aws-s3-trigger"><i>18</i>S3 트리거 — 버킷 이벤트로 Lambda 실행</a></li><li><a href="#" data-go="s-aws-iam-s3-policy"><i>19</i>권한 설정 — Lambda 실행 역할에 S3 정책</a></li><li><a href="#" data-go="s-aws-s3-console-upload"><i>20</i>콘솔에서 S3 폴더·파일 올리기와 삭제</a></li><li><a href="#" data-go="s-aws-boto3-client"><i>21</i>boto3 — 클라이언트 설정과 폴더 만들기</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part5"><b>5부</b> 업로드 서비스 완성</a><ol><li><a href="#" data-go="s-aws-presigned-url"><i>22</i>presigned URL 업로드 Lambda — fileup.py</a></li><li><a href="#" data-go="s-aws-upload-html"><i>23</i>HTML 업로드 페이지 — 클로드로 생성</a></li><li><a href="#" data-go="s-aws-api-gateway"><i>24</i>API Gateway 연결 — HTTP API</a></li><li><a href="#" data-go="s-aws-cors"><i>25</i>CORS 오류 해결 — S3·Lambda·API Gateway</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part6"><b>6부</b> EC2·ECR·ECS 배포와 운영</a><ol><li><a href="#" data-go="s-aws-ec2-cli-ecr"><i>26</i>EC2·AWS CLI·ECR 준비 — 액세스 키·로그인</a></li><li><a href="#" data-go="s-aws-sg-ports"><i>27</i>보안그룹 포트 개방 — 8080·9021·패시브 30000-30004</a></li><li><a href="#" data-go="s-aws-minimal-container"><i>28</i>Rocky 9 minimal 이미지·Tomcat·vsftpd·hostconfig.json</a></li><li><a href="#" data-go="s-aws-ecs-cluster-exec"><i>29</i>ECS 클러스터·ECR 푸시·Fargate·ECS Exec·SSH 포트</a></li><li><a href="#" data-go="s-aws-ecs-mysql-volatile"><i>30</i>MySQL Compose 배포·DBeaver·task 재시작과 데이터 휘발</a></li><li><a href="#" data-go="s-aws-ecs-concepts-compare"><i>31</i>ECS 구조·네임스페이스·Batch·ECS·Lambda 비교·EBS</a></li><li><a href="#" data-go="s-aws-ecs-exec-detail"><i>32</i>AWS CLI(서울)·ECR 로그인 오류와 ECS Exec 실습</a></li><li><a href="#" data-go="s-aws-ecs-postgres"><i>33</i>PostgreSQL 16 ECR 푸시(볼륨 주의)와 Fargate 실행</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part7"><b>7부</b> Kubernetes와 k3s 입문</a><ol><li><a href="#" data-go="s-aws-k8s-overview-install"><i>34</i>Kubernetes 개요·사양 비교와 k3s 설치(Docker 정지·swap·PATH)</a></li><li><a href="#" data-go="s-aws-kubectl-nodeport"><i>35</i>kubectl 기본·deployment·pod·NodePort 서비스</a></li><li><a href="#" data-go="s-aws-k3s-ingress-iptables"><i>36</i>k3s 외부 접속 — 단계별 도달 확인·Traefik Ingress·iptables</a></li><li><a href="#" data-go="s-aws-k8s-arch-nodes"><i>37</i>Docker↔K8S 개념 대응 · 노드 구성·비용 · 실습 아키텍처</a></li><li><a href="#" data-go="s-aws-k3s-scale-svc"><i>38</i>deploy 정지·가동(replicas) · 서비스 삭제·expose·404 구분</a></li><li><a href="#" data-go="s-aws-k3s-yaml-patch"><i>39</i>YAML 추출(-o yaml) · patch · 편집 · apply 반영</a></li><li><a href="#" data-go="s-aws-k3s-nodeport-traefik"><i>40</i>NodePort 범위 변경(config.yaml) · 80 직접 지정 · Traefik 비활성화</a></li><li><a href="#" data-go="s-aws-k3s-debian-nginx"><i>41</i>Debian 파드(nginx) 내부 수정 · apt · useradd -m · deploy 삭제 시 svc 정리</a></li><li><a href="#" data-go="s-aws-k3s-rocky-ssh"><i>42</i>Rocky 9 minimal 파드(-- sleep infinity) · SSH 8022 · patch 고정</a></li><li><a href="#" data-go="s-aws-k3s-rocky-ftp-apache"><i>43</i>같은 파드에 vsftpd(8021·패시브)·Apache(80) 추가 · YAML 블록 복사</a></li><li><a href="#" data-go="s-aws-k3s-mysql-pod"><i>44</i>MySQL 파드(set env) · ClusterIP vs NodePort 3306 · DBeaver</a></li></ol></li></ol></nav>
 <div class="sn-part" id="s-aws-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">Lambda 기본</p></div>
 <section class="sec" id="s-aws-lambda-overview">
     <h2>Lambda 개요 — 서버리스와 과금</h2>
@@ -1739,4 +1739,182 @@ curl -I http://&lt;EC2 공인 IP&gt;                    <span class="c"># 브라
     </tbody></table></div>
 
     <div class="dg-bar warn">80번 NodePort 직접 열기 — ① <code>/etc/rancher/k3s/config.yaml</code>에 <code>service-node-port-range: "80-32767"</code> 및 <code>disable: - traefik</code> 추가 후 <code>restart k3s</code> ② 기존 서비스 삭제·재생성 ③ <code>patch</code> 시 숫자(<code>80</code>)에 따옴표 금지</div>
+  </section>
+<section class="sec" id="s-aws-k3s-debian-nginx">
+    <h2>Debian 파드(nginx) 내부 수정 · apt · useradd -m · deploy 삭제 시 svc 정리</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — Debian(nginx) 파드 내부 설정과 deploy·svc 삭제 관계</p><div class="dg-flow"><div class="dg-node"><h4>exec -- /bin/bash</h4><p class="sub">파드 안 진입 (Tab 불가)</p></div><div class="dg-arrow">apt-get</div><div class="dg-node key"><h4>default.conf + useradd -m</h4><p class="sub">/home/mega/html · 755</p></div><div class="dg-arrow">reload</div><div class="dg-node accent"><h4>delete deploy + svc</h4><p class="sub">남은 서비스까지 정리</p></div></div><p class="dg-foot">파드에 들어갈 때는 <code>-- /bin/bash</code>(<code>--</code> 필수). <code>delete deploy</code> 시 파드는 자동 삭제되지만 <strong>Service(svc)는 남으므로</strong> <code>delete svc</code>로 쓰레기 포트를 마저 지워야 함</p></div>
+
+    <h3 id="s-aws-k3s-debian-nginx-h1">Debian 계열 nginx 파드 웹 루트 변경</h3>
+    <p>nginx 공식 이미지 파드는 Debian(trixie) 기반이라 <code>apt-get</code>을 쓰고 <code>useradd</code> 시 <b><code>-m</code></b>이 없으면 홈 디렉터리가 안 생김(Rocky는 <code>useradd</code>만 해도 생성).</p>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl get pods
+kubectl exec -it &lt;nginx 파드명&gt; -- /bin/bash  <span class="c"># docker exec와 달리 -- 필수 (Tab 자동완성 불가)</span>
+
+<span class="c"># [nginx 파드(Debian) · root]</span>
+apt-get update &amp;&amp; apt-get install -y vim
+<span class="c"># /etc/nginx/nginx.conf에는 server 블록이 없고 /etc/nginx/conf.d/*.conf를 include함</span>
+vim /etc/nginx/conf.d/default.conf              <span class="c"># location / { root /home/mega/html; } 로 변경</span>
+useradd -m mega &amp;&amp; passwd mega                  <span class="c"># 비밀번호 a1234</span>
+su mega -c "mkdir -p /home/mega/html &amp;&amp; echo 'Test!! Page!!' &gt; /home/mega/html/index.html"
+chmod 755 /home/mega                            <span class="c"># 기본 drwx------ → nginx가 읽을 수 있게 755</span>
+nginx -s reload                                 <span class="c"># signal process started 확인</span>
+exit</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <h3 id="s-aws-k3s-debian-nginx-h2">deploy 삭제 후 남은 서비스 정리</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl delete deploy nginx                     <span class="c"># deploy와 하위 파드 자동 삭제 (파드만 지우면 다시 생성됨)</span>
+kubectl get svc                                 <span class="c"># nginx80 서비스는 그대로 남아 있음</span>
+kubectl delete svc nginx80                      <span class="c"># 남은 쓰레기 서비스(= 공격 대상)까지 삭제</span>
+netstat -lntpu | grep 80                        <span class="c"># 결과 없으면 80 포트 완전 미사용</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">삭제 정리 — Deployment를 지우면 ReplicaSet이 관리하던 파드는 같이 사라지지만 <b>Service(svc)는 별도 리소스라 남음</b>. 안 쓰는 서비스가 남으면 포트가 열린 채 방치되므로 반드시 <code>delete svc</code></div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-rocky-ssh">
+    <h2>Rocky 9 minimal 파드(-- sleep infinity) · SSH 8022 · patch 고정</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — Rocky 9 minimal 파드 생성부터 SSH 8022 고정까지</p><div class="dg-flow"><div class="dg-node"><h4>-- sleep infinity</h4><p class="sub">OS 파드 종료 방지</p></div><div class="dg-arrow">microdnf</div><div class="dg-node key"><h4>openssh + ssh-keygen -A</h4><p class="sub">sshd_config 8022 · /usr/sbin/sshd &amp;</p></div><div class="dg-arrow">expose</div><div class="dg-node"><h4>자동 NodePort</h4><p class="sub">8022:20818</p></div><div class="dg-arrow">patch</div><div class="dg-node accent"><h4>8022:8022 고정</h4><p class="sub">보안그룹 20818 삭제</p></div></div><p class="dg-foot">OS 이미지 파드는 <code>-- sleep infinity</code>로 살려 두고, 파드 안 데몬을 먼저 띄운 뒤 <code>expose</code> → <code>patch</code>로 NodePort를 원하는 번호(8022)로 고정함</p></div>
+
+    <h3 id="s-aws-k3s-rocky-ssh-h1">Rocky 9 minimal 파드 생성과 SSH 8022 구성</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl create deploy rocky9 --image=rockylinux:9-minimal -- sleep infinity
+kubectl get pods &amp;&amp; kubectl exec -it &lt;rocky9 파드명&gt; -- /bin/bash
+
+<span class="c"># [rocky9 파드(bash-5.1#) · root]</span>
+microdnf update
+microdnf install -y openssh-server openssh-clients vim net-tools procps-ng passwd
+vim /etc/ssh/sshd_config                        <span class="c"># Port 8022 설정 (ssh_config는 클라이언트용이라 영향 없음)</span>
+ssh-keygen -A                                   <span class="c"># 대문자 A — RSA·ECDSA·ED25519 호스트 키 3종 생성(없으면 접속 불가)</span>
+useradd mega &amp;&amp; passwd mega                     <span class="c"># 비밀번호 a1234 (파드 SSH는 PPK 없이 비밀번호 접속)</span>
+/usr/sbin/sshd &amp;                                <span class="c"># systemctl 없으므로 데몬 직접 백그라운드 실행</span>
+netstat -lntpu                                  <span class="c"># 0.0.0.0:8022 LISTEN 확인 (재가동 시 ps/pgrep/pidof 후 kill -9)</span>
+exit</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <h3 id="s-aws-k3s-rocky-ssh-h2">kubectl 4대 명령 구분 · expose · patch로 8022 고정</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>명령</th><th>대상</th><th>언제 쓰나</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>kubectl expose</code></td><td>pod · deploy · replicaset</td><td>신규 서비스 생성 (기존 포트 없음)</td></tr>
+    <tr><td class="nowrap"><code>kubectl delete</code></td><td>pod · deploy · svc · replicaset</td><td>리소스 삭제 (서비스는 stop이 없고 delete만)</td></tr>
+    <tr><td class="nowrap"><code>kubectl apply -f</code></td><td>주로 svc · pod</td><td>YAML/JSON으로 생성·갱신 (새 포트 추가 시)</td></tr>
+    <tr><td class="nowrap"><code>kubectl patch</code></td><td>기존 리소스</td><td>기존 리소스의 특정 필드만 부분 수정 (기존 포트 번호 수정 시)</td></tr>
+    </tbody></table></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl expose deploy rocky9 --name=rocky9-svc --port=8022 --target-port=8022 --type=NodePort
+kubectl get svc                                 <span class="c"># 예: 8022:20818/TCP (ClusterIP로 ssh mega@&lt;ClusterIP&gt; -p 8022 확인)</span>
+
+<span class="c"># 자동 NodePort(20818)를 8022로 고정 (실습 시연 후 보안그룹에서 20818 규칙 삭제)</span>
+kubectl patch svc rocky9-svc -p '{"spec":{"ports":[{"port":8022,"targetPort":8022,"protocol":"TCP","name":"ssh-8022","nodePort":8022}]}}'
+kubectl get svc rocky9-svc -o yaml &gt; /home/k3s/rocky9-svc.yaml</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">호스트 키와 포트 고정 — 파드 안에 <code>ssh-keygen -A</code>로 호스트 키를 만들지 않으면 외부 SSH 접속이 무조건 실패함. 자동 NodePort(20818)는 재배포마다 바뀌므로 <code>patch</code>로 8022를 고정하고 안 쓰는 보안그룹 포트는 삭제</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-rocky-ftp-apache">
+    <h2>같은 파드에 vsftpd(8021·패시브)·Apache(80) 추가 · YAML 블록 복사</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 실행 중인 파드와 서비스에 FTP·Apache 포트 덧붙이기</p><div class="dg-flow"><div class="dg-node"><h4>파드 안 데몬</h4><p class="sub">vsftpd &amp; · httpd &amp;</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>rocky9-svc.yaml</h4><p class="sub">metadata(n) · spec(tsp)</p></div><div class="dg-arrow">:8,12co12</div><div class="dg-node"><h4>포트 블록 복사</h4><p class="sub">8021 · 30000 · 30001 · 80</p></div><div class="dg-arrow">apply</div><div class="dg-node accent"><h4>FileZilla · 웹 접속</h4><p class="sub">보안그룹 8021 개방</p></div></div><p class="dg-foot">Docker는 실행 중 컨테이너에 포트를 바로 추가 못 하지만, Kubernetes는 <strong>YAML에 ports 블록을 추가하고 <code>kubectl apply -f</code></strong>하면 즉시 포트가 열림</p></div>
+
+    <h3 id="s-aws-k3s-rocky-ftp-apache-h1">vsftpd(8021 + 패시브)와 Apache(80) 파드 내부 가동</h3>
+    <div class="code"><pre><code><span class="c"># [rocky9 파드 · root]</span>
+microdnf install -y vsftpd httpd
+vim /etc/vsftpd/vsftpd.conf                     <span class="c"># 아래 표 값 수정·추가 후 chroot_list에 mega 기록</span>
+echo "mega" &gt; /etc/vsftpd/chroot_list
+vsftpd &amp;                                        <span class="c"># 0.0.0.0:8021 LISTEN 확인</span>
+httpd &amp;                                         <span class="c"># AH00558 ServerName 경고는 무시해도 동작, :::80 LISTEN 확인</span>
+netstat -lntpu                                  <span class="c"># 8022(sshd) · 8021(vsftpd) · 80(httpd) 모두 확인</span>
+exit</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>vsftpd.conf 항목</th><th>값</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>chroot_local_user</code> · <code>chroot_list_enable</code> · <code>chroot_list_file</code></td><td><code>YES</code> · <code>YES</code> · <code>/etc/vsftpd/chroot_list</code></td><td><code>mega</code>를 예외 목록에 추가</td></tr>
+    <tr><td class="nowrap"><code>listen</code> · <code>listen_ipv6</code></td><td><code>YES</code> · <code>NO</code></td><td>standalone 동작 (둘 중 하나만 켬)</td></tr>
+    <tr><td class="nowrap"><code>listen_port</code> · <code>pasv_enable</code> · <code>pasv_min_port</code> · <code>pasv_max_port</code></td><td><code>8021</code> · <code>YES</code> · <code>30000</code> · <code>30002</code></td><td><code>listen_ipv6</code> 아래 새 줄로 추가. 서비스에는 <code>30000·30001</code> 추가</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-aws-k3s-rocky-ftp-apache-h2">rocky9-svc.yaml 정리(metadata: n · spec: tsp) 및 포트 복사</h3>
+    <p>정리 암기법: <code>metadata</code>는 <b>n 두 개</b>(<code>name</code>·<code>namespace</code>), <code>spec</code>은 <b>tsp</b>(<code>type</code>·<code>selector</code>·<code>ports</code>)만 남기고 나머지(<code>clusterIP</code>·<code>uid</code>·<code>status</code> 등) 삭제. vi에서 <code>:set nu</code> 후 <code>:8,12co12</code>로 ports 블록을 복사해 <code>ftp-8021</code>(8021)·<code>psv-30000</code>(30000)·<code>psv-30001</code>(30001)·<code>apache-80</code>(80) 추가.</p>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · /home/k3s/rocky9-svc.yaml · root]</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: rocky9-svc
+  namespace: default
+spec:
+  ports:
+  - name: ssh-8022
+    nodePort: 8022
+    port: 8022
+    protocol: TCP
+    targetPort: 8022
+  - name: ftp-8021
+    nodePort: 8021
+    port: 8021
+    protocol: TCP
+    targetPort: 8021
+  - name: psv-30000
+    nodePort: 30000
+    port: 30000
+    protocol: TCP
+    targetPort: 30000
+  - name: psv-30001
+    nodePort: 30001
+    port: 30001
+    protocol: TCP
+    targetPort: 30001
+  - name: apache-80
+    nodePort: 80
+    port: 80
+    protocol: TCP
+    targetPort: 80
+  selector:
+    app: rocky9
+  type: NodePort</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl apply -f /home/k3s/rocky9-svc.yaml
+kubectl get svc                                 <span class="c"># 8022:8022, 8021:8021, 30000:30000, 30001:30001, 80:80 확인</span>
+<span class="c"># AWS 보안그룹 apink-sg에 TCP 8021 추가 후 FileZilla(FTP · 명시적 TLS · mega/a1234) 및 웹(80 Apache) 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">데몬이 먼저 — 파드 안에서 <code>vsftpd &amp;</code> · <code>httpd &amp;</code>가 실제로 떠 있지 않으면 서비스(<code>svc</code>) 포트를 아무리 열어도 연결되지 않음</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-mysql-pod">
+    <h2>MySQL 파드(set env) · ClusterIP vs NodePort 3306 · DBeaver</h2>
+    <div class="dg"><p class="dg-title">한눈에 보기 — MySQL 파드 오류(Error) 해결부터 서비스 타입 전환까지</p><div class="dg-flow"><div class="dg-node"><h4>env 없이 생성</h4><p class="sub">0/1 Error (exec 불가)</p></div><div class="dg-arrow">set env</div><div class="dg-node key"><h4>MYSQL_ROOT_PASSWORD</h4><p class="sub">파드 자동 교체 → 1/1</p></div><div class="dg-arrow">expose</div><div class="dg-node"><h4>기본 ClusterIP</h4><p class="sub">내부 통신 전용 3306</p></div><div class="dg-arrow">YAML 수정</div><div class="dg-node accent"><h4>NodePort 3306</h4><p class="sub">DBeaver 외부 접속</p></div></div><p class="dg-foot"><code>create deploy</code>에는 <code>--env</code> 옵션이 없어 <code>kubectl set env</code>로 비밀번호를 주입함 — 실무 DB는 <strong>ClusterIP</strong>로 내부만 열고, 외부 DBeaver가 필요할 때만 <code>NodePort</code> 사용</p></div>
+
+    <h3 id="s-aws-k3s-mysql-pod-h1">MYSQL_ROOT_PASSWORD 주입과 NodePort 3306 전환</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl create deploy mysql80 --image=mysql:8.4.13.1   <span class="c"># env 없으면 0/1 Error (Ready가 아니면 exec 불가)</span>
+kubectl set env deploy/mysql80 MYSQL_ROOT_PASSWORD=apink1004   <span class="c"># 파드 새로 교체 → 1/1 Running</span>
+
+<span class="c"># --type 생략 시 기본 ClusterIP (클러스터 내부 앱 파드 통신용)</span>
+kubectl expose deploy mysql80 --name=mysql-svc --port=3306
+kubectl get svc mysql-svc -o yaml &gt; /home/k3s/mysql-svc.yaml</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · /home/k3s/mysql-svc.yaml 수정본 · root]</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-svc
+  namespace: default
+spec:
+  ports:
+  - name: mysql
+    nodePort: 3306
+    port: 3306
+    protocol: TCP
+    targetPort: 3306
+  selector:
+    app: mysql80
+  type: NodePort</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl apply -f /home/k3s/mysql-svc.yaml
+kubectl get svc                                 <span class="c"># mysql-svc NodePort ... 3306:3306/TCP 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <ul class="facts">
+      <li><strong>DB 문자셋 · 접속 호스트</strong><div>MySQL 8.0+ 기본은 <code>utf8mb4</code>(한글 깨짐 시 <code>latin1</code> 여부 점검). 실습 외 실무에서는 접속 호스트를 <code>%</code>로 전체 개방하지 말고 개발자 IP만 허용</div></li>
+      <li><strong>숙제 아키텍처</strong><div>클라이언트 → Ingress/Service → Rocky 9 파드(Nginx → Proxy Pass → <b>Tomcat 8080</b>) → MySQL Service(<code>ClusterIP:3306</code>) → MySQL 파드 → 영구 볼륨(PV/PVC)</div></li>
+    </ul>
+
+    <div class="dg-bar warn">MySQL 파드 주의 — ① <code>0/1 Error</code> 파드는 <code>exec</code> 불가(<code>container not found</code>) → <code>kubectl set env</code>로 원인부터 해결 ② DB(3306)는 HTTP가 아니므로 <code>curl -I</code>로 테스트 불가 ③ 실무 DB는 <code>ClusterIP</code> 유지가 원칙</div>
   </section>

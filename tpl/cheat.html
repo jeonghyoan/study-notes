@@ -1668,4 +1668,11 @@
 <tr><td><code>/etc/rancher/k3s/config.yaml</code> (<code>service-node-port-range</code>, <code>disable: - traefik</code>)</td><td>NodePort 허용 범위 확장(<code>80-32767</code>) 및 번들 Traefik 비활성화 후 <code>systemctl restart k3s</code></td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-nodeport-traefik">AWS 40장</a></td></tr>
 <tr><td><code>kubectl delete ingress nginx-ingress -n default</code></td><td>기존 Ingress 삭제. <code>kubectl get ingress,ingressroute,svc -A</code>로 잔존 확인</td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-nodeport-traefik">AWS 40장</a></td></tr>
 </tbody></table></div>
+<h3 id="s-cheat-cx-aws-h12">k3s 파드 내부 구축 · set env · 포트 확장</h3>
+<p class="cx-src">원래 묶음: AWS › k3s 파드 구축 (<a href="#" class="xref" data-open="aws|s-aws-k3s-debian-nginx">41~44장</a>)</p>
+<div class="table-wrap"><table class="cheat cx"><thead><tr><th>명령어</th><th>기능 및 핵심 메모</th><th>출처</th></tr></thead><tbody>
+<tr><td><code>kubectl exec -it &lt;파드명&gt; -- /bin/bash</code></td><td>파드 내부 셸 접속(<code>--</code> 필수). Debian 파드는 <code>useradd -m</code></td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-debian-nginx">AWS 41장</a></td></tr>
+<tr><td><code>kubectl create deploy rocky9 --image=rockylinux:9-minimal -- sleep infinity</code></td><td>OS 파드 계속 유지. 내부는 <code>microdnf install</code>·<code>ssh-keygen -A</code>·<code>/usr/sbin/sshd &amp;</code></td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-rocky-ssh">AWS 42장</a></td></tr>
+<tr><td><code>kubectl set env deploy/mysql80 MYSQL_ROOT_PASSWORD=&lt;값&gt;</code></td><td>MySQL 파드 환경변수 주입(파드 자동 교체). <code>--type</code> 생략 시 <code>ClusterIP</code></td><td class="src"><a href="#" class="xref" data-open="aws|s-aws-k3s-mysql-pod">AWS 44장</a></td></tr>
+</tbody></table></div>
 </section>
