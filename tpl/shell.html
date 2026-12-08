@@ -6,7 +6,8 @@
   </header>
 <nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-shell-part1"><b>1부</b> 스크립트 문법</a><ol><li><a href="#" data-go="s-shell-sec-shellscript"><i>1</i>Shell 스크립트 기초 (작성 · 실행 권한 · 변수 · 산술)</a></li><li><a href="#" data-go="s-shell-sec-shellcond"><i>2</i>Shell 조건문·입력 (if · elif · 비교 연산자 · 논리 연산자 · read)</a></li><li><a href="#" data-go="s-shell-sec-shellloop"><i>3</i>Shell 반복문·배열 (for · while · until · 배열 · 이중 반복문 · break)</a></li><li><a href="#" data-go="s-shell-sec-shellfunc"><i>4</i>Shell 함수·선택문 (case · 함수 선언·인자 · 지역/전역 변수 · systemctl is-active · 배열 응용)</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-shell-part2"><b>2부</b> 날짜·백업·스케줄 자동화</a><ol><li><a href="#" data-go="s-shell-sec-date"><i>5</i>날짜·시간 다루기 (date — 포맷 서식 · 날짜 계산 · 백업 파일 이름)</a></li><li><a href="#" data-go="s-shell-sec-backup"><i>6</i>백업 스크립트 (cp -a 속성 유지 · rsync 동기화 · 날짜 폴더 자동 백업 · 경로 실수)</a></li><li><a href="#" data-go="s-shell-sec-cron"><i>7</i>작업 스케줄 자동 실행 (crontab — 5필드 · crond · 백업·삭제 스케줄)</a></li><li><a href="#" data-go="s-shell-sec-shellops"><i>8</i>셸로 설치·실행 자동화 (dnf install -y · exec)</a></li></ol></li></ol></nav>
 <div class="sn-part" id="s-shell-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">스크립트 문법</p></div>
-<section class="sec" id="s-shell-sec-shellscript"><h2>Shell 스크립트 기초 (작성 · 실행 권한 · 변수 · 산술)</h2><div class="dg"><p class="dg-title">한눈에 보기 — 작성 → 실행 권한 → 실행 → 출력</p><div class="dg-flow"><div class="dg-node "><h4>① vi test.sh</h4><p class="sub">1번 줄 <code>#!/bin/bash</code></p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② chmod 700</h4><p class="sub">x 없으면 실행 불가</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>③ ./test.sh</h4><p class="sub"><code>bash test.sh</code>는 r 만 있어도 실행</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 변수·<code>$(( ))</code></h4><p class="sub"><code>=</code> 양옆 띄우면 오류</p></div></div><p class="dg-foot">인프라 담당자가 직접 코드를 짜는 영역이 쉘 스크립트 — WAS의 <code>startup.sh</code>·<code>shutdown.sh</code>도 같은 스크립트</p></div>
+<section class="sec" id="s-shell-sec-shellscript"><h2>Shell 스크립트 기초 (작성 · 실행 권한 · 변수 · 산술)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>매번 손으로 치던 리눅스 명령어들을 메모장(.sh)에 순서대로 적어 두고 실행 권한(chmod 700)을 줘서 버튼 하나로 돌리는 자동화 대본.</div><div class="dg"><p class="dg-title">한눈에 보기 — 작성 → 실행 권한 → 실행 → 출력</p><div class="dg-flow"><div class="dg-node "><h4>① vi test.sh</h4><p class="sub">1번 줄 <code>#!/bin/bash</code></p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② chmod 700</h4><p class="sub">x 없으면 실행 불가</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>③ ./test.sh</h4><p class="sub"><code>bash test.sh</code>는 r 만 있어도 실행</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 변수·<code>$(( ))</code></h4><p class="sub"><code>=</code> 양옆 띄우면 오류</p></div></div><p class="dg-foot">인프라 담당자가 직접 코드를 짜는 영역이 쉘 스크립트 — WAS의 <code>startup.sh</code>·<code>shutdown.sh</code>도 같은 스크립트</p></div>
 <h3 id="s-shell-sec-shellscript-h1">쉘 스크립트가 필요한 이유</h3>
 <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">담당 영역</td><td>인프라 담당자가 <strong>유일하게 프로그램(코드)을 짜는 것</strong>이 쉘 스크립트</td><td>나머지는 설치·설정 중심</td></tr><tr><td class="nowrap">이미 쓴 예</td><td>WAS(Tomcat)의 <code>startup.sh</code>·<code>shutdown.sh</code></td><td>기동·정지도 스크립트로 되어 있음 (<a href="#" class="xref" data-open="was|s-was-was-run">WAS 7장</a>)</td></tr><tr><td class="nowrap">앞으로</td><td>웹·Python 연동, 오케스트레이션에서 bash shell이 계속 나옴</td><td>못 짜면 운영 자동화가 막힘</td></tr></tbody></table></div>
 <h3 id="s-shell-sec-shellscript-h2">첫 스크립트 작성 (test.sh)</h3>
@@ -117,7 +118,8 @@ chmod 700 test3.sh            <span class="c"># 실행 권한 부여</span>
 <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">변수명</td><td><strong>대소문자 구분</strong> (<code>Server_name</code>과 <code>server_name</code>은 다른 변수)</td><td>실무에서는 의미가 드러나는 이름 사용</td></tr><tr><td class="nowrap">활용</td><td>쉘 하나를 실행해 SSH·Apache·FTP 포트 등 서버 정보를 바로 출력</td><td>서버마다 값을 바꿔 두면 접속 후 한 번에 확인 가능</td></tr></tbody></table></div>
 <div class="dg-bar warn">쉘 스크립트 기본형 — 1번 줄 <code>#!/bin/bash</code>, <code>chmod 700</code>, <code>./파일.sh</code>. 변수는 <code>이름=값</code>에 띄어쓰기 없이, 계산은 <code>$(( ))</code>, 오류는 줄 번호로 찾기</div>
 <ul class="facts"><li><strong>Tomcat 기동·정지 스크립트</strong><div><code>startup.sh</code>·<code>shutdown.sh</code> 실행과 실행 소유자: <a href="#" class="xref" data-open="was|s-was-was-run">WAS 7장</a></div></li><li><strong>컨테이너 안에서 실행</strong><div><code>docker exec</code>로 컨테이너에 들어가 스크립트 실행: <a href="#" class="xref" data-open="docker|s-docker-container-access">Docker 6장</a></div></li><li><strong>공용 디렉토리와 실행 권한</strong><div>그룹·퍼미션으로 실행 가능 여부가 갈리는 원리: <a href="#" class="xref" data-open="linux|s-linux-sec-perm">Linux 11장</a>·<a href="#" class="xref" data-open="linux|s-linux-sec-useradd">9장</a></div></li><li><strong>조건문·분기·입력</strong><div>if·elif·비교 연산자·논리 연산자·read: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellcond">2장</a></div></li><li><strong>반복문·배열</strong><div>for·while·until·배열·이중 반복문·break: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellloop">3장</a></div></li></ul></section>
-<section class="sec" id="s-shell-sec-shellcond"><h2>Shell 조건문·입력 (if · elif · 비교 연산자 · 논리 연산자 · read)</h2><div class="dg"><p class="dg-title">한눈에 보기 — 조건 판단 → 분기 실행 → 입력 받기</p><div class="dg-flow"><div class="dg-node "><h4>① if [ 조건 ]</h4><p class="sub">조건을 넣는 괄호 · 전부 한 칸씩</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② then · elif</h4><p class="sub">맞을 때 실행 · 또 다른 조건</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>③ else · fi</h4><p class="sub">조건 없는 반대 · 블록 종료</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ read</h4><p class="sub">입력값을 변수에 저장</p></div></div><p class="dg-foot">조건이 맞으면 echo 대신 <code>systemctl start …</code> 같은 리눅스 명령이 실행 — 실행할 명령을 알아야 조건문을 쓸 수 있음</p></div>
+<section class="sec" id="s-shell-sec-shellcond"><h2>Shell 조건문·입력 (if · elif · 비교 연산자 · 논리 연산자 · read)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>상황에 따라 '만약(if) 이러면 이렇게 하고, 아니면(else) 저렇게 해라'를 고르는 갈림길 — [ ] 안은 한 칸씩 띄우고, 변수 = 대입은 절대 붙여서 씀.</div><div class="dg"><p class="dg-title">한눈에 보기 — 조건 판단 → 분기 실행 → 입력 받기</p><div class="dg-flow"><div class="dg-node "><h4>① if [ 조건 ]</h4><p class="sub">조건을 넣는 괄호 · 전부 한 칸씩</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② then · elif</h4><p class="sub">맞을 때 실행 · 또 다른 조건</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>③ else · fi</h4><p class="sub">조건 없는 반대 · 블록 종료</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ read</h4><p class="sub">입력값을 변수에 저장</p></div></div><p class="dg-foot">조건이 맞으면 echo 대신 <code>systemctl start …</code> 같은 리눅스 명령이 실행 — 실행할 명령을 알아야 조건문을 쓸 수 있음</p></div>
 <h3 id="s-shell-sec-shellcond-h1">if 기본형 — 변수 값 비교 (test4.sh)</h3>
 <div class="code"><pre><code><span class="c"># [호스트 리눅스 · blue2 · 프롬프트 $ · /home/blue2]</span>
 vi test4.sh                    <span class="c"># 조건문 첫 실습 파일</span>
@@ -248,6 +250,7 @@ chmod 700 test8.sh             <span class="c"># 실행 권한 부여</span>
 <ul class="facts"><li><strong>실행 권한·변수·산술</strong><div><code>#!/bin/bash</code>·<code>chmod 700</code>·<code>$(( ))</code>: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a></div></li><li><strong>오류 줄 편집</strong><div>vi <code>:set number</code>·<code>:wq</code>: <a href="#" class="xref" data-open="linux|s-linux-sec-vi">Linux 5장</a></div></li><li><strong>조건에 따라 데몬 기동</strong><div><code>systemctl start</code>·자동 시작 설정: <a href="#" class="xref" data-open="httpd|s-httpd-sec-service">Apache 4장</a></div></li><li><strong>기동·정지 스크립트</strong><div><code>startup.sh</code>·<code>shutdown.sh</code>: <a href="#" class="xref" data-open="was|s-was-was-run">WAS 7장</a></div></li><li><strong>반복문·배열</strong><div>같은 명령을 여러 값에 반복(for·while)·배열 순회: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellloop">3장</a></div></li><li><strong>값 분기·함수</strong><div><code>case</code>·함수 선언과 호출·인자·<code>local</code>: 이 파일 <a href="#" class="xref" data-go="s-shell-sec-shellfunc">4장</a></div></li></ul></section>
 <section class="sec" id="s-shell-sec-shellloop">
 <h2>Shell 반복문·배열 (for · while · until · 배열 · 이중 반복문 · break)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>데몬 3~10개를 하나씩 치지 않고 목록(배열)에 담아 for·while로 순서대로 한 바퀴씩 돌리는 반복 작업기.</div>
 <div class="dg"><p class="dg-title">한눈에 보기 — 같은 명령을 여러 값에 자동 반복</p><div class="dg-flow"><div class="dg-node "><h4>① for</h4><p class="sub">값 목록 · 산술 <code>(( ))</code></p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② while</h4><p class="sub">조건이 참인 동안 · 증가는 본문 안</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>③ until</h4><p class="sub">종료 조건에 닿을 때까지</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>④ 배열 + for in</h4><p class="sub">데몬 목록을 순차 처리</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ break</h4><p class="sub">조건에 닿으면 강제 종료</p></div></div><p class="dg-foot">서버·데몬이 늘어나도 명령을 손으로 반복하지 않음 — 반복문 하나로 목록 전체를 순차 처리</p></div>
 <h3 id="s-shell-sec-shellloop-h1">반복문 3종과 작업 순서</h3>
 <div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">작업 순서</td><td><code>vi testN.sh</code> → 첫 줄 <code>#!/bin/bash</code> → <code>chmod 700 testN.sh</code> → <code>./testN.sh</code> 실행</td><td><a href="#" class="xref" data-go="s-shell-sec-shellscript">1장</a>의 스크립트 작성 순서 그대로 — 실행 권한 x가 없으면 실행 자체가 안 됨</td></tr><tr><td class="nowrap">반복문 종류</td><td><strong>for · while · until</strong> 3종</td><td>같은 반복도 조건을 다루는 방식과 증가식 위치가 다름</td></tr><tr><td class="nowrap">배열</td><td>배열은 <code>for in</code>으로 돌리는 것이 기본</td><td>번호·개수 변수를 따로 만들지 않아도 값 전체를 순서대로 처리</td></tr><tr><td class="nowrap">쓰는 이유</td><td>모든 서버를 셸로 관리 — 서버마다 손으로 명령을 치는 방식은 서버 수가 늘면 불가능</td><td>작업은 "셸로 어떤 걸 작동시켜 보라"는 형태로 확인 — 손으로 친 결과가 아니라 스크립트 실행 결과가 남아야 함</td></tr></tbody></table></div>
@@ -460,6 +463,32 @@ done                            <span class="c"># 반복문 종료</span>
 </section>
 <section class="sec" id="s-shell-sec-shellfunc">
     <h2>Shell 함수·선택문 (case · 함수 선언·인자 · 지역/전역 변수 · systemctl is-active · 배열 응용)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>자주 쓰는 명령 묶음에 이름표(함수)를 붙여 두고 필요할 때마다 부르는 재사용 블록, case는 값 하나에 따라 여러 갈래 중 하나를 고르는 스위치.</div>
+<div class="sn-diagram" style="margin:12px 0"><svg viewBox="0 0 720 205" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs>
+<rect x="20" y="24" width="180" height="155" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/>
+<text x="110" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">1. 입력 + 배열</text>
+<text x="110" y="78" text-anchor="middle" font-size="11" fill="var(--mute)">read act (st / sp)</text>
+<rect x="36" y="96" width="148" height="64" rx="6" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.2"/>
+<text x="110" y="118" text-anchor="middle" font-size="11" fill="var(--ink)">dm=("nginx"</text>
+<text x="110" y="136" text-anchor="middle" font-size="11" fill="var(--ink)">"postgresql"</text>
+<text x="110" y="152" text-anchor="middle" font-size="11" fill="var(--ink)">"vsftpd")</text>
+
+<rect x="245" y="24" width="215" height="155" rx="10" fill="var(--paper-alt)" stroke="var(--accent)" stroke-width="1.8"/>
+<text x="352" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">2. 함수 process "$1"</text>
+<text x="352" y="76" text-anchor="middle" font-size="11" fill="var(--mute)">$1 = "start" 또는 "stop"</text>
+<rect x="263" y="96" width="179" height="64" rx="6" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.3"/>
+<text x="352" y="120" text-anchor="middle" font-size="11" fill="var(--ink)">for s in "${dm[@]}"</text>
+<text x="352" y="142" text-anchor="middle" font-size="11" fill="var(--accent)">systemctl $1 $s</text>
+
+<rect x="505" y="24" width="195" height="155" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/>
+<text x="602" y="54" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">3. 데몬 일괄 제어</text>
+<text x="602" y="84" text-anchor="middle" font-size="11" fill="var(--ink)">① nginx (80)</text>
+<text x="602" y="114" text-anchor="middle" font-size="11" fill="var(--ink)">② postgresql (5432)</text>
+<text x="602" y="144" text-anchor="middle" font-size="11" fill="var(--ink)">③ vsftpd (9021)</text>
+
+<line x1="200" y1="102" x2="243" y2="102" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="460" y1="102" x2="503" y2="102" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr)"/>
+</svg></div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 값 분기 → 함수 정의 → 인자 전달 → 명령으로 판단 → 일괄 제어</p><div class="dg-flow"><div class="dg-node "><h4>① case</h4><p class="sub">값 하나 선택 · <code>esac</code>로 닫음</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 함수 선언 → 호출</h4><p class="sub">선언은 위, 호출은 아래</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>③ 인자 <code>$1</code>·<code>$2</code> · <code>local</code></h4><p class="sub">선언 괄호는 비움</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>④ if + 리눅스 명령</h4><p class="sub"><code>is-active</code> 종료 코드로 판단</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 배열 + 함수 + for</h4><p class="sub">데몬 3개 일괄 start/stop</p></div></div><p class="dg-foot">스크립트가 길어질수록 같은 코드는 함수로 묶고, 여러 값은 case·배열로 처리 — 손으로 반복하던 명령이 파일 하나로 줄어듦</p></div>
 
     <h3 id="s-shell-sec-shellfunc-h1">실습 환경과 스크립트 파일 순서</h3>
@@ -741,6 +770,7 @@ netstat -lntu                    <span class="c"># 리스닝 중인 포트 확�
 <div class="sn-part" id="s-shell-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">날짜·백업·스케줄 자동화</p></div>
 <section class="sec" id="s-shell-sec-date">
     <h2>날짜·시간 다루기 (date — 포맷 서식 · 날짜 계산 · 백업 파일 이름)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>백업 파일 이름에 오늘 날짜(20261026)를 자동으로 찍거나, -7 day로 일주일 전 날짜를 계산해 오래된 백업을 골라낼 때 쓰는 시계.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 날짜를 원하는 모양으로 → 계산 → 파일 이름·삭제 조건</p><div class="dg-flow"><div class="dg-node"><h4>① date +포맷</h4><p class="sub">%Y-%m-%d · %Y%m%d</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 변수에 저장</h4><p class="sub">today=$(date +%Y%m%d)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ -d 날짜 계산</h4><p class="sub">-7 day · 7 day</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 백업 폴더·삭제</h4><p class="sub">20261026_html · 7일 보관</p></div></div><p class="dg-foot">백업 파일에 "몇일 몇시에 백업했는지"를 남겨야 하므로 실무에서 가장 많이 쓰는 명령 — 날짜를 변수에 담아 폴더 이름과 삭제 조건에 함께 사용</p></div>
 
     <h3 id="s-shell-sec-date-h1">date 기본과 포맷 서식</h3>
@@ -768,6 +798,7 @@ date -d "7 day"     +%Y-%m-%d    <span class="c"># 7일 후 — 부호가 없으
   </section>
 <section class="sec" id="s-shell-sec-backup">
     <h2>백업 스크립트 (cp -a 속성 유지 · rsync 동기화 · 날짜 폴더 자동 백업 · 경로 실수)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>오늘 날짜 폴더를 만들고 cp -a나 rsync로 원본 소유자·권한·수정 시간까지 그대로 보존해 안전하게 복사본을 떠 두는 대본.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 원본·백업 경로 → 오늘 날짜 폴더 → 복사 → 결과 확인</p><div class="dg-flow"><div class="dg-node"><h4>① 경로 변수</h4><p class="sub">s_dir · b_dir</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 날짜 폴더</h4><p class="sub">mkdir "$b_dir/20261026_html"</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ cp -a / rsync -avz</h4><p class="sub">소유자·권한·시간 유지</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 결과 확인</h4><p class="sub">back 안 날짜 폴더 · 소유자 구분</p></div></div><p class="dg-foot">백업은 "복구했을 때 원래대로 돌아가는 것"이 목적 — 소유자·권한·수정 시간이 바뀌면 복구 후 원래 사용자가 파일을 다루지 못함</p></div>
 
     <h3 id="s-shell-sec-backup-h1">백업 대상과 준비</h3>
@@ -839,6 +870,7 @@ ls -l /home/blue2/back                    <span class="c"># 20261026_html 확인
   </section>
 <section class="sec" id="s-shell-sec-cron">
     <h2>작업 스케줄 자동 실행 (crontab — 5필드 · crond · 백업·삭제 스케줄)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>사람이 자는 새벽 시간에도 정해진 분·시·일·월·요일에 맞춰 백업·삭제 스크립트를 자동으로 실행해 주는 서버 알람 시계(crond).</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 스케줄 등록 → 데몬 시작 → 시각에 자동 실행 → 결과 확인</p><div class="dg-flow"><div class="dg-node"><h4>① crontab -e</h4><p class="sub">vi로 스케줄 등록</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 5필드</h4><p class="sub">분 시 일 월 요일 + 파일</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ systemctl start crond</h4><p class="sub">active (running)</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 결과 확인</h4><p class="sub">crontab -l · 백업 폴더</p></div></div><p class="dg-foot">셸을 잘 짜 두고 크론으로 연결하면 담당자가 앉아 있지 않아도 백업·복구가 이어짐 — 셸이 먼저, 스케줄이 다음</p></div>
 
     <h3 id="s-shell-sec-cron-h1">crontab이 하는 일</h3>
@@ -905,6 +937,7 @@ ls -l /home/blue2/back     <span class="c"># 13:19가 되면 결과 파일 생�
   </section>
 <section class="sec" id="s-shell-sec-shellops">
     <h2>셸로 설치·실행 자동화 (dnf install -y · exec)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>서버에 깔아야 할 패키지 여러 개를 dnf install -y 한 파일에 몰아넣어 한 번에 설치하고, exec로 현재 셸 자리를 다른 프로그램으로 갈아끼우는 자동화.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 설치 목록을 한 파일로 → root 실행 → 확인 → 프로세스 교체</p><div class="dg-flow"><div class="dg-node"><h4>① 설치 여부 확인</h4><p class="sub">rpm -qa | grep</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② dnf.sh</h4><p class="sub">dnf install -y 패키지</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ chmod 700 · ./</h4><p class="sub">root로 실행</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ exec</h4><p class="sub">현재 셸을 다른 프로그램으로</p></div></div><p class="dg-foot">설치해야 할 패키지가 여러 개면 하나씩 치지 않고 셸 한 파일로 처리 — 설치부터 세팅까지 이어서 자동화</p></div>
 
     <h3 id="s-shell-sec-shellops-h1">패키지 설치를 한 파일로 — dnf.sh</h3>
