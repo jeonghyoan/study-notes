@@ -10,6 +10,7 @@
 <div class="sn-part" id="s-postgresql-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">개념과 설치</p></div>
 <section class="sec" id="s-postgresql-px-install">
     <h2>PostgreSQL 개요와 설치 — 방식·버전·모듈 스트림</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>PostgreSQL은 기본 스트림(13)이 낮으니 dnf module enable postgresql:16으로 버전을 먼저 갈아탄 뒤 클라이언트+서버를 같이 깔아야 함.</div>
 <span id="s-postgresql-pg-install"></span><h3 id="s-postgresql-px-install-h1">설치 방식과 버전 선택 (소스·RPM·dnf module)</h3>
 
     <div class="dg"><p class="dg-title">한눈에 보기 — 설치 방식 판별과 13 → 16 스트림 전환</p><div class="dg-flow">
@@ -117,6 +118,26 @@ systemctl enable postgresql.service</code></pre><button class="copy" type="butto
   </section>
 <section class="sec" id="s-postgresql-pg-init">
     <h2>초기화 · 설치 경로 · 설정 파일</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>설치만 하고 바로 켜면 안 켜짐 — postgresql-setup --initdb로 /var/lib/pgsql/data 방을 먼저 만들어야 하며, 설정 파일도 /etc가 아니라 이 방 안에 있음.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="/var/lib/pgsql/data 초기화와 3대 핵심 파일">
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">postgresql-setup --initdb → /var/lib/pgsql/data (/etc가 아님!)</text>
+  <rect x="28" y="58" width="215" height="126" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="135.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">pg_hba.conf</text>
+  <text x="135.5" y="108" text-anchor="middle" font-size="11" fill="var(--fg)">누가 · 어디서 · 어떤 방식으로</text>
+  <text x="135.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">local(소켓) vs host(TCP)</text>
+  <text x="135.5" y="152" text-anchor="middle" font-size="10.5" fill="var(--muted)">peer · md5 · scram-sha-256</text>
+  <rect x="272.5" y="58" width="215" height="126" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
+  <text x="380" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">postgresql.conf</text>
+  <text x="380" y="108" text-anchor="middle" font-size="11" fill="var(--fg)">데몬 전체 동작 규칙</text>
+  <text x="380" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">listen_addresses = '*'</text>
+  <text x="380" y="152" text-anchor="middle" font-size="10.5" fill="var(--muted)">port 5432 · max_connections</text>
+  <rect x="517" y="58" width="215" height="126" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="624.5" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">pg_wal / pid</text>
+  <text x="624.5" y="108" text-anchor="middle" font-size="11" fill="var(--fg)">트랜잭션 로그 · 실행 PID</text>
+  <text x="624.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">pg_wal: 복구 기준 로그</text>
+  <text x="624.5" y="152" text-anchor="middle" font-size="10.5" fill="var(--muted)">postmaster.pid: 기동 여부</text>
+</svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 초기화가 있어야 기동 가능</p><div class="dg-flow">
       <div class="dg-node key"><h4>① initdb</h4><p class="sub">postgresql-setup --initdb</p></div><div class="dg-arrow"></div>
       <div class="dg-node"><h4>② 데이터 경로</h4><p class="sub">/var/lib/pgsql/data</p></div><div class="dg-arrow"></div>
@@ -180,6 +201,7 @@ ls -a</code></pre><button class="copy" type="button" aria-label="코드 복사">
   </section>
 <section class="sec" id="s-postgresql-pg-run">
     <h2>[컨테이너] 공식 이미지·이름 있는 볼륨과 컨테이너 실행</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>컨테이너 PostgreSQL은 공식 이미지(postgres:14.24) + 이름 있는 볼륨(pgdata)으로 데이터를 컨테이너 밖에 묶어 둬야 컨테이너를 지워도 DB가 살아남음.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 이미지에서 볼륨 보존 컨테이너까지</p><div class="dg-flow"><div class="dg-node"><h4>① 이미지</h4><p class="sub">postgres:14.24 · df -m</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 볼륨</h4><p class="sub">docker volume create pgdata</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ docker run</h4><p class="sub">-e POSTGRES_PASSWORD · -p 5432:5432</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ Compose 이전</h4><p class="sub">volumes: external: true</p></div></div></div>
 
     <div class="table-wrap"><table>
@@ -236,6 +258,7 @@ volumes:
 <div class="sn-part" id="s-postgresql-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">접속·인증·설정</p></div>
 <section class="sec" id="s-postgresql-px-psql">
     <h2>psql 접속·관리자 계정·메타 명령</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>로컬에서 psql -U postgres가 막히는 건 OS 계정(root)과 DB 계정(postgres) 이름이 달라서(peer 인증) — root에선 runuser -l postgres -c 'psql'이 가장 깔끔.</div>
 <span id="s-postgresql-pg-account"></span><h3 id="s-postgresql-px-psql-h1">psql 접속과 관리자 계정 (peer 인증)</h3>
 
     <div class="dg"><p class="dg-title">한눈에 보기 — 직접 접속은 실패, 사용자 전환이 답</p><div class="dg-flow">
@@ -392,6 +415,37 @@ psql -U postgres
   </section>
 <section class="sec" id="s-postgresql-px-hba">
     <h2>접속 인증 — pg_hba.conf와 인증 방식 전환</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>pg_hba.conf는 DB 정문 경비원 규칙표(위에서부터 첫 일치 적용) — 처음엔 비밀번호가 없으니 local만 잠깐 trust로 열어 비밀번호를 정하고 즉시 md5로 잠가야 함.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="pg_hba.conf 인증 전환 순서 trust에서 md5로">
+  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">처음 비밀번호가 없을 때: local peer → 임시 trust → 비번 설정 → md5 복귀</text>
+  <rect x="24" y="60" width="155" height="122" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="101.5" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">1. 초기 (peer)</text>
+  <text x="101.5" y="110" text-anchor="middle" font-size="10.5" fill="var(--muted)">OS명 ≠ DB명이면</text>
+  <text x="101.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">접속 실패</text>
+  <text x="101.5" y="152" text-anchor="middle" font-size="10" fill="var(--muted)">비번도 아직 없음</text>
+  <line x1="179" y1="121" x2="203" y2="121" stroke="var(--accent)" stroke-width="2"/>
+  <polygon points="203,121 195,116 195,126" fill="var(--accent)"/>
+  <rect x="206" y="60" width="160" height="122" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="286" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">2. 임시 trust</text>
+  <text x="286" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">113행 local만 trust</text>
+  <text x="286" y="128" text-anchor="middle" font-size="10.5" fill="var(--muted)">restart 후 무인증 진입</text>
+  <text x="286" y="152" text-anchor="middle" font-size="10" fill="var(--accent)">방치하면 보안 사고!</text>
+  <line x1="366" y1="121" x2="390" y2="121" stroke="var(--accent)" stroke-width="2"/>
+  <polygon points="390,121 382,116 382,126" fill="var(--accent)"/>
+  <rect x="393" y="60" width="160" height="122" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
+  <text x="473" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">3. 비번 설정</text>
+  <text x="473" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">ALTER USER postgres</text>
+  <text x="473" y="128" text-anchor="middle" font-size="10.5" fill="var(--fg)">WITH PASSWORD ...</text>
+  <text x="473" y="152" text-anchor="middle" font-size="10" fill="var(--muted)">ALTER ROLE 확인</text>
+  <line x1="553" y1="121" x2="577" y2="121" stroke="var(--accent)" stroke-width="2"/>
+  <polygon points="577,121 569,116 569,126" fill="var(--accent)"/>
+  <rect x="580" y="60" width="156" height="122" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="658" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">4. md5 복귀</text>
+  <text x="658" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">local · host 모두</text>
+  <text x="658" y="128" text-anchor="middle" font-size="10.5" fill="var(--fg)">md5/scram-sha-256</text>
+  <text x="658" y="152" text-anchor="middle" font-size="10" fill="var(--muted)">restart 후 비번 접속</text>
+</svg></figure>
 <span id="s-postgresql-pg-hba"></span><h3 id="s-postgresql-px-hba-h1">접속 허용(pg_hba.conf)과 데몬 설정(postgresql.conf) <span class="sn-env">VM</span></h3>
 
     <div class="dg"><p class="dg-title">한눈에 보기 — 두 파일을 모두 고쳐야 외부 접속</p><div class="dg-flow">
@@ -591,6 +645,7 @@ host    all   all   all            scram-sha-256</code></pre><button class="copy
   </section>
 <section class="sec" id="s-postgresql-px-conf">
     <h2>데몬 설정 — postgresql.conf·로그·재시작 검증</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>postgresql.conf는 DB 엔진 설정판 — 외부에서 붙으려면 listen_addresses = '*'가 필수고, pg_hba.conf 문까지 열려야 비로소 원격 접속이 됨.</div>
 <h3 id="s-postgresql-px-conf-h1">데몬 설정 (postgresql.conf) <span class="sn-env">VM</span></h3>
 <div class="code"><pre><code><span class="c"># [호스트 리눅스 · /var/lib/pgsql/data/postgresql.conf 파일 안 · root]</span>
 <span class="c"># 60번 줄: 모든 곳에서 접속 허용 — 기본 'localhost'면 외부 접속 불가</span>
@@ -710,6 +765,7 @@ log_rotation_size = 10MB
   </section>
 <section class="sec" id="s-postgresql-pg-encoding">
     <h2>인코딩 확인과 설정 시점</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>PostgreSQL의 기본 UTF8은 처음부터 4바이트(이모지 포함)라 MySQL처럼 utf8mb4를 따로 안 챙겨도 되지만, 인코딩은 DB 만들 때 정해지므로 중간에 바꾸기 어려움.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 서버·클라이언트 인코딩을 먼저 확인</p><div class="dg-flow"><div class="dg-node"><h4>① show</h4><p class="sub">server · client</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② UTF8 확인</h4><p class="sub">둘 다 UTF8</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ DB별 조회</h4><p class="sub">pg_database</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 생성 전 지정</h4><p class="sub">create database 때</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ mb4 비교</h4><p class="sub">기본 UTF-8 = 4바이트</p></div></div><p class="dg-foot">인코딩은 DB 를 만들 때 정해지므로, 만들기 전에 확인하고 다른 문자셋이 필요하면 그때 지정</p></div>
 
     <h3 id="s-postgresql-pg-encoding-h1">확인 명령</h3>
@@ -759,6 +815,7 @@ select pg_encoding_to_char(encoding) from pg_database where datname='mg';</code>
 <div class="sn-part" id="s-postgresql-part3"><p class="sn-part-no">3부</p><p class="sn-part-t">사용자·권한·스키마</p></div>
 <section class="sec" id="s-postgresql-px-user">
     <h2>사용자·DB·소유자</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>PostgreSQL은 역할(role)을 먼저 만들고 create database ... owner로 집주인을 정함 — 접속할 때 사용자명과 DB명이 다르면 반드시 -d DB명을 붙여야 함.</div>
 <span id="s-postgresql-pg-roles"></span><h3 id="s-postgresql-px-user-h1">사용자·DB·소유자·권한 <span class="sn-env">VM</span></h3>
 
     <div class="dg"><p class="dg-title">한눈에 보기 — 사용자 → DB → 소유자 매칭 → 권한 → 접속 확인</p><div class="dg-flow">
@@ -849,6 +906,7 @@ grant all privileges on database mg to mg;</code></pre><button class="copy" type
   </section>
 <section class="sec" id="s-postgresql-px-grant">
     <h2>권한 부여와 회수 — GRANT·REVOKE·접속 전환</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>GRANT는 to 사용자, 회수 REVOKE는 from 사용자 — DB 권한만 뺏어도 PUBLIC에 CONNECT가 남아 있어 접속을 완전히 막으려면 PUBLIC에서도 회수해야 함.</div>
 <h3 id="s-postgresql-px-grant-h1">권한 부여 (grant) <span class="sn-env">VM</span></h3>
 <div class="code"><pre><code><span class="c">-- [호스트 리눅스 · psql 프롬프트 · postgres]</span>
 <span class="c">-- DB 단위로 모든 권한을 사용자에게 부여 — 성공하면 GRANT</span>
@@ -962,6 +1020,25 @@ select * from mg_schema.travel_payment;
   </section>
 <section class="sec" id="s-postgresql-px-schema">
     <h2>스키마와 search_path</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>MySQL이 DB>테이블 2단이라면 PostgreSQL은 DB>스키마>테이블 3단 구조 — 전용 스키마를 만들었으면 search_path 맨 앞에 넣어 줘야 public으로 안 샙니다.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="MySQL 2단 vs PostgreSQL 3단 스키마 구조와 search_path">
+  <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">MySQL(2단) vs PostgreSQL(3단: DB → Schema → Table) &amp; search_path</text>
+  <rect x="28" y="56" width="260" height="132" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="158" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">MySQL (2단)</text>
+  <text x="158" y="110" text-anchor="middle" font-size="11" fill="var(--fg)">Database (예: mall)</text>
+  <text x="158" y="132" text-anchor="middle" font-size="11" fill="var(--muted)">↓ 바로 아래</text>
+  <text x="158" y="154" text-anchor="middle" font-size="11" fill="var(--fg)">Table (member, orders)</text>
+  <rect x="318" y="56" width="414" height="132" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="525" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">PostgreSQL (3단) + search_path 우선순위</text>
+  <text x="525" y="106" text-anchor="middle" font-size="11" fill="var(--fg)">Database (apink) → Schema 층이 하나 더 있음</text>
+  <rect x="336" y="120" width="180" height="54" rx="8" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="426" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">1순위: sample_schema</text>
+  <text x="426" y="160" text-anchor="middle" font-size="10" fill="var(--muted)">새 테이블이 여기 저장됨</text>
+  <rect x="534" y="120" width="180" height="54" rx="8" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="624" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">2순위: public (기본)</text>
+  <text x="624" y="160" text-anchor="middle" font-size="10" fill="var(--muted)">경로 미설정 시 여기로 빠짐</text>
+</svg></figure>
 <span id="s-postgresql-pg-schema"></span><h3 id="s-postgresql-px-schema-h1">스키마와 public <span class="sn-env">VM</span></h3>
 
     <div class="dg"><p class="dg-title">한눈에 보기 — MySQL보다 한 단계 더</p><div class="dg-flow">
@@ -1137,6 +1214,37 @@ alter user mg set search_path to mg_schema, public;
 <div class="sn-part" id="s-postgresql-part4"><p class="sn-part-no">4부</p><p class="sn-part-t">백업·복구</p></div>
 <section class="sec" id="s-postgresql-pg-backup">
     <h2>백업과 복구 (pg_dump · DROP DATABASE · psql -f)</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>pg_dump로 .sql 보험을 떠 두고, 복구할 땐 DB 재생성·owner 매칭 뒤 psql -U postgres -d 대상DB -f 파일 — 관리자가 -d를 빼면 엉뚱한 postgres DB로 복구됨.</div>
+<figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="pg_dump 백업과 -d 지정 복구 절차">
+  <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--bg2)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="380" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">pg_dump 백업 → DB 재생성·owner → psql -U postgres -d 대상DB -f</text>
+  <rect x="24" y="60" width="156" height="118" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="102" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">1. pg_dump</text>
+  <text x="102" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">-U apink -f sample.sql</text>
+  <text x="102" y="132" text-anchor="middle" font-size="10" fill="var(--muted)">스키마·소유자·행</text>
+  <text x="102" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">SQL 텍스트로 저장</text>
+  <line x1="180" y1="119" x2="204" y2="119" stroke="var(--accent)" stroke-width="2"/>
+  <polygon points="204,119 196,114 196,124" fill="var(--accent)"/>
+  <rect x="207" y="60" width="156" height="118" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="285" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">2. DROP DB</text>
+  <text x="285" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">다른 세션 끊고 삭제</text>
+  <text x="285" y="132" text-anchor="middle" font-size="10" fill="var(--muted)">또는 WITH (FORCE)</text>
+  <text x="285" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">DBeaver 연결 종료</text>
+  <line x1="363" y1="119" x2="387" y2="119" stroke="var(--accent)" stroke-width="2"/>
+  <polygon points="387,119 379,114 379,124" fill="var(--accent)"/>
+  <rect x="390" y="60" width="160" height="118" rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
+  <text x="470" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">3. DB 재생성</text>
+  <text x="470" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">create database apink;</text>
+  <text x="470" y="132" text-anchor="middle" font-size="10" fill="var(--fg)">alter ... owner to apink;</text>
+  <text x="470" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">owner 없으면 생성 불가</text>
+  <line x1="550" y1="119" x2="574" y2="119" stroke="var(--accent)" stroke-width="2"/>
+  <polygon points="574,119 566,114 566,124" fill="var(--accent)"/>
+  <rect x="577" y="60" width="159" height="118" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="656.5" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">4. 복구 실행</text>
+  <text x="656.5" y="110" text-anchor="middle" font-size="10.5" fill="var(--fg)">psql -U postgres</text>
+  <text x="656.5" y="128" text-anchor="middle" font-size="10.5" fill="var(--accent)">-d apink -f sample.sql</text>
+  <text x="656.5" y="150" text-anchor="middle" font-size="10" fill="var(--muted)">-d 빠뜨리면 postgres로!</text>
+</svg></figure>
     <div class="dg"><p class="dg-title">한눈에 보기 — 백업 → DB 삭제 → 재생성·소유자 → 복구</p><div class="dg-flow">
       <div class="dg-node key"><h4>① pg_dump</h4><p class="sub">sample.sql</p></div><div class="dg-arrow"></div>
       <div class="dg-node"><h4>② drop database</h4><p class="sub">세션 끊은 뒤 삭제</p></div><div class="dg-arrow"></div>
@@ -1252,6 +1360,7 @@ drop schema sample_schema cascade;</code></pre><button class="copy" type="button
 <div class="sn-part" id="s-postgresql-part5"><p class="sn-part-no">5부</p><p class="sn-part-t">원격 접속·데이터 적재·조회</p></div>
 <section class="sec" id="s-postgresql-px-dbeaver">
     <h2>DBeaver 원격 접속과 테이블 적재</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>DBeaver에서 PostgreSQL을 붙일 땐 서버 IP·5432·DB명·계정 4가지를 넣고, 접속 후엔 우선 스키마가 전용 스키마(mg_schema 등)인지·금액 열이 정수(int4)인지 확인.</div>
 <span id="s-postgresql-pg-dbeaver"></span><h3 id="s-postgresql-px-dbeaver-h1">DBeaver 원격 접속 <span class="sn-env">VM</span></h3>
 
     <div class="dg"><p class="dg-title">한눈에 보기 — 연결 생성 → 드라이버 → 접속 항목 → 연결 확인</p><div class="dg-flow">
@@ -1341,6 +1450,7 @@ drop schema sample_schema cascade;</code></pre><button class="copy" type="button
   </section>
 <section class="sec" id="s-postgresql-pg-select-syntax">
     <h2>PostgreSQL SELECT 문법 — MySQL과 다른 지점</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>WHERE·GROUP BY는 MySQL과 같지만 PostgreSQL은 LIKE가 대소문자를 구분해서 ilike를 쓰고, LIMIT 개수 OFFSET 건너뛰기엔 쉼표(,)를 절대 쓰지 않음.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 같은 표를 다른 문법으로 조회</p><div class="dg-flow"><div class="dg-node"><h4>① like·ilike</h4><p class="sub">대소문자</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② limit offset</h4><p class="sub">쉼표 없음</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ concat</h4><p class="sub">컬럼 합치기</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ concat_ws</h4><p class="sub">구분자 삽입</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ replace</h4><p class="sub">변경·삭제</p></div></div><p class="dg-foot">where·and·or·group by·order by 는 MySQL 과 거의 같고, 문자열 비교·행 제한·문자열 함수에서 차이가 갈림</p></div>
 
     <h3 id="s-postgresql-pg-select-syntax-h1">공통점과 실습 위치</h3>
