@@ -1377,7 +1377,7 @@ var RECIPE = [
   ['복구', 'apink', '호스트 리눅스', 'psql -U apink -f sample.sql\n# 확인\npsql -U apink -c "\\dt"', '덤프를 밀어 넣었으니 확인한다 — 관리자로 복구할 때와 다르다', '사용자명=DB명이면 -d를 생략한다 — 다른 DB로 복구되면 엉뚱한 곳에 테이블이 생긴다', 's-postgresql-pg-backup'],
   ['관리자로 복구할 때', 'root', '호스트 리눅스', 'psql -U postgres -d apink -f sample.sql', '복구 방식을 둘 다 봤으니 컨테이너로 PostgreSQL을 띄운다', '-d를 빼면 postgres DB로 복구된다. 복구 후 \\dt 로 테이블·소유자 확인', 's-postgresql-pg-backup'],
   ['공식 이미지·이름 있는 볼륨', 'root', '/var/lib/postgresql/data', 'df -m                                    # 디스크 여유 확인\ndocker pull postgres:14.24               # 공식 이미지 (약 624MB)\ndocker volume create pgdata              # 이름 있는 볼륨 — 컨테이너를 지워도 데이터 유지\ndocker run --name rds_psql -e POSTGRES_PASSWORD=a1234 \\\n  -v pgdata:/var/lib/postgresql/data -p 5432:5432 -d postgres:14.24   # 볼륨·포트 연결\ndocker ps   # PORTS가 0.0.0.0:5432->5432/tcp', '컨테이너로도 띄웠으니 MySQL과 다른 문법 차이를 정리한다', '볼륨 없이 올리면 컨테이너를 지울 때 데이터가 소멸한다. 이미지는 데비안 기반이라 vi·설치 도구가 없다', 's-postgresql-pg-run'],
-  ['ILIKE·LIMIT OFFSET·CONCAT', 'mg', 'DBeaver SQL 스크립트 편집기', 'select * from travel_payment where id like \'User_467%\';    -- 안 찾아짐\nselect * from travel_payment where id ilike \'User_467%\';   -- 찾아짐 (대소문자 무시)\nselect * from travel_payment limit 10 offset 10;           -- 11번째부터 10개 (쉼표 없음)\nselect concat(custormer, id) as nm from travel_payment;    -- 두 컬럼을 합침', '여기까지가 PostgreSQL을 설치해 지키고 옮기는 한 바퀴', 'PostgreSQL의 like는 대소문자를 구분한다 — ilike는 MySQL·MariaDB에 없다. limit 0,10 콤마형은 PostgreSQL·Spark SQL 모두 문법 오류', 's-postgresql-pg-select-syntax']
+  ['ILIKE·LIMIT OFFSET·CONCAT', 'mg', 'DBeaver SQL 스크립트 편집기', 'select * from travel_payment where id like \'User_467%\';    -- 안 찾아짐\nselect * from travel_payment where id ilike \'User_467%\';   -- 찾아짐 (대소문자 무시)\nselect * from travel_payment limit 10 offset 10;           -- 11번째부터 10개 (쉼표 없음)\nselect concat(customer, id) as nm from travel_payment;    -- 두 컬럼을 합침', '여기까지가 PostgreSQL을 설치해 지키고 옮기는 한 바퀴', 'PostgreSQL의 like는 대소문자를 구분한다 — ilike는 MySQL·MariaDB에 없다. limit 0,10 콤마형은 PostgreSQL·Spark SQL 모두 문법 오류', 's-postgresql-pg-select-syntax']
  ]}
 ]},
 {key:'vectordb', goals:[
@@ -1568,7 +1568,7 @@ var RECIPE = [
   var rail = $('rail'), reader = $('reader'), out = $('out'), app = $('app'), crumb = $('crumb');
   var cur = null, curRcp = null, secEls = [], curSec = -1;
   /* index.html과 같은 커밋에서 갱신 — tpl/·search-index.json 캐시 무효화용 */
-  var V = 'v6-20261209-22';
+  var V = 'v6-20261209-23';
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- 테마 ---------- */

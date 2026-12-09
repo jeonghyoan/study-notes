@@ -1966,7 +1966,7 @@ alter user mg set search_path to mg_schema, public;
     <thead><tr><th>번호</th><th>의미</th><th>변경 컬럼명</th></tr></thead><tbody>
     <tr><td class="nowrap">1</td><td>결제번호</td><td><code>pycode</code></td></tr>
     <tr><td class="nowrap">2</td><td>결제일시</td><td><code>date</code></td></tr>
-    <tr><td class="nowrap">3</td><td>고객명</td><td><code>custormer</code> (강의 데이터 컬럼명 그대로)</td></tr>
+    <tr><td class="nowrap">3</td><td>고객명</td><td><code>customer</code></td></tr>
     <tr><td class="nowrap">4</td><td>고객 ID</td><td><code>id</code></td></tr>
     <tr><td class="nowrap">5</td><td>상품명</td><td><code>product</code></td></tr>
     <tr><td class="nowrap">6</td><td>상품 유형</td><td><code>product_type</code></td></tr>
@@ -2045,8 +2045,8 @@ select * from travel_payment limit 20 offset 10;   <span class="c">-- 11번째�
     <h3>CONCAT — 컬럼 합치기</h3>
     <div class="code"><pre><code><span class="c">-- [윈도우 · DBeaver SQL 스크립트 편집기 · mg]</span>
 <span class="c">-- 두 컬럼 값을 합쳐 한 컬럼으로 출력. as 는 결과 컬럼 별칭</span>
-select concat(custormer, id) from travel_payment;
-select concat(custormer, id) as nm from travel_payment;
+select concat(customer, id) from travel_payment;
+select concat(customer, id) as nm from travel_payment;
 <span class="c">-- concat 안에는 문자열도 넣을 수 있음 — 아이디와 @도메인을 나눠 둔 경우</span>
 select concat(id, '@example.com') from travel_payment;</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
     <div class="table-wrap"><table>
@@ -2072,7 +2072,7 @@ select concat('-', pycode) from travel_payment;</code></pre><button class="copy"
     <h3>CONCAT_WS — 값 사이에 구분자</h3>
     <div class="code"><pre><code><span class="c">-- [윈도우 · DBeaver SQL 스크립트 편집기 · mg]</span>
 <span class="c">-- 첫 인자가 구분자 — 값과 값 사이에 들어감 (앞에 붙는 concat('-', ...) 과 결과가 완전히 다름)</span>
-select concat_ws('-', custormer, id) as nm from travel_payment;</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+select concat_ws('-', customer, id) as nm from travel_payment;</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
     <div class="table-wrap"><table>
     <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
     <tr><td class="nowrap">정상 결과</td><td>고객명과 id 사이에 <code>-</code> 가 들어가 출력</td><td>값이 3개면 구분자가 2번 들어감</td></tr>
@@ -2174,13 +2174,13 @@ select replace(pycode, '-', '/') from travel_payment;   <span class="c">-- 하�
 <tr class="group"><th colspan="2" scope="colgroup">DBeaver 적재·컬럼명 (18장)</th></tr>
           <tr><td>새 연결 → PostgreSQL → Host <code>192.168.222.5</code> · Port <code>5432</code> · Database <code>mg</code> · <code>mg</code>/<code>a1234</code> → Test Connection</td><td>공식 포트라 변경 불필요. 연결 후 DB 더블클릭해 <b>우선 스키마</b>가 public 이 아닌지 확인</td></tr>
           <tr><td>스키마 우클릭 → 데이터 가져오기 → CSV(utf-8) → 테이블 매핑</td><td><code>travel_payment</code> 적재 — 인코딩이 utf-8 이 아니면 한글 값이 깨짐</td></tr>
-          <tr><td>컬럼명 11개</td><td><code>pycode</code>·<code>date</code>·<code>custormer</code>(오타 유지)·<code>id</code>·<code>product</code>·<code>product_type</code>·<code>travel</code>·<code>money</code>(<code>int4</code>)·<code>paytype</code>·<code>cardcorp</code>·<code>paystate</code>, 나머지 <code>varchar(50)</code></td></tr>
+          <tr><td>컬럼명 11개</td><td><code>pycode</code>·<code>date</code>·<code>customer</code>(오타 유지)·<code>id</code>·<code>product</code>·<code>product_type</code>·<code>travel</code>·<code>money</code>(<code>int4</code>)·<code>paytype</code>·<code>cardcorp</code>·<code>paystate</code>, 나머지 <code>varchar(50)</code></td></tr>
           <tr><td>권한 탭 <code>Execute</code></td><td>함수·프로시저 실행 권한 — 테이블 조회는 <code>SELECT</code> 권한</td></tr>
 <tr class="group"><th colspan="2" scope="colgroup">SELECT 문법 차이 (19장)</th></tr>
           <tr><td><code>where id like 'user_467%'</code> / <code>like 'User_467%'</code> / <code>ilike 'User_467%'</code></td><td>PostgreSQL <code>like</code> 는 대소문자 구분 → <code>ilike</code>. <code>ilike</code> 는 MySQL·MariaDB 에 없음</td></tr>
           <tr><td><code>limit 10 offset 10</code> / <code>limit 20 offset 10</code></td><td><code>limit 개수 offset 건너뛸 행 수</code> — MySQL 식 <code>limit 0,10</code> 은 문법 오류(Spark SQL 도 동일)</td></tr>
-          <tr><td><code>concat(custormer, id) as nm</code> / <code>concat('-', pycode)</code></td><td>값을 붙여 출력, 문자열 인자도 가능. 전화번호 하이픈은 SMS 발송 실패 원인 → <code>replace</code> 로 제거</td></tr>
-          <tr><td><code>concat_ws('-', custormer, id) as nm</code></td><td>첫 인자가 구분자로 값 <b>사이</b>에 들어감, NULL 인자는 무시 — <code>concat('-', …)</code> 와 결과가 다름</td></tr>
+          <tr><td><code>concat(customer, id) as nm</code> / <code>concat('-', pycode)</code></td><td>값을 붙여 출력, 문자열 인자도 가능. 전화번호 하이픈은 SMS 발송 실패 원인 → <code>replace</code> 로 제거</td></tr>
+          <tr><td><code>concat_ws('-', customer, id) as nm</code></td><td>첫 인자가 구분자로 값 <b>사이</b>에 들어감, NULL 인자는 무시 — <code>concat('-', …)</code> 와 결과가 다름</td></tr>
           <tr><td><code>replace(pycode, '-', '')</code> / <code>replace(pycode, '-', '/')</code></td><td>세 번째 인자가 <code>''</code> 이면 삭제, 다른 문자면 치환. 주석은 <code>--</code>(MySQL <code>#</code>)</td></tr>
 <tr class="group"><th colspan="2" scope="colgroup">REVOKE·접속 전환 (15장)</th></tr>
           <tr><td><code>revoke all privileges on database mg from mg;</code> / <code>grant all privileges on database mg to mg;</code></td><td>REVOKE 는 <code>from</code> — 회수 후 <code>\l</code> 로 확인. DB 소유만으로 안쪽 객체가 자기 것이 되지는 않음</td></tr>

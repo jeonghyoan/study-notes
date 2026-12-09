@@ -16,7 +16,7 @@
 <h3 id="s-python-py0-run-h1">실습 환경</h3>
 <div class="table-wrap"><table>
 <thead><tr><th>항목</th><th>내용</th><th>메모</th></tr></thead><tbody>
-<tr><td class="nowrap">리눅스 서버</td><td>호스트명 <code>spark-master</code>, 계정 <code>aidata</code> (프롬프트 <code>[aidata@spark-master python]$</code>)</td><td>실습 폴더 <code>/home/aidata/python</code></td></tr><tr><td class="nowrap">편집기</td><td>nano 5.6.1</td><td>실습 파일 <code>py1.py</code> ~ <code>py5.py</code>, <code>lamda.py</code></td></tr><tr><td class="nowrap">서버 파이썬</td><td>파이썬 3 하나만 설치</td><td>기본 파이썬 — 스파크 파이썬(pyspark)이 아님</td></tr><tr><td class="nowrap">윈도우 PC</td><td>Node.js v22.23.4(LTS), Python 3.14.10(<code>python-3.14.10-amd64.exe</code>), VS Code, Claude Code 확장</td><td>작업 폴더 <code>D:\py</code> — 설치·설정은 <a href="#" class="xref" data-go="s-python-py0-env">5장</a></td></tr><tr><td class="nowrap">접속 대상 서버</td><td><code>192.168.222.2</code>, 계정 <code>apink</code> (실습용 계정)</td><td>VS Code Remote SSH·PowerShell ssh로 접속 (<a href="#" class="xref" data-go="s-python-py0-env">5장</a>)</td></tr>
+<tr><td class="nowrap">리눅스 서버</td><td>호스트명 <code>spark-master</code>, 계정 <code>aidata</code> (프롬프트 <code>[aidata@spark-master python]$</code>)</td><td>실습 폴더 <code>/home/aidata/python</code></td></tr><tr><td class="nowrap">편집기</td><td>nano 5.6.1</td><td>실습 파일 <code>py1.py</code> ~ <code>py5.py</code>, <code>lambda.py</code></td></tr><tr><td class="nowrap">서버 파이썬</td><td>파이썬 3 하나만 설치</td><td>기본 파이썬 — 스파크 파이썬(pyspark)이 아님</td></tr><tr><td class="nowrap">윈도우 PC</td><td>Node.js v22.23.4(LTS), Python 3.14.10(<code>python-3.14.10-amd64.exe</code>), VS Code, Claude Code 확장</td><td>작업 폴더 <code>D:\py</code> — 설치·설정은 <a href="#" class="xref" data-go="s-python-py0-env">5장</a></td></tr><tr><td class="nowrap">접속 대상 서버</td><td><code>192.168.222.2</code>, 계정 <code>apink</code> (실습용 계정)</td><td>VS Code Remote SSH·PowerShell ssh로 접속 (<a href="#" class="xref" data-go="s-python-py0-env">5장</a>)</td></tr>
 </tbody></table></div>
 <h3 id="s-python-py0-run-h2">파일 만들고 실행하기</h3>
 <div class="code"><pre><code><span class="c"># [spark-master · aidata · /home/aidata/python]</span>
@@ -95,18 +95,18 @@ def add(a,b) :
 <span class="c">#sum = add(3,4)</span>
 <span class="c">#print(sum)</span>
 add(10,40)               <span class="c"># return 없는 함수는 변수에 받지 않고 호출만 함 → 50</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-<h3 id="s-python-py0-func-h3">lambda (익명 함수) — lamda.py</h3>
-<div class="code"><pre><code><span class="c"># [spark-master · aidata · /home/aidata/python · lamda.py]</span>
+<h3 id="s-python-py0-func-h3">lambda (익명 함수) — lambda.py</h3>
+<div class="code"><pre><code><span class="c"># [spark-master · aidata · /home/aidata/python · lambda.py]</span>
 <span class="c">#!/usr/bin/env python</span>
-<span class="c">#Lamda 방식</span>
+<span class="c">#Lambda 방식</span>
 <span class="c"># lambda 도 함수 — 익명 함수(Anonymous function), lambda 는 익명 함수에 포함됨</span>
 <span class="c"># 함수 선언은 def, 한 줄짜리 함수는 lambda — 앞의 def add 를 한 줄로 줄인 형태</span>
 <span class="c"># AWS Lambda 는 서버리스 실행 서비스 이름이라 이 문법과 별개 (Lambda 함수 코드는 보통 def lambda_handler(event, context): 처럼 def 로 쓴 핸들러)</span>
 
 test = lambda a,b:a*b    <span class="c"># test = 익명 함수에 붙인 이름(함수명) · lambda = 람다 시작 키워드 · a,b = 매개변수(c 까지 쓰면 값을 3개 던져야 함)</span>
                          <span class="c"># 콜론(:) 뒤 = 수식 계산, 결과가 자동으로 return (따로 return 안 씀)</span>
-print(test(5,2))         <span class="c"># 호출 → 10  (실행 : chmod 700 lamda.py → ./lamda.py)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
-<div class="code"><pre><code><span class="c"># [spark-master · aidata · /home/aidata/python · lamda.py]</span>
+print(test(5,2))         <span class="c"># 호출 → 10  (실행 : chmod 700 lambda.py → ./lambda.py)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+<div class="code"><pre><code><span class="c"># [spark-master · aidata · /home/aidata/python · lambda.py]</span>
 test = lambda a,b:a*b
 sum = test(5,2)          <span class="c"># 반환값을 sum 이 받음 (return 을 배웠다면 변수에 받아도 됨)</span>
 print (sum)              <span class="c"># print 안에 바로 넣든 변수에 받아 찍든 어디서 찍어야 한다는 법칙은 없음</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>

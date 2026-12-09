@@ -1419,7 +1419,7 @@ drop schema sample_schema cascade;</code></pre><button class="copy" type="button
     <thead><tr><th>번호</th><th>의미</th><th>변경 컬럼명</th></tr></thead><tbody>
     <tr><td class="nowrap">1</td><td>결제번호</td><td><code>pycode</code></td></tr>
     <tr><td class="nowrap">2</td><td>결제일시</td><td><code>date</code></td></tr>
-    <tr><td class="nowrap">3</td><td>고객명</td><td><code>custormer</code> (강의 데이터 컬럼명 그대로)</td></tr>
+    <tr><td class="nowrap">3</td><td>고객명</td><td><code>customer</code></td></tr>
     <tr><td class="nowrap">4</td><td>고객 ID</td><td><code>id</code></td></tr>
     <tr><td class="nowrap">5</td><td>상품명</td><td><code>product</code></td></tr>
     <tr><td class="nowrap">6</td><td>상품 유형</td><td><code>product_type</code></td></tr>
@@ -1498,8 +1498,8 @@ select * from travel_payment limit 20 offset 10;   <span class="c">-- 11번째�
     <h3 id="s-postgresql-pg-select-syntax-h4">CONCAT — 컬럼 합치기</h3>
     <div class="code"><pre><code><span class="c">-- [윈도우 · DBeaver SQL 스크립트 편집기 · mg]</span>
 <span class="c">-- 두 컬럼 값을 합쳐 한 컬럼으로 출력. as 는 결과 컬럼 별칭</span>
-select concat(custormer, id) from travel_payment;
-select concat(custormer, id) as nm from travel_payment;
+select concat(customer, id) from travel_payment;
+select concat(customer, id) as nm from travel_payment;
 <span class="c">-- concat 안에는 문자열도 넣을 수 있음 — 아이디와 @도메인을 나눠 둔 경우</span>
 select concat(id, '@example.com') from travel_payment;</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
     <div class="table-wrap"><table>
@@ -1525,7 +1525,7 @@ select concat('-', pycode) from travel_payment;</code></pre><button class="copy"
     <h3 id="s-postgresql-pg-select-syntax-h6">CONCAT_WS — 값 사이에 구분자</h3>
     <div class="code"><pre><code><span class="c">-- [윈도우 · DBeaver SQL 스크립트 편집기 · mg]</span>
 <span class="c">-- 첫 인자가 구분자 — 값과 값 사이에 들어감 (앞에 붙는 concat('-', ...) 과 결과가 완전히 다름)</span>
-select concat_ws('-', custormer, id) as nm from travel_payment;</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+select concat_ws('-', customer, id) as nm from travel_payment;</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
     <div class="table-wrap"><table>
     <thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody>
     <tr><td class="nowrap">정상 결과</td><td>고객명과 id 사이에 <code>-</code> 가 들어가 출력</td><td>값이 3개면 구분자가 2번 들어감</td></tr>
