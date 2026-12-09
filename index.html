@@ -1567,8 +1567,7 @@ var RECIPE = [
   var $ = function (id) { return document.getElementById(id); };
   var rail = $('rail'), reader = $('reader'), out = $('out'), app = $('app'), crumb = $('crumb');
   var cur = null, curRcp = null, secEls = [], curSec = -1;
-  /* index.html과 같은 커밋에서 갱신 — tpl/·search-index.json 캐시 무효화용 */
-  var V = 'v6-20261209-23';
+  /* 버전 파라미터 없이 항상 서버에 최신인지 재검증(no-cache) — 주소는 고정 */
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- 테마 ---------- */
@@ -1796,7 +1795,7 @@ var RECIPE = [
   function loadTpl(key) {
     if (TPL[key]) return Promise.resolve(TPL[key]);
     if (TPLP[key]) return TPLP[key];
-    var p = fetch('tpl/' + key + '.html?v=' + V).then(function (r) {
+    var p = fetch('tpl/' + key + '.html', { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error(key + ' HTTP ' + r.status);
       return r.text();
     }).then(function (html) {
@@ -2049,7 +2048,7 @@ var RECIPE = [
   function loadIndex() {
     if (INDEX) return Promise.resolve(INDEX);
     if (IDXP) return IDXP;
-    IDXP = fetch('search-index.json?v=' + V).then(function (r) {
+    IDXP = fetch('search-index.json', { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error('search-index HTTP ' + r.status);
       return r.json();
     }).then(function (rows) {
