@@ -42,7 +42,8 @@ def build_for(key):
     raw = open(os.path.join(TPL, key + '.html'), encoding='utf-8').read()
     root = LH.fragment_fromstring(raw, create_parent='div')
     rows = []
-    for si, (sid, stitle, partno) in enumerate(SECS[key]):
+    for si, secdef in enumerate(SECS[key]):
+        sid, stitle = secdef[0], secdef[1]
         sec = root.get_element_by_id(sid, None)
         if sec is None:
             cand = [e for e in root.iter() if isinstance(e.tag, str) and e.get('id') == sid]
@@ -96,7 +97,8 @@ if os.path.exists(OUT):
         key = e['subj']
         n = None
         sectitle = ''
-        for i, (sid, stitle, partno) in enumerate(SECS.get(key, [])):
+        for i, secdef in enumerate(SECS.get(key, [])):
+            sid, stitle = secdef[0], secdef[1]
             if sid == e.get('secId'):
                 n = i + 1
                 sectitle = stitle
