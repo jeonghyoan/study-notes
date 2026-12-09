@@ -1671,7 +1671,22 @@ var RECIPE = [
       });
       h += '</ul>';
     }
+    var cs = byKey.cheat, cni = cs && ni.cheat;
+    if (cs && (!NW.only || cni)) {
+      var cOpen = !ST.g['__cheat'];
+      h += '<button type="button" class="sn-gh" data-tg="g:__cheat" aria-expanded="' + cOpen + '"><span class="sn-chev"></span>치트시트</button>';
+      if (cOpen) {
+        h += '<ul class="sn-secs" id="sn-cheat-secs">';
+        cs.secs.forEach(function (x, i) {
+          var isN = cni && cni.secs[x[0]];
+          if (NW.only && !isN) return;
+          h += '<li><a href="#" data-go="' + x[0] + '"><i>' + (i + 1) + '</i><span>' + esc(x[1]) + (isN ? ' <em class="sn-nw">NEW</em>' : '') + '</span></a></li>';
+        });
+        h += '</ul>';
+      }
+    }
     GROUPS.forEach(function (g) {
+      if (g === '명령어 모음') return;
       var subs = SUBJ.filter(function (s) { return s.group === g && (!NW.only || ni[s.key]); });
       if (NW.only && !subs.length) return;
       var gopen = !ST.g[g];
@@ -1758,7 +1773,7 @@ var RECIPE = [
   }
   function railLevel(lv) {
     ST = { g: {}, s: {}, p: {} };
-    if (lv === 'g') GROUPS.forEach(function (g) { ST.g[g] = true; });
+    if (lv === 'g') { GROUPS.forEach(function (g) { ST.g[g] = true; }); ST.g['__rcp'] = true; ST.g['__cheat'] = true; }
     else if (lv === 's') SUBJ.forEach(function (s) { ST.s[s.key] = false; });
     else SUBJ.forEach(function (s) { ST.s[s.key] = true; });
     saveST(); redraw();
@@ -1978,6 +1993,10 @@ var RECIPE = [
       var csb = rail.querySelector('.sn-subj.on'), csl = csb ? csb.closest('li') : null;
       var curId = secEls[idx] && secEls[idx].id;
       if (csl) csl.querySelectorAll('.sn-secs a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-go') === curId); });
+      else if (cur && cur.key === 'cheat') {
+        var chl = document.getElementById('sn-cheat-secs');
+        if (chl) chl.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-go') === curId); });
+      }
       rail.querySelectorAll('.sn-pw').forEach(function (li) { var b = li.querySelector('.sn-rp'); if (b) b.classList.toggle('has-on', !!li.querySelector('a.on')); });
       var on = rail.querySelector('.sn-secs a.on'); if (on && on.offsetParent && !document.body.classList.contains('rail-open')) {
         var r = on.getBoundingClientRect(), rr = rail.getBoundingClientRect();
