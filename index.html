@@ -1661,22 +1661,15 @@ var RECIPE = [
     var h = '<div class="sn-rtools" role="group" aria-label="목차 펼침 단계"><button type="button" data-rt="g">분야</button><button type="button" data-rt="s">과목</button></div>';
     if (tot || NW.only) h += '<label class="sn-only"><input type="checkbox" id="onlyNew"' + (NW.only ? ' checked' : '') + '> NEW만 보기 <b>' + tot + '</b></label>';
     var rOpen = !ST.g['__rcp'];
-    h += '<button type="button" class="sn-gh" data-tg="g:__rcp" aria-expanded="' + rOpen + '"><span class="sn-chev"></span>실전 암기 레시피</button>';
+    h += '<button type="button" class="sn-gh" data-tg="g:__rcp" aria-expanded="' + rOpen + '"><span class="sn-chev"></span>암기 레시피</button>';
     if (rOpen) {
-      var rAllOn = curRcp === '';
-      var rSubOpen = !!ST.s['__rcp'];
-      h += '<ul><li><div class="sn-sr"><button type="button" class="sn-chev" data-tg="s:__rcp" aria-expanded="' + rSubOpen + '" aria-label="과목별 레시피 ' + (rSubOpen ? '접기' : '펼치기') + '"></button>' +
-           '<button type="button" class="sn-subj' + (rAllOn ? ' on' : '') + '" data-rcp=""><span class="nm">전체 레시피</span><span>' + rcpTotal() + '단계</span></button></div>';
-      if (rSubOpen) {
-        h += '<ul class="sn-secs">';
-        RECIPE.forEach(function (rs, ri) {
-          var lb = byKey[rs.key] ? byKey[rs.key].label : rs.key;
-          var isOn = curRcp === rs.key;
-          h += '<li><a href="#recipe/' + rs.key + '" data-rcp="' + rs.key + '"' + (isOn ? ' class="on"' : '') + '><i>' + (ri + 1) + '</i><span>' + esc(lb) + ' (' + rcpN(rs) + ')</span></a></li>';
-        });
-        h += '</ul>';
-      }
-      h += '</li></ul>';
+      h += '<ul class="sn-secs">';
+      RECIPE.forEach(function (rs, ri) {
+        var lb = byKey[rs.key] ? byKey[rs.key].label : rs.key;
+        var isOn = curRcp === rs.key;
+        h += '<li><a href="#recipe/' + rs.key + '" data-rcp="' + rs.key + '"' + (isOn ? ' class="on"' : '') + '><i>' + (ri + 1) + '</i><span>' + esc(lb) + ' (' + rcpN(rs) + ')</span></a></li>';
+      });
+      h += '</ul>';
     }
     GROUPS.forEach(function (g) {
       var subs = SUBJ.filter(function (s) { return s.group === g && (!NW.only || ni[s.key]); });
