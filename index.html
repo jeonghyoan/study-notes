@@ -1609,8 +1609,8 @@ var RECIPE = [
   function keepCommentLine(plain) {
     var b = plain.replace(/^(?:#|\/\/|--|REM\b)\s*/, '');
     if (/^(\[\s*)?방법\s*\d+/.test(b)) return true;
-    if (/^\[[^\]]*·[^\]]*\]/.test(b)) return true;
-    if (/^\[[^\]\s][^\]]*\]$/.test(b)) return true;
+    if (/\[[^\]]*·[^\]]*\]/.test(b)) return true;
+    if (/^\[[^\]\s][^\]]*\]/.test(b) && !/^\[(?:mysql|client[^\]]*)\]\s*(?:섹션|은|는)/.test(b)) return true;
     return false;
   }
 
