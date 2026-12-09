@@ -1606,6 +1606,14 @@ var RECIPE = [
   applyCmt(cmtOn);
   cb.addEventListener('click', function () { applyCmt(!cmtOn); try { localStorage.setItem('sn-nocmt', cmtOn ? '0' : '1'); } catch (e) {} });
 
+  function keepCommentLine(plain) {
+    var b = plain.replace(/^(?:#|\/\/|--|REM\b)\s*/, '');
+    if (/^(\[\s*)?방법\s*\d+/.test(b)) return true;
+    if (/^\[[^\]]*·[^\]]*\]/.test(b)) return true;
+    if (/^\[[^\]\s][^\]]*\]$/.test(b)) return true;
+    return false;
+  }
+
   function markComments(el) {
     if (!el) return;
     el.querySelectorAll('pre code').forEach(function (code) {
@@ -1616,6 +1624,7 @@ var RECIPE = [
         var eol = idx < lines.length - 1 ? '\n' : '';
         var plain = ln.replace(/<[^>]+>/g, '').trim();
         if (/^(#(?!!)|\/\/|REM\b|--(\s|$))/.test(plain)) {
+          if (keepCommentLine(plain)) return ln + eol;
           return '<span class="sn-cmt">' + ln + eol + '</span>';
         }
         var sc = ln.indexOf('<span class="c">');
