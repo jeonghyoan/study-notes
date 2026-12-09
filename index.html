@@ -614,6 +614,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .sn-btn:hover { border-color: var(--accent); color: var(--accent-text); }
 .sn-theme { padding: 0 9px; }
 .sn-theme svg { width: 17px; height: 17px; display: block; }
+.sn-cmtbtn .s { display: none; }
+.sn-cmtbtn.is-off { color: var(--mute); }
+@media (max-width: 960px) { .sn-cmtbtn .l { display: none; } .sn-cmtbtn .s { display: inline; } }
+body.no-cmt .sn-cmt { display: none; }
 .sn-menu { display: none; }
 .sn-brand .short { display: none; }
 
@@ -1023,6 +1027,7 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
   </div>
   <button class="sn-btn sn-newbtn" id="newBtn" type="button" aria-label="업데이트 기록"><span class="l">업데이트</span><span class="s">NEW</span><b id="newCnt"></b></button>
   <button class="sn-btn sn-rcpbtn" id="recipeBtn" type="button" aria-label="실전 암기 레시피"><span class="l">레시피</span><span class="s">암기</span></button>
+  <button class="sn-btn sn-cmtbtn" id="cmtBtn" type="button" aria-pressed="true" aria-label="코드 주석 끄기" title="코드 주석 끄기"><span class="l">주석 ON</span><span class="s">주석</span></button>
   <button class="sn-btn sn-theme" id="themeBtn" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </div>
 <div class="sn-app" id="app">
@@ -1585,6 +1590,51 @@ var RECIPE = [
   applyTheme(theme());
   tb.addEventListener('click', function () { var n = theme() === 'dark' ? 'light' : 'dark'; applyTheme(n); try { localStorage.setItem('note-theme', n); } catch (e) {} });
 
+  /* ---------- 코드 주석 ON/OFF ---------- */
+  var cb = $('cmtBtn'), cmtOn = true;
+  function applyCmt(on) {
+    cmtOn = on;
+    document.body.classList.toggle('no-cmt', !on);
+    cb.classList.toggle('is-off', !on);
+    cb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    cb.querySelector('.l').textContent = on ? '주석 ON' : '주석 OFF';
+    cb.querySelector('.s').textContent = on ? '주석' : '주석✕';
+    var lb = on ? '코드 주석 끄기' : '코드 주석 켜기';
+    cb.setAttribute('aria-label', lb); cb.title = lb;
+  }
+  try { if (localStorage.getItem('sn-nocmt') === '1') cmtOn = false; } catch (e) {}
+  applyCmt(cmtOn);
+  cb.addEventListener('click', function () { applyCmt(!cmtOn); try { localStorage.setItem('sn-nocmt', cmtOn ? '0' : '1'); } catch (e) {} });
+
+  function markComments(el) {
+    if (!el) return;
+    el.querySelectorAll('pre code').forEach(function (code) {
+      if (code.dataset.cmted) return;
+      code.dataset.cmted = '1';
+      var lines = code.innerHTML.split('\n');
+      var out = lines.map(function (ln, idx) {
+        var eol = idx < lines.length - 1 ? '\n' : '';
+        var plain = ln.replace(/<[^>]+>/g, '').trim();
+        if (/^(#(?!!)|\/\/|REM\b|--(\s|$))/.test(plain)) {
+          return '<span class="sn-cmt">' + ln + eol + '</span>';
+        }
+        var sc = ln.indexOf('<span class="c">');
+        if (sc > 0) {
+          var before = ln.slice(0, sc);
+          var sp = before.match(/[ \t]+$/);
+          var cut = sp ? sc - sp[0].length : sc;
+          return ln.slice(0, cut) + '<span class="sn-cmt">' + ln.slice(cut) + '</span>' + eol;
+        }
+        if (sc < 0 && ln.indexOf('<') < 0) {
+          var m = ln.match(/^(.+?)([ \t]+(?:#\s|\/\/\s|REM\s|--\s).*)$/);
+          if (m) return m[1] + '<span class="sn-cmt">' + m[2] + '</span>' + eol;
+        }
+        return ln + eol;
+      });
+      code.innerHTML = out.join('');
+    });
+  }
+
   /* ---------- 레일 (분야 · 과목 · 부 단위로 접고 펴기) ---------- */
   var ST = { g: {}, s: {}, p: {} };            // g: 접힘(true), s: 열림(true)/닫힘(false), p: 접힘(true)
   try { var raw = JSON.parse(localStorage.getItem('sn-rail') || 'null'); if (raw && raw.g && raw.s && raw.p) ST = raw; } catch (e) {}
@@ -1849,6 +1899,7 @@ var RECIPE = [
     if (next) pg += '<button type="button" class="next" data-subj="' + next.key + '"><small>다음 과목</small><b>' + esc(next.label) + '</b></button>';
     reader.insertAdjacentHTML('beforeend', pg + '</nav>');
     decorateNew(key);
+    markComments(wrap);
     if (key !== 'cheat') {
       var hd = wrap.querySelector('header');
       if (hd) {
@@ -1959,6 +2010,7 @@ var RECIPE = [
         '<a href="#" data-rcp-open="' + s.key + '">본문 열기</a></h2>' + body + '</section>';
     });
     list.innerHTML = h || '<p class="rcp-empty">맞는 단계가 없습니다. 명령어 일부나 경로로 다시 찾아보세요.</p>';
+    markComments(list);
     var m = $('rcpMeta'); if (m) m.textContent = (nSubj ? nSubj + '과목 · ' + nStep + '단계' : '') + (RQ && nSubj ? ' (검색 결과)' : '') + (!autoOpen && nSubj ? ' — 목표를 눌러 흐름을 펼치세요' : '');
   }
   function showRecipe(key) {
