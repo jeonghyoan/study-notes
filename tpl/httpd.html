@@ -88,7 +88,7 @@ vi httpd.conf        <span class="c"># 편집 (vi 안에서 :set number 로 줄 
 Listen 9000</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div><div class="table-wrap"><table><thead><tr><th>단계</th><th>내용</th><th>결과·이유</th></tr></thead><tbody><tr><td class="nowrap">1. 수정·재시작</td><td>47번 줄 수정 후 저장 → 재시작 → 브라우저 새로고침</td><td>안 뜸 (포트포워딩에 9000이 없으므로)</td></tr><tr><td class="nowrap">2. 포워딩 추가</td><td>[윈도우 · VirtualBox] 이름 <code>테스트 HTTP</code>, 호스트 IP(윈도우 IP)·포트 9000 → 게스트 IP(리눅스 IP)·포트 9000</td><td>포트를 바꾸면 같은 방식으로 포트포워딩도 맞춰야 함</td></tr><tr><td class="nowrap">3. 접속</td><td>[윈도우 · 브라우저] <code>윈도우IP:9000</code> 입력</td><td>뜸 (HTTP Server Test Page). 80번은 이제 안 되고 <strong>뒤에 포트 번호를 붙여야</strong> 뜸</td></tr><tr><td class="nowrap">4. 복구</td><td>47번 줄을 80으로 되돌림 (설명용 실습)</td><td></td></tr></tbody></table></div><div class="dg-bar warn">Listen — httpd가 여는 포트를 정함. 바꾸면 접속 시 포트 번호를 붙이고 포트포워딩도 맞춰야 함. 도메인을 Listen에 걸면 안 됨</div></section>
 <section class="sec" id="s-httpd-sec-docroot"><h2>사용자 웹 디렉토리 (DocumentRoot · 권한 · Directory 블록)</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>DocumentRoot로 집 주소를 /home/megazone/html로 옮겼으면, 그 집 문지기 규칙(&lt;Directory&gt;)도 같은 경로로 맞추고 집 대문(홈 폴더)을 705로 열어 줘야 게스트가 들어옴.</div>
-<div class="sn-diagram" style="margin:12px 0"><svg viewBox="0 0 720 215" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs>
+<div class="sn-diagram" style="margin:12px 0"><svg viewBox="0 0 720 215" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-httpd-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-httpd-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs>
 <rect x="20" y="40" width="150" height="130" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/>
 <text x="95" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">웹 브라우저</text>
 <text x="95" y="100" text-anchor="middle" font-size="11" fill="var(--mute)">게스트(others) 취급</text>
@@ -112,8 +112,8 @@ Listen 9000</code></pre><button class="copy" type="button" aria-label="코드 �
 <text x="597" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">html/index.html</text>
 <text x="597" y="160" text-anchor="middle" font-size="10.5" fill="var(--mute)">megazone이 직접 생성</text>
 
-<line x1="170" y1="105" x2="213" y2="105" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr)"/>
-<line x1="450" y1="105" x2="493" y2="105" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="170" y1="105" x2="213" y2="105" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-httpd-1)"/>
+<line x1="450" y1="105" x2="493" y2="105" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-httpd-1)"/>
 </svg></div><div class="dg"><p class="dg-title">한눈에 보기 — 일반 사용자 홈을 웹 루트로</p><div class="dg-flow"><div class="dg-node key"><h4>① DocumentRoot</h4><p class="sub">124 <code>#</code> 보존 + 125 <code>/home/megazone/html</code></p></div><div class="dg-arrow"></div><div class="dg-node "><h4>② 디렉토리</h4><p class="sub"><code>megazone</code>이 <code>mkdir html</code> (root 금지)</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>③ 권한</h4><p class="sub">홈 <code>chmod 705 megazone</code> (others r-x)</p></div><div class="dg-arrow"></div><div class="dg-node "><h4>④ Directory 블록</h4><p class="sub">130·138번 경로도 같은 경로로 통일</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ index.html</h4><p class="sub"><code>test web server</code> 출력 = 성공</p></div></div><p class="dg-foot">역할 구분 : 데몬 세팅·환경설정은 root, 일반 사용자는 파일 생성과 자기 권한 변경</p></div><h3 id="s-httpd-sec-docroot-h1">DocumentRoot 변경</h3><div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>주의·이유</th></tr></thead><tbody><tr><td class="nowrap">상황</td><td>일반 사용자 <code>megazone</code>이 웹 서비스(사이트)를 만든다고 가정. 별도 PuTTY 창으로 megazone 로그인 (홈 디렉토리에 <code>info.txt</code>만 있는 빈 상태)</td><td></td></tr><tr><td class="nowrap">목표</td><td>기본 <code>/var/www/html</code> 대신 <code>/home/megazone/html</code>의 페이지를 띄움</td><td></td></tr></tbody></table></div><div class="code"><pre><code><span class="c"># [호스트 리눅스 · /etc/httpd/conf/httpd.conf 파일 안 · root]</span>
 <span class="c"># 124번 : 원본은 # 주석으로 보존</span>
 <span class="c">#DocumentRoot "/var/www/html"</span>
@@ -157,7 +157,7 @@ mv index.html index2.html</code></pre><button class="copy" type="button" aria-la
 <section class="sec" id="s-httpd-sec-vhost">
 <h2>가상 호스팅 (Virtual Hosting · userdir.conf · 배포판 차이)</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>서버 1대·아파치 1개로 여러 사람 사이트(~korea 등)를 한꺼번에 띄우는 셋방 구조 — userdir.conf에서 UserDir html을 켜고, 홈 폴더 705를 열어 줘야 403이 안 뜸.</div>
-<div class="sn-diagram" style="margin:12px 0"><svg viewBox="0 0 720 215" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs>
+<div class="sn-diagram" style="margin:12px 0"><svg viewBox="0 0 720 215" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-httpd-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-httpd-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs>
 <rect x="20" y="52" width="160" height="110" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/>
 <text x="100" y="86" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Apache (httpd)</text>
 <text x="100" y="108" text-anchor="middle" font-size="11" fill="var(--mute)">서버 1대 · 80 포트</text>
@@ -178,9 +178,9 @@ mv index.html index2.html</code></pre><button class="copy" type="button" aria-la
 <text x="597" y="164" text-anchor="middle" font-size="10.5" fill="var(--mute)">UserDir html 통일 +</text>
 <text x="597" y="180" text-anchor="middle" font-size="10.5" fill="var(--accent)">chmod 705 /home/korea</text>
 
-<line x1="180" y1="90" x2="233" y2="62" stroke="var(--mute)" stroke-width="1.6" marker-end="url(#arr-m)"/>
-<line x1="180" y1="124" x2="233" y2="154" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr)"/>
-<line x1="450" y1="156" x2="493" y2="156" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="180" y1="90" x2="233" y2="62" stroke="var(--mute)" stroke-width="1.6" marker-end="url(#arr-m-httpd-2)"/>
+<line x1="180" y1="124" x2="233" y2="154" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-httpd-2)"/>
+<line x1="450" y1="156" x2="493" y2="156" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-httpd-2)"/>
 </svg></div>
 
 <div class="dg">

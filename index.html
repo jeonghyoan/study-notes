@@ -617,6 +617,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .sn-cmtbtn .s { display: none; }
 .sn-cmtbtn.is-off { color: var(--mute); }
 @media (max-width: 960px) { .sn-cmtbtn .l { display: none; } .sn-cmtbtn .s { display: inline; } }
+.sn-dlbtn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.sn-dlbtn svg { width: 15px; height: 15px; display: block; }
+.sn-dlbtn .s { display: none; }
+@media (max-width: 960px) { .sn-dlbtn .l { display: none; } .sn-dlbtn .s { display: inline; } }
+@media (max-width: 480px) { .sn-dlbtn { padding: 0 9px; } .sn-dlbtn .s { display: none; } }
+@media (max-width: 400px) { .sn-dlbtn { display: none; } }
 body.no-cmt .sn-cmt { display: none; }
 .sn-menu { display: none; }
 .sn-brand .short { display: none; }
@@ -983,6 +989,7 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .sn-recipe-link:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
 .sn-recipe-link::after { content: "→"; }
 .sn-cheat-card + .sn-cheat-card { margin-top: 8px; }
+.sn-dl-card { text-decoration: none; border-left-color: var(--fix); }
 .sn-rcpbtn .s { display: none; }
 @media (max-width: 960px) { .sn-rcpbtn .l { display: none; } .sn-rcpbtn .s { display: inline; } }
 .sn-recipe-card { border-left-color: var(--fix); }
@@ -1028,6 +1035,9 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
   <button class="sn-btn sn-newbtn" id="newBtn" type="button" aria-label="업데이트 기록"><span class="l">업데이트</span><span class="s">NEW</span><b id="newCnt"></b></button>
   <button class="sn-btn sn-rcpbtn" id="recipeBtn" type="button" aria-label="실전 암기 레시피"><span class="l">레시피</span><span class="s">암기</span></button>
   <button class="sn-btn sn-cmtbtn" id="cmtBtn" type="button" aria-pressed="true" aria-label="코드 주석 끄기" title="코드 주석 끄기"><span class="l">주석 ON</span><span class="s">주석</span></button>
+  <!-- offline-link:start — 빌드된 단일 HTML에서는 필요 없어 build_offline.py가 이 블록을 지운다 -->
+  <a class="sn-btn sn-dlbtn" id="dlBtn" href="study-notes-offline.html" download="study-notes.html" aria-label="오프라인 저장 — 전체 노트를 단일 HTML 파일로 내려받기" title="전체 노트를 단일 HTML 파일로 내려받기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span class="l">오프라인 저장</span><span class="s">저장</span></a>
+  <!-- offline-link:end -->
   <button class="sn-btn sn-theme" id="themeBtn" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </div>
 <div class="sn-app" id="app">
@@ -1568,6 +1578,7 @@ var RECIPE = [
 ]},
 ];
   var byKey = {}; SUBJ.forEach(function (s, i) { s.i = i; byKey[s.key] = s; });
+  var SN_DL = true; /* 오프라인 저장 링크 — build_offline.py 가 false 로 바꾼다(단일 파일에서는 자기 자신) */
   var $ = function (id) { return document.getElementById(id); };
   var rail = $('rail'), reader = $('reader'), out = $('out'), app = $('app'), crumb = $('crumb');
   var cur = null, curRcp = null, secEls = [], curSec = -1;
@@ -1860,6 +1871,7 @@ var RECIPE = [
     });
     var cs = byKey.cheat; if (cs) h += '</div><button type="button" class="sn-cheat-card" data-subj="cheat"><b>통합 명령어 치트시트</b><span>' + cs.secs.length + '개 장 · ' + cs.parts.length + '부</span><small>15과목 명령어를 개념별로 한곳에</small></button><div>';
     h += '</div><button type="button" class="sn-cheat-card sn-recipe-card" data-recipe=""><b>실전 암기 레시피</b><span>' + RECIPE.length + '과목 · ' + rcpTotal() + '단계</span><small>목표 하나를 처음부터 끝까지 — 설치 → 설정 → 확인 → 다음 단계</small></button><div>';
+    if (SN_DL) h += '</div><a class="sn-cheat-card sn-dl-card" href="study-notes-offline.html" download="study-notes.html"><b>오프라인 저장</b><span>단일 HTML</span><small>전체 노트·검색을 파일 하나에 담기 — 인터넷 없이 열기</small></a><div>';
     h += '</div><p class="sn-stack-foot">각 과목 카드 아래 문구는 그 노트의 핵심 요약 제목입니다.</p></div>';
     reader.innerHTML = h; drawRail(); secEls = []; scrollTo(0, 0);
     document.title = 'IT 인프라 통합 학습노트';

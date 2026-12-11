@@ -51,7 +51,7 @@ SELECT a.mid, a.user, b.money FROM member a JOIN point b WHERE a.mid = b.mid;</c
   </section>
 <section class="sec" id="s-fastapi-data-formats">
     <h2>응답 형식 — JSON·XML·CSV</h2>
-<div class="sn-easy"><b>쉽게 말하면</b>같은 데이터라도 <태그>로 감싸면 XML, {"키": "값"} 중괄호로 묶으면 JSON(AI가 가장 선호), 쉼표 표로 내리면 CSV(갱신 불가).</div>
+<div class="sn-easy"><b>쉽게 말하면</b>같은 데이터라도 &lt;태그&gt;로 감싸면 XML, {"키": "값"} 중괄호로 묶으면 JSON(AI가 가장 선호), 쉼표 표로 내리면 CSV(갱신 불가).</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 태그(XML)·key-value(JSON)·표(CSV)</p><div class="dg-flow"><div class="dg-node"><h4>① XML</h4><p class="sub">&lt;color&gt;blue&lt;/color&gt;</p><ul><li>태그 이름을 직접 정함</li><li>SGML 파생</li></ul></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② JSON</h4><p class="sub">{"key": "value"}</p><ul><li>AI가 선호</li><li>객체 + 배열</li></ul></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>③ CSV</h4><p class="sub">엑셀 표 · 쉼표 구분</p><ul><li>XML/JSON 만들기 번거로울 때</li><li>갱신 불가</li></ul></div></div><p class="dg-foot">요즘 API의 기본 응답은 JSON·XML — 같은 데이터를 태그로 감싸면 XML, 중괄호·대괄호로 묶으면 JSON</p></div>
 
     <h3 id="s-fastapi-data-formats-h1">XML과 JSON 비교</h3>
