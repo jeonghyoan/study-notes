@@ -209,6 +209,7 @@ pre {
   tab-size: 4;
 }
 code.n { white-space: nowrap; }
+.note code.n { white-space: pre-wrap; overflow-wrap: anywhere; }
 pre code {
   background: transparent; padding: 0; border: 0; border-radius: 0;
   font-size: inherit; word-break: normal; white-space: pre;
@@ -600,7 +601,7 @@ td li { font-size: 14.5px; line-height: 1.65; margin-bottom: 4px; }
 </style>
 <style>
 /* ================= 새 셸 ================= */
-:root { --top-h: 56px; --rail-w: 288px; --out-w: 232px; box-sizing: border-box;
+:root { --top-h: 56px; --rail-w: clamp(340px, 30vw, 560px); --out-w: 232px; box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 html { scroll-padding-top: calc(var(--top-h) + 20px + env(safe-area-inset-top, 0px)); }
 body { min-height: 100%; }
@@ -639,7 +640,7 @@ body.no-cmt .sn-cmt { display: none; }
 .sn-menu { display: none; }
 .sn-brand .short { display: none; }
 
-.sn-app { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--out-w); max-width: 1720px; margin: 0 auto; }
+.sn-app { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--out-w); max-width: 2040px; margin: 0 auto; }
 .sn-app.is-home { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
 .sn-app.is-home .sn-out { display: none; }
 
@@ -691,7 +692,6 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .sn-rb > span:last-child { min-width: 0; }
 .sn-bc { list-style: none; margin: 0 0 2px 7px; padding: 0; border-left: 1px solid var(--hair-soft); }
 .sn-bw.is-closed > .sn-bc { display: none; }
- font-style: normal; color: var(--mute); }
 
 /* 오른쪽: 현재 장의 소제목 */
 .sn-out { position: sticky; top: calc(var(--top-h) + env(safe-area-inset-top, 0px)); align-self: start;
@@ -703,14 +703,14 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .sn-out a:hover, .sn-out a.on { color: var(--accent-text); }
 
 /* 본문 */
-.sn-reader { min-width: 0; padding: 36px 48px 96px; }
-.note { counter-reset: sec; max-width: 1080px; margin: 0 auto; }
+.sn-reader { min-width: 0; padding: 36px clamp(22px, 2.2vw, 44px) 96px; }
+.note { counter-reset: sec; max-width: 1120px; margin: 0 auto; }
 .note .sec { margin-top: 64px; }
 .note .core-bullets { margin: 6px 0 0; padding-left: 18px; }
 .note .core-bullets li { font-size: 14.5px; line-height: 1.6; margin-bottom: 6px; }
 .note a.xref { text-decoration: none; border-bottom: 1px dashed currentColor; }
 .sn-kicker { margin: 0 0 6px; font-size: 13.5px; color: var(--mute); }
-.sn-pager { max-width: 1080px; margin: 72px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sn-pager { max-width: 1120px; margin: 72px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .sn-pager button { text-align: left; padding: 16px 18px; border: 1px solid var(--hair); border-radius: 10px; background: var(--paper);
   color: var(--ink); font: inherit; cursor: pointer; }
 .sn-pager button:hover { border-color: var(--accent); }
@@ -719,7 +719,7 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .sn-pager b { font-size: 16px; }
 
 /* 홈: 인프라 스택 */
-.sn-home { max-width: 1080px; margin: 0 auto; }
+.sn-home { max-width: 1120px; margin: 0 auto; }
 .sn-home h1 { margin-bottom: 8px; }
 .sn-home .lead { font-size: 16px; color: var(--mute); margin: 0 0 28px; }
 .sn-stack { display: grid; gap: 6px; }
@@ -889,7 +889,7 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 
 .sn-scrim { display: none; }
 
-@media (max-width: 1400px) {
+@media (max-width: 1700px) {
   .sn-app, .sn-app.is-home { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
   .sn-out { display: none; }
 }
@@ -1704,7 +1704,7 @@ var RECIPE = [
           return ln.slice(0, cut) + '<span class="sn-cmt">' + ln.slice(cut) + '</span>' + eol;
         }
         if (sc < 0 && ln.indexOf('<') < 0) {
-          var m = ln.match(/^(.+?)([ \t]+(?:#\s|\/\/\s|REM\s|--\s).*)$/);
+          var m = ln.match(/^(.+?)([ \t]+(?:#\s|\/\/\s|REM\s).*)$/);
           if (m) return m[1] + '<span class="sn-cmt">' + m[2] + '</span>' + eol;
         }
         return ln + eol;
