@@ -667,11 +667,24 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .sn-rp.has-on { color: var(--accent-text); }
 .sn-pc { list-style: none; margin: 0; padding: 0; }
 .sn-pw.is-closed > .sn-pc { display: none; }
-.sn-secs a { display: grid; grid-template-columns: 1.9em 1fr; padding: 5px 6px 5px 10px; margin-left: -1px; border-left: 2px solid transparent;
+.sn-secs a { display: grid; grid-template-columns: 1.9em minmax(0, 1fr); padding: 5px 6px 5px 10px; margin-left: -1px; border-left: 2px solid transparent;
   color: var(--mute); text-decoration: none; font-size: 13px; line-height: 1.42; }
+.sn-secs a span { min-width: 0; }
 .sn-secs a i { font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; padding-top: 1px; }
 .sn-secs a:hover { color: var(--ink); }
 .sn-secs a.on { color: var(--accent-text); border-left-color: var(--accent); font-weight: 600; }
+/* 큰 과목의 갈래 묶음 — 갸래 > 부 > 장 */
+.sn-bw { margin: 0 !important; }
+.sn-rb { display: flex; align-items: flex-start; gap: 3px; width: 100%; margin: 9px 0 3px; padding: 4px 6px 4px 3px; border: 0; border-radius: 5px;
+  background: none; color: var(--ink2); font: 700 12.2px/1.35 inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.sn-rb:hover { background: var(--paper-alt); color: var(--ink); }
+.sn-rb .sn-chev { margin-top: -1px; }
+.sn-rb em { flex: none; margin-top: 2px; padding: 1px 4px; border-radius: 4px; background: var(--accent-soft); color: var(--accent-text);
+  font: 600 10px/1.3 'JetBrains Mono', monospace; font-style: normal; }
+.sn-rb > span:last-child { min-width: 0; }
+.sn-bc { list-style: none; margin: 0 0 2px 7px; padding: 0; border-left: 1px solid var(--hair-soft); }
+.sn-bw.is-closed > .sn-bc { display: none; }
+ font-style: normal; color: var(--mute); }
 
 /* 오른쪽: 현재 장의 소제목 */
 .sn-out { position: sticky; top: calc(var(--top-h) + env(safe-area-inset-top, 0px)); align-self: start;
@@ -702,7 +715,6 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .sn-home { max-width: 1080px; margin: 0 auto; }
 .sn-home h1 { margin-bottom: 8px; }
 .sn-home .lead { font-size: 16px; color: var(--mute); margin: 0 0 28px; }
-.sn-resume { display: inline-flex; gap: 8px; align-items: center; margin: -8px 0 28px; }
 .sn-stack { display: grid; gap: 6px; }
 .sn-layer { display: grid; grid-template-columns: 132px minmax(0, 1fr); border: 1px solid var(--hair); border-radius: 10px; overflow: hidden; background: var(--paper); }
 .sn-layer > div:first-child { padding: 16px; background: var(--paper-alt); border-right: 1px solid var(--hair); }
@@ -749,7 +761,13 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .note .sn-map ol ol a { display: grid; grid-template-columns: 1.9em 1fr; padding: 3px 0 3px 10px; color: var(--ink2); text-decoration: none; }
 .note .sn-map ol ol a:hover { color: var(--accent-text); }
 .note .sn-map ol ol i { font-style: normal; font: 500 11.5px/1.6 'JetBrains Mono', monospace; color: var(--mute); }
-@media (max-width: 760px) { .note .sn-part { margin-top: 64px; } .note .sn-map { padding: 14px 14px; } }
+/* 전체 목차의 갈래(3갈래) 묶음 */
+.note .sn-map-br { grid-column: 1 / -1; margin: 0 !important; }
+.note .sn-map-br + .sn-map-br { margin-top: 8px !important; }
+.note .sn-map-bt { display: block; margin: 2px 0 8px; padding: 3px 0 3px 9px; border-left: 3px solid var(--accent);
+  font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.note .sn-map-bt b { color: var(--accent-text); font: 600 12px/1 'JetBrains Mono', monospace; margin-right: 6px; }
+.note .sn-map-br > ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 28px; }
 
 .note h3 .sn-env { display: inline-block; vertical-align: 3px; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.6; border: 1px solid var(--hair); color: var(--mute); background: var(--paper-alt); }
 /* 과목 상단 3박스: 흐름 · 원리 · 함정 */
@@ -816,24 +834,16 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .note table.cx .cd-src { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; background: var(--paper-alt); font-size: 11.5px; font-weight: 600; color: var(--mute); }
 @media (max-width: 760px) { .note table.cx td.src { white-space: normal; width: auto; } }
 
-/* 업데이트 기록 · NEW */
-.sn-nw { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: var(--accent); color: var(--paper);
+/* 업데이트 기록 · NEW */.sn-nw { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: var(--accent); color: var(--paper);
   font: 700 10.5px/1.7 'JetBrains Mono', monospace; letter-spacing: .03em; font-style: normal; vertical-align: 2px; white-space: nowrap; }
 .sn-nw.soft { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); font-family: inherit; font-weight: 600; letter-spacing: 0; }
-.note h2 .sn-nw { vertical-align: 5px; font-size: 11.5px; }
-.note h3 .sn-nw { vertical-align: 3px; }
-.sn-secs a .sn-nw { margin-left: 4px; font-size: 9.5px; vertical-align: 1px; }
+
+
 .sn-subj .nm { display: inline-flex; align-items: center; gap: 6px; font: inherit; color: inherit; }
-.sn-nb { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--paper);
-  font: 700 10.5px/17px 'JetBrains Mono', monospace; font-style: normal; text-align: center; }
+
 .sn-only { display: flex; align-items: center; gap: 6px; margin: 0 0 6px 8px; font-size: 12.5px; font-weight: 600; color: var(--mute); cursor: pointer; width: max-content; }
 .sn-only input { accent-color: var(--accent); margin: 0; }
-.sn-only b { padding: 0 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font: 700 11px/17px 'JetBrains Mono', monospace; }
-.sn-newbtn { display: inline-flex; align-items: center; gap: 6px; }
-.sn-newbtn .s { display: none; }
-.sn-newbtn b { display: none; }
-.sn-newbtn.has-new b { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--paper); font: 700 11px/18px 'JetBrains Mono', monospace; text-align: center; }
-.sn-newbtn.has-new { border-color: var(--accent); }
+
 .note .sn-hide { display: none !important; }
 .note .sn-onlybar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 20px 0 0; padding: 10px 14px; border: 1px solid var(--accent);
   border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); font-size: 14px; line-height: 1.5; }
@@ -864,7 +874,7 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .sn-log h2.sn-date { margin: 24px 0 8px; font-size: 15px; line-height: 1.4; color: var(--ink); }
 .sn-log h2.sn-date::before { content: none; }
 .sn-empty { margin: 16px 0; color: var(--mute); font-size: 14px; }
-@media (max-width: 960px) { .sn-newbtn .l { display: none; } .sn-newbtn .s { display: inline; } }
+
 @media (max-width: 760px) {
   .sn-loglist li { flex-wrap: wrap; padding: 10px 12px; }
   .sn-log .sn-logctl .sn-btn { margin-left: 0; }
@@ -995,8 +1005,6 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .sn-recipe-link::after { content: "→"; }
 .sn-cheat-card + .sn-cheat-card { margin-top: 8px; }
 .sn-dl-card { text-decoration: none; border-left-color: var(--fix); }
-.sn-rcpbtn .s { display: none; }
-@media (max-width: 960px) { .sn-rcpbtn .l { display: none; } .sn-rcpbtn .s { display: inline; } }
 .sn-recipe-card { border-left-color: var(--fix); }
 @media (max-width: 760px) {
   .rcp-chips { gap: 5px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; scrollbar-width: none; }
@@ -1030,59 +1038,11 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .note .sec h2 { display: flow-root; text-wrap: normal; }
 .note p, .note li { text-wrap: pretty; }
 .note .sec h2::before { display: inline-block; vertical-align: baseline; margin-right: 14px; }
-.sn-sectools { float: right; display: flex; align-items: center; gap: 6px; margin: 3px 0 8px 16px; }
-.sn-tg { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border: 1px solid var(--hair);
-  border-radius: 7px; background: var(--paper); color: var(--mute);
-  font: 600 11.5px/1 inherit; font-family: inherit; letter-spacing: 0; cursor: pointer; white-space: nowrap;
-  transition: color .12s, border-color .12s, background .12s; }
-.sn-tg:hover { border-color: var(--accent); color: var(--accent-text); }
-.sn-tg[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
-.sn-tg[data-tag="review"][aria-pressed="true"] { border-color: var(--fix-line); background: var(--fix-soft); color: var(--fix-text); }
-@media (max-width: 760px) {
-  .sn-sectools { float: none; margin: 9px 0 0; }
-  .sn-tg { height: 25px; padding: 0 9px; }
-}
 
-/* 목차 표시 — 완료 체크 · 복습 점 */
-.sn-ck { display: inline-block; margin-left: 5px; color: var(--accent-text); font: 700 11px/1 'JetBrains Mono', monospace; font-style: normal; }
-.sn-rv { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--fix); vertical-align: 1px; font-style: normal; }
-.sn-subj .sn-sp { font: 600 11px/1 'JetBrains Mono', monospace; color: var(--mute); white-space: nowrap; }
-.sn-subj .sn-sp.zero { opacity: .55; }
-.sn-subj .sn-sp.all { color: var(--accent-text); opacity: 1; }
 
-/* 홈 이어 보기 */
-.sn-resume { display: flex; margin: 0 0 16px; max-width: 100%; }
-.sn-resume-btn { display: inline-flex; align-items: flex-start; gap: 8px; min-width: 0; max-width: 100%;
-  height: auto; min-height: 34px; padding: 7px 12px; text-align: left; }
-.sn-resume-k { flex: none; font-size: 12px; font-weight: 700; line-height: 20px; color: var(--accent-text); }
-.sn-resume-v { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  white-space: normal; line-height: 20px; font-weight: 600; color: var(--ink); }
-.sn-resume-go { flex: none; line-height: 20px; color: var(--mute); font-weight: 500; }
 
-/* 홈 진도 요약 */
-.sn-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
-  margin: 0 0 22px; padding: 13px 16px 14px; border: 1px solid var(--hair); border-radius: 10px; background: var(--paper); }
-.sn-prog-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; min-width: 0; flex: 1 1 auto; }
-.sn-prog-h b { font-size: 14.5px; }
-.sn-prog-n { font-size: 12.5px; color: var(--mute); }
-.sn-prog-act { display: flex; gap: 6px; margin-left: auto; }
-.sn-btn-s { height: 28px; padding: 0 10px; border-radius: 7px; font-size: 12px; }
-.sn-prog-bar { flex: 1 1 100%; display: block; height: 4px; margin: 0; border-radius: 2px; background: var(--hair-soft); overflow: hidden; }
-.sn-prog-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
-.sn-prog-msg { flex: 1 1 100%; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mute); }
-.sn-prog-msg:empty { display: none; }
-@media (max-width: 560px) {
-  .sn-prog { padding: 12px 14px 13px; }
-  .sn-prog-h { flex: 1 1 100%; }
-  .sn-prog-bar { flex: 1 1 110px; order: 1; }
-  .sn-prog-act { order: 2; }
-}
 
-/* 홈 타일 진도 */
-.sn-tprog { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.sn-tprog-bar { display: block; flex: 1; height: 3px; border-radius: 2px; background: var(--hair-soft); overflow: hidden; }
-.sn-tprog-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
-.sn-tprog em { flex: none; font: 600 10.5px/1 'JetBrains Mono', monospace; font-style: normal; color: var(--mute); white-space: nowrap; }
+
 
 /* 장 앞 ‘쉽게 말하면’ — 라벨과 본문 간격 */
 .note .sn-easy { margin: 14px 0 18px; padding: 12px 16px; border: 1px solid var(--hair); border-left: 3px solid var(--accent);
@@ -1090,7 +1050,7 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .note .sn-easy b { display: inline-block; margin-right: 9px; padding: 1px 8px 2px; border-radius: 999px;
   background: var(--accent-soft); color: var(--accent-text); font-size: 11.5px; font-weight: 700; vertical-align: 1px; white-space: nowrap; }
 @media (max-width: 560px) {
-  .note .sn-easy b { display: block; width: max-content; margin: 0 0 7px; }
+  .note .sn-easy b { display: block; width: fit-content; max-width: 100%; margin: 0 0 7px; white-space: normal; }
   .note .sn-easy { padding: 11px 13px; font-size: 13.8px; line-height: 1.68; margin: 12px 0 16px; }
 }
 @media (min-width: 561px) {
@@ -1109,8 +1069,6 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
     <kbd>/</kbd>
     <div class="sn-results" id="results" role="listbox"></div>
   </div>
-  <button class="sn-btn sn-newbtn" id="newBtn" type="button" aria-label="업데이트 기록"><span class="l">업데이트</span><span class="s">NEW</span><b id="newCnt"></b></button>
-  <button class="sn-btn sn-rcpbtn" id="recipeBtn" type="button" aria-label="실전 암기 레시피"><span class="l">레시피</span><span class="s">암기</span></button>
   <button class="sn-btn sn-cmtbtn" id="cmtBtn" type="button" aria-pressed="true" aria-label="코드 주석 끄기" title="코드 주석 끄기"><span class="l">주석 ON</span><span class="s">주석</span></button>
   <!-- offline-link:start — 빌드된 단일 HTML에서는 필요 없어 build_offline.py가 이 블록을 지운다 -->
   <a class="sn-btn sn-dlbtn" id="dlBtn" href="study-notes-offline.html" download="study-notes.html" aria-label="오프라인 저장 — 전체 노트를 단일 HTML 파일로 내려받기" title="전체 노트를 단일 HTML 파일로 내려받기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span class="l">오프라인 저장</span><span class="s">저장</span></a>
@@ -1126,7 +1084,7 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 
 <script>
 (function () {
-  var SUBJ = [{"key": "linux", "label": "Linux", "group": "운영체제", "title": "리눅스 통합 학습노트", "metrics": ["NAT + 호스트 전용 → SSH 22", "권한 r4·w2·x1 · chmod · 디렉터리 권한 · SGID·umask", "useradd → passwd · skill · userdel -r · tar·gpg · ssh-copy-id · rsync·lsyncd"], "parts": ["설치와 원격 접속", "기본 명령과 파일 다루기", "사용자와 권한", "시스템 관리와 모니터링", "서버 간 키 인증과 동기화"], "secs": [["s-linux-sec-vbox-install", "VirtualBox·CentOS Stream 9 설치", 1], ["s-linux-sec-network", "네트워크 구성 (IP·NAT·호스트 전용·고정 IP·포트포워딩)", 1], ["s-linux-sec-remote", "원격 접속 (PuTTY · SSH · sshd_config · FileZilla)", 1], ["s-linux-sec-shell", "터미널 기본·서버 종료·디렉터리 이동", 2], ["s-linux-sec-vi", "vi 편집기", 2], ["s-linux-sec-fileops", "파일·디렉터리 조작 (mv·cp·rm·rmdir·ln)", 2], ["s-linux-sec-find", "파일 검색 (find — -name · -mtime · -iname · -size · -exec)", 2], ["s-linux-sec-archive", "아카이브·압축(tar · gzip · bzip2) 및 암호화(gpg)", 2], ["s-linux-sec-useradd", "사용자 추가·비밀번호·그룹 관리 (useradd · passwd · groupadd · usermod · 공용 디렉터리)", 3], ["s-linux-sec-userdel", "사용자 삭제·복구", 3], ["s-linux-sec-perm", "파일 권한·SGID·umask (chmod · chgrp · chown · ls -al) · SELinux·su·sudo(wheel)", 3], ["s-linux-sec-sysinfo", "시스템 상태 확인·호스트 이름 (free · df · uname · os-release · hostnamectl) · 디스크 배분 · Redirection", 4], ["s-linux-sec-package", "패키지 설치·검색·삭제 (dnf·rpm·dpkg)", 4], ["s-linux-sec-log", "로그 확인 (/var/log — 관제 기록 · 로그별 내용 · vi 검색 · 공격 흔적)", 4], ["s-linux-sec-session", "접속자 확인·강제 접속 해제", 4], ["s-linux-sec-sync", "서버 간 SSH 키 인증·파일 동기화 (ssh-keygen · ssh-copy-id · rsync · lsyncd)", 5]]}, {"key": "shell", "label": "Shell", "group": "운영체제", "title": "Shell 스크립트 통합 학습노트", "metrics": ["1번 줄 #!/bin/bash → chmod 700 → ./실행", "if [ 조건 ]; then · -eq · &amp;&amp; · || · read", "for · while · until · 배열 · break · 함수 · case"], "parts": ["스크립트 문법", "날짜·백업·스케줄 자동화"], "secs": [["s-shell-sec-shellscript", "Shell 스크립트 기초 (작성 · 실행 권한 · 변수 · 산술)", 1], ["s-shell-sec-shellcond", "Shell 조건문·입력 (if · elif · 비교 연산자 · 논리 연산자 · read)", 1], ["s-shell-sec-shellloop", "Shell 반복문·배열 (for · while · until · 배열 · 이중 반복문 · break)", 1], ["s-shell-sec-shellfunc", "Shell 함수·선택문 (case · 함수 선언·인자 · 지역/전역 변수 · systemctl is-active · 배열 응용)", 1], ["s-shell-sec-date", "날짜·시간 다루기 (date — 포맷 서식 · 날짜 계산 · 백업 파일 이름)", 2], ["s-shell-sec-backup", "백업 스크립트 (cp -a 속성 유지 · rsync 동기화 · 날짜 폴더 자동 백업 · 경로 실수)", 2], ["s-shell-sec-cron", "작업 스케줄 자동 실행 (crontab — 5필드 · crond · 백업·삭제 스케줄)", 2], ["s-shell-sec-shellops", "셸로 설치·실행 자동화 (dnf install -y · exec)", 2]]}, {"key": "vsftpd", "label": "vsFTPd", "group": "서버 서비스", "title": "vsftpd(FTP) 통합 학습노트", "metrics": ["변경 → restart → 같은 조건 접속 확인", "보안 4축 : 익명 · 쓰기 · chroot · 포트", "ftp-kr 동기화 · 포트 9021 · 타임아웃 기준"], "parts": ["개요와 기본 설정", "세부 설정", "오류 대응", "활용: VS Code와 클라우드"], "secs": [["s-vsftpd-sec-overview", "vsftpd 개요·작업 요령", 1], ["s-vsftpd-sec-conf", "vsftpd.conf 기본 설정 (라인별)", 1], ["s-vsftpd-sec-port", "포트 변경 (listen_port · 포트 선택 · 포트 포워딩)", 2], ["s-vsftpd-sec-timeout", "타임아웃 (idle_session_timeout · data_connection_timeout)", 2], ["s-vsftpd-sec-ascii", "ASCII/Binary 전송 · 확장자 차단(deny_file)", 2], ["s-vsftpd-sec-chroot", "홈 디렉토리 밖 접근 막기 (chroot)", 2], ["s-vsftpd-sec-trouble", "설정 오류 대응 (systemctl status · journalctl)", 3], ["s-vsftpd-sec-ftpkr", "VS Code FTP 동기화 (ftp-kr · remotePath)", 4], ["s-vsftpd-sec-cloud-ftp", "클라우드 VM FTP 연결과 AI 사이트", 4]]}, {"key": "httpd", "label": "Apache", "group": "서버 서비스", "title": "httpd(Apache) 통합 학습노트", "metrics": ["웹 / WAS / Node 구분 · 호스팅 ≠ 클라우드", "httpd 설치 → start → 포트포워딩 → enable", "DocumentRoot · 705 · DirectoryIndex · Copilot 웹 제작"], "parts": ["웹 서비스 개념", "설치와 기동", "설정 실습", "활용: AI로 웹 만들기"], "secs": [["s-httpd-sec-concept", "웹 서비스 종류 · 호스팅 · HTTPS", 1], ["s-httpd-sec-status", "HTTP 상태 코드 — 대역별 책임·코드별 의미", 1], ["s-httpd-sec-install", "httpd 설치 전 확인 · dnf 검색 · 버전 · wget", 2], ["s-httpd-sec-service", "httpd 설치 · 기동 · 포트포워딩 · 자동 시작", 2], ["s-httpd-sec-conf", "httpd.conf 구조 · 줄별 의미", 2], ["s-httpd-sec-listen", "포트 변경 실습 (Listen)", 3], ["s-httpd-sec-docroot", "사용자 웹 디렉토리 (DocumentRoot · 권한 · Directory 블록)", 3], ["s-httpd-sec-index", "기본 페이지 (DirectoryIndex) · 랜딩 페이지", 3], ["s-httpd-sec-vhost", "가상 호스팅 (Virtual Hosting · userdir.conf · 배포판 차이)", 3], ["s-httpd-sec-copilot", "AI 웹 제작(GitHub Copilot) · 웹 디자인 팁", 4]]}, {"key": "nginx", "label": "Nginx", "group": "서버 서비스", "title": "nginx 통합 학습노트", "metrics": ["/etc/nginx/nginx.conf", "모듈 스트림 → nginx*", "proxy_pass 80 → 8080"], "parts": ["설치와 기본 구조", "웹 루트와 에러 페이지", "프록시 연동", "클라우드 배포와 도메인"], "secs": [["s-nginx-nginx-install", "nginx 설치 — 모듈 스트림·라이브러리 전체 설치", 1], ["s-nginx-nginx-conf", "nginx.conf 구조·줄별 의미와 기동·접속 확인", 1], ["s-nginx-nginx-worker", "워커 설정 (worker_processes · worker_connections)", 1], ["s-nginx-nginx-root", "웹 루트 변경 (root · 사용자 디렉토리)", 2], ["s-nginx-nginx-home-root", "웹 루트를 사용자 홈으로 — 403과 홈 권한", 2], ["s-nginx-nginx-error", "사용자 정의 에러 페이지 (error_page · internal)", 2], ["s-nginx-nginx-proxy", "프록시 연동 (80 → 8080 WAS)", 3], ["s-nginx-nginx-cloud", "클라우드 VM 웹 서비스 — nginx 설치와 방화벽 80", 4], ["s-nginx-nginx-domain", "도메인 연결 — DNS 조회와 접속 확인", 4]]}, {"key": "was", "label": "WAS", "group": "서버 서비스", "title": "WAS(Tomcat) 통합 학습노트", "metrics": ["Java ↔ Tomcat 버전", "root 설치 · mz 실행", "update-alternatives"], "parts": ["개요", "실습 환경 — 컨테이너 구성", "Java 설치와 버전 관리", "Tomcat 설치와 설정", "가동·정지"], "secs": [["s-was-was-procedure", "WAS 세팅 절차 정리 (서비스 3단계 · 포트 3개)", 1], ["s-was-tomcat-spring", "Tomcat 버전과 Spring · Spring Boot 관계", 1], ["s-was-was-setup", "WAS 컨테이너 구성과 Java·Tomcat 버전 조합", 2], ["s-was-wx-java", "Java 설치와 버전 추가·전환 (JAVA_HOME·update-alternatives)", 3], ["s-was-wx-tomcat", "Tomcat 설치 — 설치 주체·내려받기·디렉터리 구조", 4], ["s-was-wx-conf", "Tomcat 설정 — server.xml 포트 3개와 web.xml 첫 화면", 4], ["s-was-wx-run", "Tomcat 가동·정지·포트 확인과 실행 소유자", 5]]}, {"key": "python", "label": "Python", "group": "애플리케이션", "title": "Python 통합 학습노트", "metrics": ["from … import", "첫 인자가 메서드 종류", "크롤링은 로컬에서"], "parts": ["기초", "문법", "활용: 웹 크롤링"], "secs": [["s-python-py0-run", "파이썬 실행 환경과 첫 파일 (셔뱅·chmod·print·input)", 1], ["s-python-py0-func", "함수 (def·return·lambda)", 1], ["s-python-py0-cond", "자료형과 조건문 (문자·숫자·if·elif·else·중첩 if·and·or)", 1], ["s-python-py0-loop", "반복문과 배열 (for·range·while·리스트·sort)", 1], ["s-python-py0-env", "윈도우 개발환경 (Node.js·Python·VS Code·Claude Code·Remote SSH)", 1], ["s-python-py-syntax", "파이썬 문법 최소 세트 (import·from·as·파일 읽기)", 2], ["s-python-py-basics", "파이썬 기초로 동작 확인 (if·for·정렬)", 2], ["s-python-py-lambda", "lambda 표현식 (익명 함수)", 2], ["s-python-py-class", "파이썬 클래스 (인스턴스·정적·클래스 메서드)", 2], ["s-python-py-crawling", "이미지 수집 (웹 크롤링)", 3]]}, {"key": "fastapi", "label": "FastAPI", "group": "애플리케이션", "title": "FastAPI 통합 학습노트", "metrics": ["GET · POST · PUT · DELETE", "uvicorn main:app", "CORSMiddleware · 80 ↔ 9999"], "parts": ["API 개념", "설치와 가동", "라우트와 요청", "웹 페이지 연동·CORS·업로드", "DB 연동 API"], "secs": [["s-fastapi-api-concept", "API 개념과 HTTP 메서드", 1], ["s-fastapi-data-formats", "응답 형식 — JSON·XML·CSV", 1], ["s-fastapi-rest-fastapi", "REST·RESTful과 FastAPI", 1], ["s-fastapi-use-cases", "FastAPI 활용 분야 3가지", 1], ["s-fastapi-install", "설치 — fastapi·uvicorn·nest_asyncio", 2], ["s-fastapi-first-app", "앱 객체·라우트 — 기본 코드", 2], ["s-fastapi-jupyter-run", "Jupyter에서 가동 (문제 많음)", 2], ["s-fastapi-py-run", ".py 파일로 가동 (권장)", 2], ["s-fastapi-routes", "라우트 추가와 접근 제어", 3], ["s-fastapi-post-get", "POST·GET 라우트 — 두 통로", 3], ["s-fastapi-html-link", "웹 페이지와 API 연동 (바이브 코딩)", 4], ["s-fastapi-cors", "CORS — 교차 출처 차단과 허용", 4], ["s-fastapi-upload", "파일 업로드 API — multipart", 4], ["s-fastapi-mysql-link", "MySQL 연동 — db_info·SELECT·DELETE", 5], ["s-fastapi-fa-travel-api", "DB를 API로 노출 — travel_api.py", 5], ["s-fastapi-fa-api-path", "경로 파라미터로 조회 건수 받기", 5]]}, {"key": "mysql", "label": "MySQL", "group": "데이터베이스", "title": "MySQL 통합 학습노트", "metrics": ["컨테이너 ≠ RDS", "로그 → 설정 수정", "백업은 컨테이너 밖"], "parts": ["DB 개념과 설치", "접속·설정·문자셋·포트", "SQL 기본부터 응용까지", "계정·권한·보안", "백업·복구·복제", "클라우드와 다른 DB"], "secs": [["s-mysql-mx-overview", "DB와 SQL 개요 — 분류·범위·구조·도구", 1], ["s-mysql-mx-install", "VM에 MySQL 설치와 포트 개방", 1], ["s-mysql-mx-container", "컨테이너 MySQL — RDS형 구성과 실행", 1], ["s-mysql-mx-connect", "접속·상태 확인·데몬 관리 (재시작·고스트 프로세스)", 2], ["s-mysql-mx-mycnf", "설정 파일 my.cnf — 작성 규칙·경량화·컨테이너 전달·연결 수", 2], ["s-mysql-mx-charset", "문자셋·콜레이션과 설정 오류 복구", 2], ["s-mysql-mx-port", "포트 변경 — my.cnf·포트포워딩·클라이언트 3종 세트", 2], ["s-mysql-mx-ddl", "DB·테이블 만들기·기본 조회·삭제", 3], ["s-mysql-mx-select", "조회 조건 — LIMIT·WHERE·ORDER BY·집계·LIKE", 3], ["s-mysql-analysis-tables", "분석용 테이블 구성과 ERD", 3], ["s-mysql-mirroring", "미러링 — 시트 데이터를 INSERT 문으로 복제", 3], ["s-mysql-join-view", "JOIN과 VIEW 테이블", 3], ["s-mysql-sql-travel-payment", "응용 실습 — travel_payment 문제 풀이", 3], ["s-mysql-sql-review", "SQL 복습 — 조건 조합과 집계로 답 검증", 3], ["s-mysql-mx-account", "계정 — 사용자와 접속 위치의 한 쌍", 4], ["s-mysql-mx-grant", "권한 — GRANT와 권한 테이블", 4], ["s-mysql-mx-dbeaver", "DBeaver 원격 접속", 4], ["s-mysql-mx-userdel", "사용자 삭제·재생성 사고와 레플리카 위험", 4], ["s-mysql-mx-imgsec", "이미지 배포 보안과 받은 이미지 계정 점검", 4], ["s-mysql-mx-backup", "백업과 복구 — 필요성·mysqldump·사고 재현", 5], ["s-mysql-replica", "마스터 · 워커 복제(Replica)와 동기화 점검", 5], ["s-mysql-gcp-cloudsql", "GCP VM과 Cloud SQL — 관리형 DB의 사용자·DB·접속", 6], ["s-mysql-gcp-mariadb", "GCP VM에 MariaDB 직접 구축 — 설치·방화벽·문자셋·계정", 6], ["s-mysql-sqlite-file-db", "SQLite — 서버·포트 없는 파일 DB", 6]]}, {"key": "postgresql", "label": "PostgreSQL", "group": "데이터베이스", "title": "PostgreSQL 통합 학습노트", "metrics": ["설치 → 스트림 → initdb", "pgdata 볼륨 · restart", "백업·복구 · search_path"], "parts": ["개념과 설치", "접속·인증·설정", "사용자·권한·스키마", "백업·복구", "원격 접속·데이터 적재·조회"], "secs": [["s-postgresql-px-install", "PostgreSQL 개요와 설치 — 방식·버전·모듈 스트림", 1], ["s-postgresql-pg-init", "초기화 · 설치 경로 · 설정 파일", 1], ["s-postgresql-pg-run", "[컨테이너] 공식 이미지·이름 있는 볼륨과 컨테이너 실행", 1], ["s-postgresql-px-psql", "psql 접속·관리자 계정·메타 명령", 2], ["s-postgresql-px-hba", "접속 인증 — pg_hba.conf와 인증 방식 전환", 2], ["s-postgresql-px-conf", "데몬 설정 — postgresql.conf·로그·재시작 검증", 2], ["s-postgresql-pg-encoding", "인코딩 확인과 설정 시점", 2], ["s-postgresql-px-user", "사용자·DB·소유자", 3], ["s-postgresql-px-grant", "권한 부여와 회수 — GRANT·REVOKE·접속 전환", 3], ["s-postgresql-px-schema", "스키마와 search_path", 3], ["s-postgresql-pg-backup", "백업과 복구 (pg_dump · DROP DATABASE · psql -f)", 4], ["s-postgresql-px-dbeaver", "DBeaver 원격 접속과 테이블 적재", 5], ["s-postgresql-pg-select-syntax", "PostgreSQL SELECT 문법 — MySQL과 다른 지점", 5]]}, {"key": "vectordb", "label": "VectorDB", "group": "데이터베이스", "title": "VectorDB 통합 학습노트", "metrics": ["차원 · 거리 지표", "소스 설치 · Debian apt", "텍스트 · 이미지 임베딩"], "parts": ["벡터 개념", "pgvector 설치", "vector 확장·권한·테이블", "텍스트 유사도 검색", "이미지 유사도 검색 (CLIP)"], "secs": [["s-vectordb-vdb-vector-db-compare", "벡터 지원 DB 범위", 1], ["s-vectordb-vdb-vector-basics", "벡터 DB 기초 (저장 지표·거리 계산)", 1], ["s-vectordb-vdb-embedding", "벡터·임베딩·임베딩 모델", 1], ["s-vectordb-vdb-metrics", "거리 지표 3종·계산 검증", 1], ["s-vectordb-vdb-binary", "이미지·영상 바이트 저장·파일 형식", 1], ["s-vectordb-vdb-vector-install", "pgvector 소스 설치 (make)", 2], ["s-vectordb-vdb-vector-apt", "컨테이너 Debian에 pgvector 설치", 2], ["s-vectordb-vdb-vector-db", "vector 확장·VectorDB (차원·유사도)", 3], ["s-vectordb-vdb-vector-grant", "vector 권한·접속", 3], ["s-vectordb-vdb-vector-order", "vector 적용 순서·인계", 3], ["s-vectordb-vdb-vector-similarity", "vector 테이블·유사도 정렬", 3], ["s-vectordb-vdb-vector-search", "유사도 검색 문법·연산자별 결과", 4], ["s-vectordb-vdb-embedding-insert", "설명 테이블·임베딩 자동 입력", 4], ["s-vectordb-vdb-vector-query", "검색어 임베딩·모델 교체", 4], ["s-vectordb-vdb-image-pipeline", "이미지 임베딩 파이프라인", 5], ["s-vectordb-vdb-clip-model", "CLIP 모델 선택·색상 체계", 5], ["s-vectordb-vdb-clip-arch", "CLIP 구조 (토크나이저·패치·차원)", 5], ["s-vectordb-vdb-image-insert", "이미지 벡터 테이블·반복 INSERT", 5], ["s-vectordb-vdb-double-select", "서브쿼리(더블 셀렉트)·ilike", 5], ["s-vectordb-vdb-image-similarity", "저장 이미지끼리 유사도 검색", 5], ["s-vectordb-vdb-user-image-search", "사용자 이미지 검색 (params·cast)", 5]]}, {"key": "docker", "label": "Docker", "group": "컨테이너", "title": "Rocky Linux 9 기반 Docker 클라우드 구축과 배포 파이프라인", "metrics": ["PID 1 = systemd", "CPU · MEM · DISK", "commit → tag → push"], "parts": ["클라우드 구조와 설치", "이미지·컨테이너·Compose", "접속·네트워크·볼륨", "서비스 구성", "이미지 배포와 CI/CD"], "secs": [["s-docker-cloud-concept", "클라우드 구조·실습 환경", 1], ["s-docker-host-setup", "호스트 세팅·Docker 설치", 1], ["s-docker-image-dockerfile", "이미지·PID 1·Dockerfile", 2], ["s-docker-container-ops", "컨테이너 생성·자원·관리", 2], ["s-docker-compose", "Docker Compose", 2], ["s-docker-container-access", "접속·기본 세팅(SSH)", 3], ["s-docker-docker-network", "포트 게시·iptables·네트워크", 3], ["s-docker-volume-config", "볼륨 마운트·실행 중 설정 변경", 3], ["s-docker-services", "서비스 구성(웹·FTP·MySQL)", 4], ["s-docker-hub-cicd", "이미지화·Docker Hub·CI/CD", 5]]}, {"key": "spark", "label": "Spark", "group": "데이터 처리", "title": "Spark 통합 학습노트", "metrics": ["개념 → 설치 → 운영", "7077 · 8080 · 8888", "spark-net + --host"], "parts": ["개념과 설계", "설치와 환경 구성", "클러스터 기동·운영", "작업 실행과 앱 관리", "문제 해결", "DB 연동", "AI 라이브러리"], "secs": [["s-spark-spark-concept", "Spark 개념과 구성 요소", 1], ["s-spark-spark-cluster", "클러스터 구조·포트·자원 설계", 1], ["s-spark-spark-vm-setup", "서버 2대 준비: 계정·SSH 키·hosts", 2], ["s-spark-kx-install", "Spark 설치 — tarball 직접 설치와 Docker 이미지", 2], ["s-spark-kx-env", "환경변수(~/.bashrc)와 설정 파일(spark-env.sh·workers)", 2], ["s-spark-kx-run", "클러스터 기동·정지·워커 증감", 3], ["s-spark-spark-api-port", "실행 중인 컨테이너에 API 포트 추가", 3], ["s-spark-kx-submit", "작업 실행 — spark-submit·pyspark 셸·주피터·고스트 세션", 4], ["s-spark-kx-trouble", "트러블슈팅 — 워커 Java 경로·컨테이너 시간대", 5], ["s-spark-spark-api-mysql", "공공 API 데이터 확보와 MySQL 적재", 6], ["s-spark-spark-jdbc", "Spark JDBC 연동: MySQL 테이블 읽기", 6], ["s-spark-spark-movie-agg", "응용: 박스오피스 집계와 셔플 파티션", 6], ["s-spark-kx-pg", "PostgreSQL 연동 준비 — 환경·JDBC jar·Python 드라이버", 6], ["s-spark-spark-torch", "Spark 컨테이너에 PyTorch·임베딩 라이브러리 설치", 7]]}, {"key": "pyspark", "label": "PySpark", "group": "데이터 처리", "title": "PySpark 통합 학습노트", "metrics": ["노트북 → DataFrame → SQL", "8888 · 4040", "pandas 경유 → createDataFrame"], "parts": ["실습 환경", "실행 방식과 자원", "DataFrame과 Spark SQL", "UDF", "외부 데이터 연동 (DB·API)", "벡터·이미지 결과 읽기"], "secs": [["s-pyspark-pyspark-setup", "PySpark 실습 환경 (설치·주피터·실무 차이)", 1], ["s-pyspark-pyspark-python-libs", "파이썬 데이터 라이브러리·PySpark 구성", 1], ["s-pyspark-pyspark-python-install", "마스터·워커 파이썬 설치", 1], ["s-pyspark-pyspark-jupyter", "PySpark 환경변수·JupyterLab 실행", 1], ["s-pyspark-pyspark-jupyter-use", "JupyterLab 화면·노트북·커널", 1], ["s-pyspark-pyspark-vscode-jupyter", "VS Code 원격 Jupyter 서버 연결", 1], ["s-pyspark-pyspark-examples", "예제 프로그램 (WordCount·PySpark)", 2], ["s-pyspark-pyspark-jupyter-submit", "Jupyter 제출·코어·메모리 한계", 2], ["s-pyspark-pyspark-csv-shell", "샘플 csv 준비와 셸 모드 읽기", 2], ["s-pyspark-pyspark-py-submit", "파이썬 파일 제출과 spark-submit", 2], ["s-pyspark-pyspark-template", "PySpark 기본 코드 템플릿", 3], ["s-pyspark-pyspark-array2d", "2차원 배열 (pandas vs Spark)", 3], ["s-pyspark-pyspark-product-csv", "실습용 CSV (product.csv)", 3], ["s-pyspark-pyspark-df-func", "DataFrame 조회·집계 (filter·groupBy)", 3], ["s-pyspark-pyspark-sql", "Spark SQL (임시 뷰·쿼리)", 3], ["s-pyspark-pyspark-sql-func", "SQL 수치 함수와 집계 함정", 3], ["s-pyspark-pyspark-window", "윈도우 함수 (partitionBy·순위·누적 합산)", 3], ["s-pyspark-pyspark-udf", "UDF (사용자 정의 함수)", 4], ["s-pyspark-pyspark-pandas-udf", "pandas UDF 실습 (AI 코드·검토·실행)", 4], ["s-pyspark-pyspark-udf-errors", "pandas UDF 오류 대응", 4], ["s-pyspark-pyspark-mariadb-link", "Spark ↔ MariaDB 연동 (JDBC → pymysql+pandas)", 5], ["s-pyspark-pyspark-pymysql-read", "pymysql 접속 → pandas → Spark DataFrame", 5], ["s-pyspark-pyspark-api-to-spark", "API를 Spark로 읽어 SQL 실행", 5], ["s-pyspark-pyspark-pg-link", "Spark → PostgreSQL 연동 실습", 5], ["s-pyspark-pyspark-sqlalchemy", "SQLAlchemy 엔진으로 PostgreSQL 연결", 5], ["s-pyspark-pyspark-result-long", "Spark 결과 값 변환과 응용문제", 5], ["s-pyspark-pyspark-vector-read", "벡터 컬럼 SELECT를 Spark로 읽기", 6], ["s-pyspark-pyspark-image-search", "이미지 유사도 결과를 Spark로 읽기", 6]]}, {"key": "aws", "label": "AWS", "group": "클라우드", "title": "AWS 클라우드 통합 학습노트", "metrics": ["Lambda · S3 · API Gateway", "ECR push → Fargate ECS", "ECS Exec · hostconfig.json"], "parts": ["Lambda 기본", "VS Code로 Lambda 개발", "결합 실습 준비와 S3 기본", "S3와 Lambda 연동", "API Gateway · 업로드 서비스 완성", "DynamoDB와 Lambda · FastAPI 배포", "EC2 · ECR · ECS 배포와 운영", "Kubernetes · k3s 입문과 파드 구축", "k3s 핵심 리소스 · Service · Label · 디버깅", "k3s 멀티노드(Master·Worker) · ConfigMap · NFS"], "secs": [["s-aws-lambda-overview", "Lambda 개요 — 서버리스와 과금"], ["s-aws-create-function", "함수 생성 — 이름·런타임·권한"], ["s-aws-stateful-stateless", "사용자 지정 설정 — 스테이트풀·스테이트리스"], ["s-aws-advanced-settings", "추가 설정 8항목 — 모두 기본값"], ["s-aws-console-editor", "콘솔 코드 편집기와 Deploy"], ["s-aws-test-event", "테스트 이벤트로 실행"], ["s-aws-event-handling", "이벤트 처리 — 키 추출·한글 응답"], ["s-aws-iam-role-policy", "IAM 주체(User·Group·Role)와 정책 원리(Trust · Permissions Policy)"], ["s-aws-iam-access-key", "IAM 액세스 키 발급"], ["s-aws-toolkit-cli", "VS Code 준비 — Toolkit·AWS CLI"], ["s-aws-toolkit-login", "Toolkit 로그인 — IAM 자격 증명"], ["s-aws-region-setup", "리전 설정과 리소스 확인"], ["s-aws-vscode-upload", "Lambda ↔ VS Code 연결·업로드"], ["s-aws-lambda-exception", "Lambda 예외 처리 — try·except·finally"], ["s-aws-lab-environment", "실습 환경 — Lambda·S3·API Gateway 결합"], ["s-aws-s3-overview", "S3 개요 — 거대 창고와 내구성"], ["s-aws-bucket-types", "버킷 유형 — 범용과 디렉터리"], ["s-aws-bucket-options", "버킷 만들기 옵션 — 이름부터 객체 잠금까지"], ["s-aws-iam-s3-policy", "권한 설정 — Lambda 실행 역할에 S3 정책"], ["s-aws-s3-trigger", "S3 트리거 — 버킷 이벤트로 Lambda 실행"], ["s-aws-s3-console-upload", "콘솔에서 S3 폴더·파일 올리기와 삭제"], ["s-aws-boto3-client", "boto3 — 클라이언트 설정과 폴더 만들기"], ["s-aws-presigned-url", "presigned URL 업로드 Lambda — fileup.py"], ["s-aws-upload-html", "HTML 업로드 페이지 — 클로드로 생성"], ["s-aws-api-gateway", "API Gateway 연결 — HTTP API"], ["s-aws-cors", "CORS 오류 해결 — S3·Lambda·API Gateway"], ["s-aws-dynamo-types-arch", "DynamoDB 데이터 구조 · 키 · 자료형(Scalar/Document/Set) · NoSQL 도입 이유"], ["s-aws-dynamo-cli-partiql", "DynamoDB 기초 · AWS CLI v2 · PartiQL · DataGrip 연동"], ["s-aws-dynamo-map-backup-api", "DynamoDB 중첩 Map · 백업(AWS Backup/CLI) · 공공데이터 Open API 적재"], ["s-aws-dynamo-lambda-setup", "apink-db 생성 · CloudWatch 로그 인사이트 · 환경변수 TABLE_NAME · IAM 권한"], ["s-aws-dynamo-select", "PartiQL 한 건 조회(dy_select.py) · ? 바인딩 · TypeDeserializer·Decimal"], ["s-aws-dynamo-all-limit", "100개 조회(dy_all.py) · ** 언패킹 · PartiQL LIMIT 부재와 NextToken"], ["s-aws-apigw-proxy-search", "API Gateway {proxy+} 경로 · 정류장 검색(dy_api.py) · CORS 축소"], ["s-aws-lambda-fastapi-zip", "FastAPI + Mangum · Lambda zip 배포 패키지(pip --platform)"], ["s-aws-lambda-403-404-500", "403·404·500 오류 분리 · IAM 권한부여 해제 · base_path"], ["s-aws-dynamo-binary-upload", "이미지 바이너리 업로드 · PutItem AccessDenied 500 · 400KB 한도"], ["s-aws-lambda-timeout-svg-webp", "Lambda 제한시간(15분)·메모리(128~512MB)·6MB 한도 · SVG/WebP/WebM"], ["s-aws-ec2-cli-ecr", "EC2·AWS CLI·ECR 준비 — 액세스 키·로그인"], ["s-aws-sg-ports", "보안그룹 포트 개방 — 8080·9021·패시브 30000-30004"], ["s-aws-minimal-container", "Rocky 9 minimal 이미지·Tomcat·vsftpd·hostconfig.json"], ["s-aws-ecs-concepts-compare", "ECS 구조·네임스페이스·Batch·ECS·Lambda 비교·EBS"], ["s-aws-ecs-cluster-exec", "ECS 클러스터·ECR 푸시·Fargate·ECS Exec·SSH 포트"], ["s-aws-ecs-exec-detail", "AWS CLI(서울)·ECR 로그인 오류와 ECS Exec 실습"], ["s-aws-ecs-mysql-volatile", "MySQL Compose 배포·DBeaver·task 재시작과 데이터 휘발"], ["s-aws-ecs-postgres", "PostgreSQL 16 ECR 푸시(볼륨 주의)와 Fargate 실행"], ["s-aws-k3s-msa-criteria", "쿠버네티스 사용 4대 기준 · MSA 구성도(Kafka · Eureka)"], ["s-aws-k8s-overview-install", "Kubernetes 개요·사양 비교와 k3s 설치(Docker 정지·swap·PATH)"], ["s-aws-k8s-arch-nodes", "Docker↔K8S 개념 대응 · 노드 구성·비용 · 실습 아키텍처"], ["s-aws-kubectl-nodeport", "kubectl 기본·deployment·pod·NodePort 서비스"], ["s-aws-k3s-ingress-iptables", "k3s 외부 접속 — 단계별 도달 확인·Traefik Ingress·iptables"], ["s-aws-k3s-scale-svc", "deploy 정지·가동(replicas) · 서비스 삭제·expose·404 구분"], ["s-aws-k3s-yaml-patch", "YAML 추출(-o yaml) · patch · 편집 · apply 반영"], ["s-aws-k3s-nodeport-traefik", "NodePort 범위 변경(config.yaml) · 80 직접 지정 · Traefik 비활성화"], ["s-aws-k3s-debian-nginx", "Debian 파드(nginx) 내부 수정 · apt · useradd -m · deploy 삭제 시 svc 정리"], ["s-aws-k3s-rocky-ssh", "Rocky 9 minimal 파드(-- sleep infinity) · SSH 8022 · patch 고정"], ["s-aws-k3s-rocky-ftp-apache", "같은 파드에 vsftpd(8021·패시브)·Apache(80) 추가 · YAML 블록 복사"], ["s-aws-k3s-mysql-pod", "MySQL 파드(set env) · ClusterIP vs NodePort 3306 · DBeaver"], ["s-aws-k3s-postgres-pod", "PostgreSQL 16 파드 · pg_hba.conf/postgresql.conf · NodePort 5432 고정"], ["s-aws-k3s-yaml-resources-udp", "YAML 속성(apiVersion·spec·resources 100m/1Gi·targetPort) · UDP 4000"], ["s-aws-k3s-kubectl-ops-ctx", "kubectl(logs·describe·top·port-forward) · 기본 네임스페이스 변경"], ["s-aws-k3s-label-selector", "Label과 Selector(--show-labels·--selector·--overwrite·키-)"], ["s-aws-k3s-service-4types", "Service 4타입(ClusterIP·NodePort·LoadBalancer·ExternalName) · HPA"], ["s-aws-k3s-clusterip-lb", "ClusterIP(10.43.x.x) 로드밸런싱 · Endpoints 확인"], ["s-aws-k3s-headless-dns", "Headless Service(clusterIP: None) · Pod DNS 접속"], ["s-aws-k3s-ecr-secret-debug", "ECR imagePullSecrets(12시간 토큰) · Endpoints &lt;none&gt; 디버깅"], ["s-aws-k3s-master-worker-prep", "k3s 마스터·워커 준비(EC2 2대 · delete svc) · 클러스터·Service·Secret"], ["s-aws-k3s-master-worker-join", "마스터·워커 조인(node-token·k3s-agent) · 포트 6443·8472·10250"], ["s-aws-k3s-worker-ctr-nodeport", "워커 확인(ctr·crictl ps) · replicas=2 · 전용 네임스페이스(apink)"], ["s-aws-k3s-configmap-volume", "ConfigMap(nginx-html) 볼륨 마운트 · kubectl patch · YAML 탭 금지"], ["s-aws-k3s-nfs-server-mount", "NFS 서버·워커 마운트(2049·111) · 재연결(k3s-agent.service.env)"], ["s-aws-k3s-pv-pvc", "PV·PVC(RWX·Retain·Bound) · ConfigMap(nginx-cnf) · Deployment 마운트"], ["s-aws-k3s-nfs-ops-cleanup", "NFS 운영(rollout restart·백업·/etc 공유 금지) · 해제(umount·delete pv)"]]}, {"key": "cheat", "label": "치트시트", "group": "명령어 모음", "title": "통합 명령어 치트시트", "metrics": [], "parts": ["리눅스 기반", "서버·컨테이너", "데이터베이스", "분산 처리", "애플리케이션·클라우드"], "secs": [["s-cheat-cx-term", "터미널·파일·편집", 1], ["s-cheat-cx-user", "사용자·권한", 1], ["s-cheat-cx-sys", "시스템 점검·로그·패키지", 1], ["s-cheat-cx-net", "네트워크·원격 접속·포트", 1], ["s-cheat-cx-shell", "셸 스크립트·자동화", 1], ["s-cheat-cx-web", "웹·FTP 서버", 2], ["s-cheat-cx-was", "WAS(Tomcat)·Java", 2], ["s-cheat-cx-docker", "Docker 컨테이너", 2], ["s-cheat-cx-mysql", "MySQL·MariaDB 설치·접속·설정", 3], ["s-cheat-cx-pg", "PostgreSQL 설치·접속·설정", 3], ["s-cheat-cx-dbuser", "DB 계정·권한·스키마", 3], ["s-cheat-cx-sql", "SQL 작성·조회", 3], ["s-cheat-cx-backup", "백업·복구·복제", 3], ["s-cheat-cx-vector", "벡터 DB·임베딩", 3], ["s-cheat-cx-spark", "Spark 클러스터 구축·운영", 4], ["s-cheat-cx-jupyter", "PySpark 실행 환경·주피터", 4], ["s-cheat-cx-pyspark", "PySpark 데이터 처리", 4], ["s-cheat-cx-link", "외부 데이터 연동 (DB·API)", 4], ["s-cheat-cx-python", "Python 문법", 5], ["s-cheat-cx-fastapi", "FastAPI", 5], ["s-cheat-cx-aws", "AWS Lambda·S3", 5]]}];
+  var SUBJ = [{"key": "linux", "label": "Linux", "group": "운영체제", "title": "리눅스 통합 학습노트", "metrics": ["NAT + 호스트 전용 → SSH 22", "권한 r4·w2·x1 · chmod · 디렉터리 권한 · SGID·umask", "useradd → passwd · skill · userdel -r · tar·gpg · ssh-copy-id · rsync·lsyncd"], "parts": ["설치와 원격 접속", "기본 명령과 파일 다루기", "사용자와 권한", "시스템 관리와 모니터링", "서버 간 키 인증과 동기화"], "secs": [["s-linux-sec-vbox-install", "VirtualBox·CentOS Stream 9 설치", 1], ["s-linux-sec-network", "네트워크 구성 (IP·NAT·호스트 전용·고정 IP·포트포워딩)", 1], ["s-linux-sec-remote", "원격 접속 (PuTTY · SSH · sshd_config · FileZilla)", 1], ["s-linux-sec-shell", "터미널 기본·서버 종료·디렉터리 이동", 2], ["s-linux-sec-vi", "vi 편집기", 2], ["s-linux-sec-fileops", "파일·디렉터리 조작 (mv·cp·rm·rmdir·ln)", 2], ["s-linux-sec-find", "파일 검색 (find — -name · -mtime · -iname · -size · -exec)", 2], ["s-linux-sec-archive", "아카이브·압축(tar · gzip · bzip2) 및 암호화(gpg)", 2], ["s-linux-sec-useradd", "사용자 추가·비밀번호·그룹 관리 (useradd · passwd · groupadd · usermod · 공용 디렉터리)", 3], ["s-linux-sec-userdel", "사용자 삭제·복구", 3], ["s-linux-sec-perm", "파일 권한·SGID·umask (chmod · chgrp · chown · ls -al) · SELinux·su·sudo(wheel)", 3], ["s-linux-sec-sysinfo", "시스템 상태 확인·호스트 이름 (free · df · uname · os-release · hostnamectl) · 디스크 배분 · Redirection", 4], ["s-linux-sec-package", "패키지 설치·검색·삭제 (dnf·rpm·dpkg)", 4], ["s-linux-sec-log", "로그 확인 (/var/log — 관제 기록 · 로그별 내용 · vi 검색 · 공격 흔적)", 4], ["s-linux-sec-session", "접속자 확인·강제 접속 해제", 4], ["s-linux-sec-sync", "서버 간 SSH 키 인증·파일 동기화 (ssh-keygen · ssh-copy-id · rsync · lsyncd)", 5]]}, {"key": "shell", "label": "Shell", "group": "운영체제", "title": "Shell 스크립트 통합 학습노트", "metrics": ["1번 줄 #!/bin/bash → chmod 700 → ./실행", "if [ 조건 ]; then · -eq · &amp;&amp; · || · read", "for · while · until · 배열 · break · 함수 · case"], "parts": ["스크립트 문법", "날짜·백업·스케줄 자동화"], "secs": [["s-shell-sec-shellscript", "Shell 스크립트 기초 (작성 · 실행 권한 · 변수 · 산술)", 1], ["s-shell-sec-shellcond", "Shell 조건문·입력 (if · elif · 비교 연산자 · 논리 연산자 · read)", 1], ["s-shell-sec-shellloop", "Shell 반복문·배열 (for · while · until · 배열 · 이중 반복문 · break)", 1], ["s-shell-sec-shellfunc", "Shell 함수·선택문 (case · 함수 선언·인자 · 지역/전역 변수 · systemctl is-active · 배열 응용)", 1], ["s-shell-sec-date", "날짜·시간 다루기 (date — 포맷 서식 · 날짜 계산 · 백업 파일 이름)", 2], ["s-shell-sec-backup", "백업 스크립트 (cp -a 속성 유지 · rsync 동기화 · 날짜 폴더 자동 백업 · 경로 실수)", 2], ["s-shell-sec-cron", "작업 스케줄 자동 실행 (crontab — 5필드 · crond · 백업·삭제 스케줄)", 2], ["s-shell-sec-shellops", "셸로 설치·실행 자동화 (dnf install -y · exec)", 2]]}, {"key": "vsftpd", "label": "vsFTPd", "group": "서버 서비스", "title": "vsftpd(FTP) 통합 학습노트", "metrics": ["변경 → restart → 같은 조건 접속 확인", "보안 4축 : 익명 · 쓰기 · chroot · 포트", "ftp-kr 동기화 · 포트 9021 · 타임아웃 기준"], "parts": ["개요와 기본 설정", "세부 설정", "오류 대응", "활용: VS Code와 클라우드"], "secs": [["s-vsftpd-sec-overview", "vsftpd 개요·작업 요령", 1], ["s-vsftpd-sec-conf", "vsftpd.conf 기본 설정 (라인별)", 1], ["s-vsftpd-sec-port", "포트 변경 (listen_port · 포트 선택 · 포트 포워딩)", 2], ["s-vsftpd-sec-timeout", "타임아웃 (idle_session_timeout · data_connection_timeout)", 2], ["s-vsftpd-sec-ascii", "ASCII/Binary 전송 · 확장자 차단(deny_file)", 2], ["s-vsftpd-sec-chroot", "홈 디렉토리 밖 접근 막기 (chroot)", 2], ["s-vsftpd-sec-trouble", "설정 오류 대응 (systemctl status · journalctl)", 3], ["s-vsftpd-sec-ftpkr", "VS Code FTP 동기화 (ftp-kr · remotePath)", 4], ["s-vsftpd-sec-cloud-ftp", "클라우드 VM FTP 연결과 AI 사이트", 4]]}, {"key": "httpd", "label": "Apache", "group": "서버 서비스", "title": "httpd(Apache) 통합 학습노트", "metrics": ["웹 / WAS / Node 구분 · 호스팅 ≠ 클라우드", "httpd 설치 → start → 포트포워딩 → enable", "DocumentRoot · 705 · DirectoryIndex · Copilot 웹 제작"], "parts": ["웹 서비스 개념", "설치와 기동", "설정 실습", "활용: AI로 웹 만들기"], "secs": [["s-httpd-sec-concept", "웹 서비스 종류 · 호스팅 · HTTPS", 1], ["s-httpd-sec-status", "HTTP 상태 코드 — 대역별 책임·코드별 의미", 1], ["s-httpd-sec-install", "httpd 설치 전 확인 · dnf 검색 · 버전 · wget", 2], ["s-httpd-sec-service", "httpd 설치 · 기동 · 포트포워딩 · 자동 시작", 2], ["s-httpd-sec-conf", "httpd.conf 구조 · 줄별 의미", 2], ["s-httpd-sec-listen", "포트 변경 실습 (Listen)", 3], ["s-httpd-sec-docroot", "사용자 웹 디렉토리 (DocumentRoot · 권한 · Directory 블록)", 3], ["s-httpd-sec-index", "기본 페이지 (DirectoryIndex) · 랜딩 페이지", 3], ["s-httpd-sec-vhost", "가상 호스팅 (Virtual Hosting · userdir.conf · 배포판 차이)", 3], ["s-httpd-sec-copilot", "AI 웹 제작(GitHub Copilot) · 웹 디자인 팁", 4]]}, {"key": "nginx", "label": "Nginx", "group": "서버 서비스", "title": "nginx 통합 학습노트", "metrics": ["/etc/nginx/nginx.conf", "모듈 스트림 → nginx*", "proxy_pass 80 → 8080"], "parts": ["설치와 기본 구조", "웹 루트와 에러 페이지", "프록시 연동", "클라우드 배포와 도메인"], "secs": [["s-nginx-nginx-install", "nginx 설치 — 모듈 스트림·라이브러리 전체 설치", 1], ["s-nginx-nginx-conf", "nginx.conf 구조·줄별 의미와 기동·접속 확인", 1], ["s-nginx-nginx-worker", "워커 설정 (worker_processes · worker_connections)", 1], ["s-nginx-nginx-root", "웹 루트 변경 (root · 사용자 디렉토리)", 2], ["s-nginx-nginx-home-root", "웹 루트를 사용자 홈으로 — 403과 홈 권한", 2], ["s-nginx-nginx-error", "사용자 정의 에러 페이지 (error_page · internal)", 2], ["s-nginx-nginx-proxy", "프록시 연동 (80 → 8080 WAS)", 3], ["s-nginx-nginx-cloud", "클라우드 VM 웹 서비스 — nginx 설치와 방화벽 80", 4], ["s-nginx-nginx-domain", "도메인 연결 — DNS 조회와 접속 확인", 4]]}, {"key": "was", "label": "WAS", "group": "서버 서비스", "title": "WAS(Tomcat) 통합 학습노트", "metrics": ["Java ↔ Tomcat 버전", "root 설치 · mz 실행", "update-alternatives"], "parts": ["개요", "실습 환경 — 컨테이너 구성", "Java 설치와 버전 관리", "Tomcat 설치와 설정", "가동·정지"], "secs": [["s-was-was-procedure", "WAS 세팅 절차 정리 (서비스 3단계 · 포트 3개)", 1], ["s-was-tomcat-spring", "Tomcat 버전과 Spring · Spring Boot 관계", 1], ["s-was-was-setup", "WAS 컨테이너 구성과 Java·Tomcat 버전 조합", 2], ["s-was-wx-java", "Java 설치와 버전 추가·전환 (JAVA_HOME·update-alternatives)", 3], ["s-was-wx-tomcat", "Tomcat 설치 — 설치 주체·내려받기·디렉터리 구조", 4], ["s-was-wx-conf", "Tomcat 설정 — server.xml 포트 3개와 web.xml 첫 화면", 4], ["s-was-wx-run", "Tomcat 가동·정지·포트 확인과 실행 소유자", 5]]}, {"key": "python", "label": "Python", "group": "애플리케이션", "title": "Python 통합 학습노트", "metrics": ["from … import", "첫 인자가 메서드 종류", "크롤링은 로컬에서"], "parts": ["기초", "문법", "활용: 웹 크롤링"], "secs": [["s-python-py0-run", "파이썬 실행 환경과 첫 파일 (셔뱅·chmod·print·input)", 1], ["s-python-py0-func", "함수 (def·return·lambda)", 1], ["s-python-py0-cond", "자료형과 조건문 (문자·숫자·if·elif·else·중첩 if·and·or)", 1], ["s-python-py0-loop", "반복문과 배열 (for·range·while·리스트·sort)", 1], ["s-python-py0-env", "윈도우 개발환경 (Node.js·Python·VS Code·Claude Code·Remote SSH)", 1], ["s-python-py-syntax", "파이썬 문법 최소 세트 (import·from·as·파일 읽기)", 2], ["s-python-py-basics", "파이썬 기초로 동작 확인 (if·for·정렬)", 2], ["s-python-py-lambda", "lambda 표현식 (익명 함수)", 2], ["s-python-py-class", "파이썬 클래스 (인스턴스·정적·클래스 메서드)", 2], ["s-python-py-crawling", "이미지 수집 (웹 크롤링)", 3]]}, {"key": "fastapi", "label": "FastAPI", "group": "애플리케이션", "title": "FastAPI 통합 학습노트", "metrics": ["GET · POST · PUT · DELETE", "uvicorn main:app", "CORSMiddleware · 80 ↔ 9999"], "parts": ["API 개념", "설치와 가동", "라우트와 요청", "웹 페이지 연동·CORS·업로드", "DB 연동 API"], "secs": [["s-fastapi-api-concept", "API 개념과 HTTP 메서드", 1], ["s-fastapi-data-formats", "응답 형식 — JSON·XML·CSV", 1], ["s-fastapi-rest-fastapi", "REST·RESTful과 FastAPI", 1], ["s-fastapi-use-cases", "FastAPI 활용 분야 3가지", 1], ["s-fastapi-install", "설치 — fastapi·uvicorn·nest_asyncio", 2], ["s-fastapi-first-app", "앱 객체·라우트 — 기본 코드", 2], ["s-fastapi-jupyter-run", "Jupyter에서 가동 (문제 많음)", 2], ["s-fastapi-py-run", ".py 파일로 가동 (권장)", 2], ["s-fastapi-routes", "라우트 추가와 접근 제어", 3], ["s-fastapi-post-get", "POST·GET 라우트 — 두 통로", 3], ["s-fastapi-html-link", "웹 페이지와 API 연동 (바이브 코딩)", 4], ["s-fastapi-cors", "CORS — 교차 출처 차단과 허용", 4], ["s-fastapi-upload", "파일 업로드 API — multipart", 4], ["s-fastapi-mysql-link", "MySQL 연동 — db_info·SELECT·DELETE", 5], ["s-fastapi-fa-travel-api", "DB를 API로 노출 — travel_api.py", 5], ["s-fastapi-fa-api-path", "경로 파라미터로 조회 건수 받기", 5]]}, {"key": "mysql", "label": "MySQL", "group": "데이터베이스", "title": "MySQL 통합 학습노트", "metrics": ["컨테이너 ≠ RDS", "로그 → 설정 수정", "백업은 컨테이너 밖"], "parts": ["DB 개념과 설치", "접속·설정·문자셋·포트", "SQL 기본부터 응용까지", "계정·권한·보안", "백업·복구·복제", "클라우드와 다른 DB"], "secs": [["s-mysql-mx-overview", "DB와 SQL 개요 — 분류·범위·구조·도구", 1], ["s-mysql-mx-install", "VM에 MySQL 설치와 포트 개방", 1], ["s-mysql-mx-container", "컨테이너 MySQL — RDS형 구성과 실행", 1], ["s-mysql-mx-connect", "접속·상태 확인·데몬 관리 (재시작·고스트 프로세스)", 2], ["s-mysql-mx-mycnf", "설정 파일 my.cnf — 작성 규칙·경량화·컨테이너 전달·연결 수", 2], ["s-mysql-mx-charset", "문자셋·콜레이션과 설정 오류 복구", 2], ["s-mysql-mx-port", "포트 변경 — my.cnf·포트포워딩·클라이언트 3종 세트", 2], ["s-mysql-mx-ddl", "DB·테이블 만들기·기본 조회·삭제", 3], ["s-mysql-mx-select", "조회 조건 — LIMIT·WHERE·ORDER BY·집계·LIKE", 3], ["s-mysql-analysis-tables", "분석용 테이블 구성과 ERD", 3], ["s-mysql-mirroring", "미러링 — 시트 데이터를 INSERT 문으로 복제", 3], ["s-mysql-join-view", "JOIN과 VIEW 테이블", 3], ["s-mysql-sql-travel-payment", "응용 실습 — travel_payment 문제 풀이", 3], ["s-mysql-sql-review", "SQL 복습 — 조건 조합과 집계로 답 검증", 3], ["s-mysql-mx-account", "계정 — 사용자와 접속 위치의 한 쌍", 4], ["s-mysql-mx-grant", "권한 — GRANT와 권한 테이블", 4], ["s-mysql-mx-dbeaver", "DBeaver 원격 접속", 4], ["s-mysql-mx-userdel", "사용자 삭제·재생성 사고와 레플리카 위험", 4], ["s-mysql-mx-imgsec", "이미지 배포 보안과 받은 이미지 계정 점검", 4], ["s-mysql-mx-backup", "백업과 복구 — 필요성·mysqldump·사고 재현", 5], ["s-mysql-replica", "마스터 · 워커 복제(Replica)와 동기화 점검", 5], ["s-mysql-gcp-cloudsql", "GCP VM과 Cloud SQL — 관리형 DB의 사용자·DB·접속", 6], ["s-mysql-gcp-mariadb", "GCP VM에 MariaDB 직접 구축 — 설치·방화벽·문자셋·계정", 6], ["s-mysql-sqlite-file-db", "SQLite — 서버·포트 없는 파일 DB", 6]]}, {"key": "postgresql", "label": "PostgreSQL", "group": "데이터베이스", "title": "PostgreSQL 통합 학습노트", "metrics": ["설치 → 스트림 → initdb", "pgdata 볼륨 · restart", "백업·복구 · search_path"], "parts": ["개념과 설치", "접속·인증·설정", "사용자·권한·스키마", "백업·복구", "원격 접속·데이터 적재·조회"], "secs": [["s-postgresql-px-install", "PostgreSQL 개요와 설치 — 방식·버전·모듈 스트림", 1], ["s-postgresql-pg-init", "초기화 · 설치 경로 · 설정 파일", 1], ["s-postgresql-pg-run", "[컨테이너] 공식 이미지·이름 있는 볼륨과 컨테이너 실행", 1], ["s-postgresql-px-psql", "psql 접속·관리자 계정·메타 명령", 2], ["s-postgresql-px-hba", "접속 인증 — pg_hba.conf와 인증 방식 전환", 2], ["s-postgresql-px-conf", "데몬 설정 — postgresql.conf·로그·재시작 검증", 2], ["s-postgresql-pg-encoding", "인코딩 확인과 설정 시점", 2], ["s-postgresql-px-user", "사용자·DB·소유자", 3], ["s-postgresql-px-grant", "권한 부여와 회수 — GRANT·REVOKE·접속 전환", 3], ["s-postgresql-px-schema", "스키마와 search_path", 3], ["s-postgresql-pg-backup", "백업과 복구 (pg_dump · DROP DATABASE · psql -f)", 4], ["s-postgresql-px-dbeaver", "DBeaver 원격 접속과 테이블 적재", 5], ["s-postgresql-pg-select-syntax", "PostgreSQL SELECT 문법 — MySQL과 다른 지점", 5]]}, {"key": "vectordb", "label": "VectorDB", "group": "데이터베이스", "title": "VectorDB 통합 학습노트", "metrics": ["차원 · 거리 지표", "소스 설치 · Debian apt", "텍스트 · 이미지 임베딩"], "parts": ["벡터 개념", "pgvector 설치", "vector 확장·권한·테이블", "텍스트 유사도 검색", "이미지 유사도 검색 (CLIP)"], "secs": [["s-vectordb-vdb-vector-db-compare", "벡터 지원 DB 범위", 1], ["s-vectordb-vdb-vector-basics", "벡터 DB 기초 (저장 지표·거리 계산)", 1], ["s-vectordb-vdb-embedding", "벡터·임베딩·임베딩 모델", 1], ["s-vectordb-vdb-metrics", "거리 지표 3종·계산 검증", 1], ["s-vectordb-vdb-binary", "이미지·영상 바이트 저장·파일 형식", 1], ["s-vectordb-vdb-vector-install", "pgvector 소스 설치 (make)", 2], ["s-vectordb-vdb-vector-apt", "컨테이너 Debian에 pgvector 설치", 2], ["s-vectordb-vdb-vector-db", "vector 확장·VectorDB (차원·유사도)", 3], ["s-vectordb-vdb-vector-grant", "vector 권한·접속", 3], ["s-vectordb-vdb-vector-order", "vector 적용 순서·인계", 3], ["s-vectordb-vdb-vector-similarity", "vector 테이블·유사도 정렬", 3], ["s-vectordb-vdb-vector-search", "유사도 검색 문법·연산자별 결과", 4], ["s-vectordb-vdb-embedding-insert", "설명 테이블·임베딩 자동 입력", 4], ["s-vectordb-vdb-vector-query", "검색어 임베딩·모델 교체", 4], ["s-vectordb-vdb-image-pipeline", "이미지 임베딩 파이프라인", 5], ["s-vectordb-vdb-clip-model", "CLIP 모델 선택·색상 체계", 5], ["s-vectordb-vdb-clip-arch", "CLIP 구조 (토크나이저·패치·차원)", 5], ["s-vectordb-vdb-image-insert", "이미지 벡터 테이블·반복 INSERT", 5], ["s-vectordb-vdb-double-select", "서브쿼리(더블 셀렉트)·ilike", 5], ["s-vectordb-vdb-image-similarity", "저장 이미지끼리 유사도 검색", 5], ["s-vectordb-vdb-user-image-search", "사용자 이미지 검색 (params·cast)", 5]]}, {"key": "docker", "label": "Docker", "group": "컨테이너", "title": "Rocky Linux 9 기반 Docker 클라우드 구축과 배포 파이프라인", "metrics": ["PID 1 = systemd", "CPU · MEM · DISK", "commit → tag → push"], "parts": ["클라우드 구조와 설치", "이미지·컨테이너·Compose", "접속·네트워크·볼륨", "서비스 구성", "이미지 배포와 CI/CD"], "secs": [["s-docker-cloud-concept", "클라우드 구조·실습 환경", 1], ["s-docker-host-setup", "호스트 세팅·Docker 설치", 1], ["s-docker-image-dockerfile", "이미지·PID 1·Dockerfile", 2], ["s-docker-container-ops", "컨테이너 생성·자원·관리", 2], ["s-docker-compose", "Docker Compose", 2], ["s-docker-container-access", "접속·기본 세팅(SSH)", 3], ["s-docker-docker-network", "포트 게시·iptables·네트워크", 3], ["s-docker-volume-config", "볼륨 마운트·실행 중 설정 변경", 3], ["s-docker-services", "서비스 구성(웹·FTP·MySQL)", 4], ["s-docker-hub-cicd", "이미지화·Docker Hub·CI/CD", 5]]}, {"key": "spark", "label": "Spark", "group": "데이터 처리", "title": "Spark 통합 학습노트", "metrics": ["개념 → 설치 → 운영", "7077 · 8080 · 8888", "spark-net + --host"], "parts": ["개념과 설계", "설치와 환경 구성", "클러스터 기동·운영", "작업 실행과 앱 관리", "문제 해결", "DB 연동", "AI 라이브러리"], "secs": [["s-spark-spark-concept", "Spark 개념과 구성 요소", 1], ["s-spark-spark-cluster", "클러스터 구조·포트·자원 설계", 1], ["s-spark-spark-vm-setup", "서버 2대 준비: 계정·SSH 키·hosts", 2], ["s-spark-kx-install", "Spark 설치 — tarball 직접 설치와 Docker 이미지", 2], ["s-spark-kx-env", "환경변수(~/.bashrc)와 설정 파일(spark-env.sh·workers)", 2], ["s-spark-kx-run", "클러스터 기동·정지·워커 증감", 3], ["s-spark-spark-api-port", "실행 중인 컨테이너에 API 포트 추가", 3], ["s-spark-kx-submit", "작업 실행 — spark-submit·pyspark 셸·주피터·고스트 세션", 4], ["s-spark-kx-trouble", "트러블슈팅 — 워커 Java 경로·컨테이너 시간대", 5], ["s-spark-spark-api-mysql", "공공 API 데이터 확보와 MySQL 적재", 6], ["s-spark-spark-jdbc", "Spark JDBC 연동: MySQL 테이블 읽기", 6], ["s-spark-spark-movie-agg", "응용: 박스오피스 집계와 셔플 파티션", 6], ["s-spark-kx-pg", "PostgreSQL 연동 준비 — 환경·JDBC jar·Python 드라이버", 6], ["s-spark-spark-torch", "Spark 컨테이너에 PyTorch·임베딩 라이브러리 설치", 7]]}, {"key": "pyspark", "label": "PySpark", "group": "데이터 처리", "title": "PySpark 통합 학습노트", "metrics": ["노트북 → DataFrame → SQL", "8888 · 4040", "pandas 경유 → createDataFrame"], "parts": ["실습 환경", "실행 방식과 자원", "DataFrame과 Spark SQL", "UDF", "외부 데이터 연동 (DB·API)", "벡터·이미지 결과 읽기"], "secs": [["s-pyspark-pyspark-setup", "PySpark 실습 환경 (설치·주피터·실무 차이)", 1], ["s-pyspark-pyspark-python-libs", "파이썬 데이터 라이브러리·PySpark 구성", 1], ["s-pyspark-pyspark-python-install", "마스터·워커 파이썬 설치", 1], ["s-pyspark-pyspark-jupyter", "PySpark 환경변수·JupyterLab 실행", 1], ["s-pyspark-pyspark-jupyter-use", "JupyterLab 화면·노트북·커널", 1], ["s-pyspark-pyspark-vscode-jupyter", "VS Code 원격 Jupyter 서버 연결", 1], ["s-pyspark-pyspark-examples", "예제 프로그램 (WordCount·PySpark)", 2], ["s-pyspark-pyspark-jupyter-submit", "Jupyter 제출·코어·메모리 한계", 2], ["s-pyspark-pyspark-csv-shell", "샘플 csv 준비와 셸 모드 읽기", 2], ["s-pyspark-pyspark-py-submit", "파이썬 파일 제출과 spark-submit", 2], ["s-pyspark-pyspark-template", "PySpark 기본 코드 템플릿", 3], ["s-pyspark-pyspark-array2d", "2차원 배열 (pandas vs Spark)", 3], ["s-pyspark-pyspark-product-csv", "실습용 CSV (product.csv)", 3], ["s-pyspark-pyspark-df-func", "DataFrame 조회·집계 (filter·groupBy)", 3], ["s-pyspark-pyspark-sql", "Spark SQL (임시 뷰·쿼리)", 3], ["s-pyspark-pyspark-sql-func", "SQL 수치 함수와 집계 함정", 3], ["s-pyspark-pyspark-window", "윈도우 함수 (partitionBy·순위·누적 합산)", 3], ["s-pyspark-pyspark-udf", "UDF (사용자 정의 함수)", 4], ["s-pyspark-pyspark-pandas-udf", "pandas UDF 실습 (AI 코드·검토·실행)", 4], ["s-pyspark-pyspark-udf-errors", "pandas UDF 오류 대응", 4], ["s-pyspark-pyspark-mariadb-link", "Spark ↔ MariaDB 연동 (JDBC → pymysql+pandas)", 5], ["s-pyspark-pyspark-pymysql-read", "pymysql 접속 → pandas → Spark DataFrame", 5], ["s-pyspark-pyspark-api-to-spark", "API를 Spark로 읽어 SQL 실행", 5], ["s-pyspark-pyspark-pg-link", "Spark → PostgreSQL 연동 실습", 5], ["s-pyspark-pyspark-sqlalchemy", "SQLAlchemy 엔진으로 PostgreSQL 연결", 5], ["s-pyspark-pyspark-result-long", "Spark 결과 값 변환과 응용문제", 5], ["s-pyspark-pyspark-vector-read", "벡터 컬럼 SELECT를 Spark로 읽기", 6], ["s-pyspark-pyspark-image-search", "이미지 유사도 결과를 Spark로 읽기", 6]]}, {"key": "aws", "label": "AWS", "group": "클라우드", "title": "AWS 클라우드 통합 학습노트", "metrics": ["Lambda · S3 · API Gateway", "ECR push → Fargate ECS", "ECS Exec · hostconfig.json"], "parts": ["Lambda 기본", "VS Code로 Lambda 개발", "결합 실습 준비와 S3 기본", "S3와 Lambda 연동", "API Gateway · 업로드 서비스 완성", "DynamoDB와 Lambda · FastAPI 배포", "EC2 · ECR · ECS 배포와 운영", "Kubernetes · k3s 입문과 파드 구축", "k3s 핵심 리소스 · Service · Label · 디버깅", "k3s 멀티노드(Master·Worker) · ConfigMap · NFS"], "secs": [["s-aws-lambda-overview", "Lambda 개요 — 서버리스와 과금", 1], ["s-aws-create-function", "함수 생성 — 이름·런타임·권한", 1], ["s-aws-stateful-stateless", "사용자 지정 설정 — 스테이트풀·스테이트리스", 1], ["s-aws-advanced-settings", "추가 설정 8항목 — 모두 기본값", 1], ["s-aws-console-editor", "콘솔 코드 편집기와 Deploy", 1], ["s-aws-test-event", "테스트 이벤트로 실행", 1], ["s-aws-event-handling", "이벤트 처리 — 키 추출·한글 응답", 1], ["s-aws-iam-role-policy", "IAM 주체(User·Group·Role)와 정책 원리(Trust · Permissions Policy)", 2], ["s-aws-iam-access-key", "IAM 액세스 키 발급", 2], ["s-aws-toolkit-cli", "VS Code 준비 — Toolkit·AWS CLI", 2], ["s-aws-toolkit-login", "Toolkit 로그인 — IAM 자격 증명", 2], ["s-aws-region-setup", "리전 설정과 리소스 확인", 2], ["s-aws-vscode-upload", "Lambda ↔ VS Code 연결·업로드", 2], ["s-aws-lambda-exception", "Lambda 예외 처리 — try·except·finally", 2], ["s-aws-lab-environment", "실습 환경 — Lambda·S3·API Gateway 결합", 3], ["s-aws-s3-overview", "S3 개요 — 거대 창고와 내구성", 3], ["s-aws-bucket-types", "버킷 유형 — 범용과 디렉터리", 3], ["s-aws-bucket-options", "버킷 만들기 옵션 — 이름부터 객체 잠금까지", 3], ["s-aws-iam-s3-policy", "권한 설정 — Lambda 실행 역할에 S3 정책", 4], ["s-aws-s3-trigger", "S3 트리거 — 버킷 이벤트로 Lambda 실행", 4], ["s-aws-s3-console-upload", "콘솔에서 S3 폴더·파일 올리기와 삭제", 4], ["s-aws-boto3-client", "boto3 — 클라이언트 설정과 폴더 만들기", 4], ["s-aws-presigned-url", "presigned URL 업로드 Lambda — fileup.py", 5], ["s-aws-upload-html", "HTML 업로드 페이지 — 클로드로 생성", 5], ["s-aws-api-gateway", "API Gateway 연결 — HTTP API", 5], ["s-aws-cors", "CORS 오류 해결 — S3·Lambda·API Gateway", 5], ["s-aws-dynamo-types-arch", "DynamoDB 데이터 구조 · 키 · 자료형(Scalar/Document/Set) · NoSQL 도입 이유", 6], ["s-aws-dynamo-cli-partiql", "DynamoDB 기초 · AWS CLI v2 · PartiQL · DataGrip 연동", 6], ["s-aws-dynamo-map-backup-api", "DynamoDB 중첩 Map · 백업(AWS Backup/CLI) · 공공데이터 Open API 적재", 6], ["s-aws-dynamo-lambda-setup", "apink-db 생성 · CloudWatch 로그 인사이트 · 환경변수 TABLE_NAME · IAM 권한", 6], ["s-aws-dynamo-select", "PartiQL 한 건 조회(dy_select.py) · ? 바인딩 · TypeDeserializer·Decimal", 6], ["s-aws-dynamo-all-limit", "100개 조회(dy_all.py) · ** 언패킹 · PartiQL LIMIT 부재와 NextToken", 6], ["s-aws-apigw-proxy-search", "API Gateway {proxy+} 경로 · 정류장 검색(dy_api.py) · CORS 축소", 6], ["s-aws-lambda-fastapi-zip", "FastAPI + Mangum · Lambda zip 배포 패키지(pip --platform)", 6], ["s-aws-lambda-403-404-500", "403·404·500 오류 분리 · IAM 권한부여 해제 · base_path", 6], ["s-aws-dynamo-binary-upload", "이미지 바이너리 업로드 · PutItem AccessDenied 500 · 400KB 한도", 6], ["s-aws-lambda-timeout-svg-webp", "Lambda 제한시간(15분)·메모리(128~512MB)·6MB 한도 · SVG/WebP/WebM", 6], ["s-aws-ec2-cli-ecr", "EC2·AWS CLI·ECR 준비 — 액세스 키·로그인", 7], ["s-aws-sg-ports", "보안그룹 포트 개방 — 8080·9021·패시브 30000-30004", 7], ["s-aws-minimal-container", "Rocky 9 minimal 이미지·Tomcat·vsftpd·hostconfig.json", 7], ["s-aws-ecs-concepts-compare", "ECS 구조·네임스페이스·Batch·ECS·Lambda 비교·EBS", 7], ["s-aws-ecs-cluster-exec", "ECS 클러스터·ECR 푸시·Fargate·ECS Exec·SSH 포트", 7], ["s-aws-ecs-exec-detail", "AWS CLI(서울)·ECR 로그인 오류와 ECS Exec 실습", 7], ["s-aws-ecs-mysql-volatile", "MySQL Compose 배포·DBeaver·task 재시작과 데이터 휘발", 7], ["s-aws-ecs-postgres", "PostgreSQL 16 ECR 푸시(볼륨 주의)와 Fargate 실행", 7], ["s-aws-k3s-msa-criteria", "쿠버네티스 사용 4대 기준 · MSA 구성도(Kafka · Eureka)", 8], ["s-aws-k8s-overview-install", "Kubernetes 개요·사양 비교와 k3s 설치(Docker 정지·swap·PATH)", 8], ["s-aws-k8s-arch-nodes", "Docker↔K8S 개념 대응 · 노드 구성·비용 · 실습 아키텍처", 8], ["s-aws-kubectl-nodeport", "kubectl 기본·deployment·pod·NodePort 서비스", 8], ["s-aws-k3s-ingress-iptables", "k3s 외부 접속 — 단계별 도달 확인·Traefik Ingress·iptables", 8], ["s-aws-k3s-scale-svc", "deploy 정지·가동(replicas) · 서비스 삭제·expose·404 구분", 8], ["s-aws-k3s-yaml-patch", "YAML 추출(-o yaml) · patch · 편집 · apply 반영", 8], ["s-aws-k3s-nodeport-traefik", "NodePort 범위 변경(config.yaml) · 80 직접 지정 · Traefik 비활성화", 8], ["s-aws-k3s-debian-nginx", "Debian 파드(nginx) 내부 수정 · apt · useradd -m · deploy 삭제 시 svc 정리", 8], ["s-aws-k3s-rocky-ssh", "Rocky 9 minimal 파드(-- sleep infinity) · SSH 8022 · patch 고정", 8], ["s-aws-k3s-rocky-ftp-apache", "같은 파드에 vsftpd(8021·패시브)·Apache(80) 추가 · YAML 블록 복사", 8], ["s-aws-k3s-mysql-pod", "MySQL 파드(set env) · ClusterIP vs NodePort 3306 · DBeaver", 8], ["s-aws-k3s-postgres-pod", "PostgreSQL 16 파드 · pg_hba.conf/postgresql.conf · NodePort 5432 고정", 8], ["s-aws-k3s-yaml-resources-udp", "YAML 속성(apiVersion·spec·resources 100m/1Gi·targetPort) · UDP 4000", 9], ["s-aws-k3s-kubectl-ops-ctx", "kubectl(logs·describe·top·port-forward) · 기본 네임스페이스 변경", 9], ["s-aws-k3s-label-selector", "Label과 Selector(--show-labels·--selector·--overwrite·키-)", 9], ["s-aws-k3s-service-4types", "Service 4타입(ClusterIP·NodePort·LoadBalancer·ExternalName) · HPA", 9], ["s-aws-k3s-clusterip-lb", "ClusterIP(10.43.x.x) 로드밸런싱 · Endpoints 확인", 9], ["s-aws-k3s-headless-dns", "Headless Service(clusterIP: None) · Pod DNS 접속", 9], ["s-aws-k3s-ecr-secret-debug", "ECR imagePullSecrets(12시간 토큰) · Endpoints &lt;none&gt; 디버깅", 9], ["s-aws-k3s-master-worker-prep", "k3s 마스터·워커 준비(EC2 2대 · delete svc) · 클러스터·Service·Secret", 10], ["s-aws-k3s-master-worker-join", "마스터·워커 조인(node-token·k3s-agent) · 포트 6443·8472·10250", 10], ["s-aws-k3s-worker-ctr-nodeport", "워커 확인(ctr·crictl ps) · replicas=2 · 전용 네임스페이스(apink)", 10], ["s-aws-k3s-configmap-volume", "ConfigMap(nginx-html) 볼륨 마운트 · kubectl patch · YAML 탭 금지", 10], ["s-aws-k3s-nfs-server-mount", "NFS 서버·워커 마운트(2049·111) · 재연결(k3s-agent.service.env)", 10], ["s-aws-k3s-pv-pvc", "PV·PVC(RWX·Retain·Bound) · ConfigMap(nginx-cnf) · Deployment 마운트", 10], ["s-aws-k3s-nfs-ops-cleanup", "NFS 운영(rollout restart·백업·/etc 공유 금지) · 해제(umount·delete pv)", 10]], "branches": [{"t": "서버리스 기초 · IAM · S3", "parts": [1, 2, 3, 4], "d": "Lambda·IAM·VS Code 개발 → S3 버킷·권한·트리거나"}, {"t": "API · DynamoDB · 컨테이너", "parts": [5, 6, 7], "d": "API Gateway·업로드 → DynamoDB·FastAPI → EC2·ECR·ECS"}, {"t": "Kubernetes · k3s", "parts": [8, 9, 10], "d": "k3s 입문·파드 구축 → 리소스·Service → 멀티노드·ConfigMap·NFS"}]}, {"key": "cheat", "label": "치트시트", "group": "명령어 모음", "title": "통합 명령어 치트시트", "metrics": [], "parts": ["리눅스 기반", "서버·컨테이너", "데이터베이스", "분산 처리", "애플리케이션·클라우드"], "secs": [["s-cheat-cx-term", "터미널·파일·편집", 1], ["s-cheat-cx-user", "사용자·권한", 1], ["s-cheat-cx-sys", "시스템 점검·로그·패키지", 1], ["s-cheat-cx-net", "네트워크·원격 접속·포트", 1], ["s-cheat-cx-shell", "셸 스크립트·자동화", 1], ["s-cheat-cx-web", "웹·FTP 서버", 2], ["s-cheat-cx-was", "WAS(Tomcat)·Java", 2], ["s-cheat-cx-docker", "Docker 컨테이너", 2], ["s-cheat-cx-mysql", "MySQL·MariaDB 설치·접속·설정", 3], ["s-cheat-cx-pg", "PostgreSQL 설치·접속·설정", 3], ["s-cheat-cx-dbuser", "DB 계정·권한·스키마", 3], ["s-cheat-cx-sql", "SQL 작성·조회", 3], ["s-cheat-cx-backup", "백업·복구·복제", 3], ["s-cheat-cx-vector", "벡터 DB·임베딩", 3], ["s-cheat-cx-spark", "Spark 클러스터 구축·운영", 4], ["s-cheat-cx-jupyter", "PySpark 실행 환경·주피터", 4], ["s-cheat-cx-pyspark", "PySpark 데이터 처리", 4], ["s-cheat-cx-link", "외부 데이터 연동 (DB·API)", 4], ["s-cheat-cx-python", "Python 문법", 5], ["s-cheat-cx-fastapi", "FastAPI", 5], ["s-cheat-cx-aws", "AWS Lambda·S3", 5]]}];
   var GROUPS = ["운영체제", "서버 서비스", "애플리케이션", "데이터베이스", "컨테이너", "데이터 처리", "클라우드", "명령어 모음"];
   var LOG = [{"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-iam-role-policy", "h": "", "t": "IAM 주체(User·Group·Role)와 정책 원리(Trust · Permissions Policy)", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-dynamo-types-arch", "h": "", "t": "DynamoDB 데이터 구조 · 키 · 자료형(Scalar/Document/Set) · NoSQL 도입 이유", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-dynamo-cli-partiql", "h": "", "t": "DynamoDB 기초 · AWS CLI v2 · PartiQL · DataGrip 연동", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-dynamo-map-backup-api", "h": "", "t": "DynamoDB 중첩 Map · 백업(AWS Backup/CLI) · 공공데이터 Open API 적재", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-postgres-pod", "h": "", "t": "PostgreSQL 16 파드 · pg_hba.conf/postgresql.conf · NodePort 5432 고정", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-dynamo-lambda-setup", "h": "", "t": "apink-db 생성 · CloudWatch 로그 인사이트 · 환경변수 TABLE_NAME · IAM 권한", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-dynamo-select", "h": "", "t": "PartiQL 한 건 조회(dy_select.py) · ? 바인딩 · TypeDeserializer·Decimal", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-dynamo-all-limit", "h": "", "t": "100개 조회(dy_all.py) · ** 언패킹 · PartiQL LIMIT 부재와 NextToken", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-apigw-proxy-search", "h": "", "t": "API Gateway {proxy+} 경로 · 정류장 검색(dy_api.py) · CORS 축소", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-lambda-fastapi-zip", "h": "", "t": "FastAPI + Mangum · Lambda zip 배포 패키지(pip --platform)", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-lambda-403-404-500", "h": "", "t": "403·404·500 오류 분리 · IAM 권한부여 해제 · base_path", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-dynamo-binary-upload", "h": "", "t": "이미지 바이너리 업로드 · PutItem AccessDenied 500 · 400KB 한도", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-lambda-timeout-svg-webp", "h": "", "t": "Lambda 제한시간(15분)·메모리(128~512MB)·6MB 한도 · SVG/WebP/WebM", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-ec2-cli-ecr", "h": "", "t": "EC2·AWS CLI·ECR 준비 — 액세스 키·로그인", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-sg-ports", "h": "", "t": "보안그룹 포트 개방 — 8080·9021·패시브 30000-30004", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-minimal-container", "h": "", "t": "Rocky 9 minimal 이미지·Tomcat·vsftpd·hostconfig.json", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-ecs-cluster-exec", "h": "", "t": "ECS 클러스터·ECR 푸시·Fargate·ECS Exec·SSH 포트", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-ecs-mysql-volatile", "h": "", "t": "MySQL Compose 배포·DBeaver·task 재시작과 데이터 휘발", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-ecs-concepts-compare", "h": "", "t": "ECS 구조·네임스페이스·Batch·ECS·Lambda 비교·EBS", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-ecs-exec-detail", "h": "", "t": "AWS CLI(서울)·ECR 로그인 오류와 ECS Exec 실습", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-ecs-postgres", "h": "", "t": "PostgreSQL 16 ECR 푸시(볼륨 주의)와 Fargate 실행", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-msa-criteria", "h": "", "t": "쿠버네티스 사용 4대 기준 · MSA 구성도(Kafka · Eureka)", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k8s-overview-install", "h": "", "t": "Kubernetes 개요·사양 비교와 k3s 설치(Docker 정지·swap·PATH)", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k8s-arch-nodes", "h": "", "t": "Docker↔K8S 개념 대응 · 노드 구성·비용 · 실습 아키텍처", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-kubectl-nodeport", "h": "", "t": "kubectl 기본·deployment·pod·NodePort 서비스", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-ingress-iptables", "h": "", "t": "k3s 외부 접속 — 단계별 도달 확인·Traefik Ingress·iptables", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-scale-svc", "h": "", "t": "deploy 정지·가동(replicas) · 서비스 삭제·expose·404 구분", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-yaml-patch", "h": "", "t": "YAML 추출(-o yaml) · patch · 편집 · apply 반영", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-nodeport-traefik", "h": "", "t": "NodePort 범위 변경(config.yaml) · 80 직접 지정 · Traefik 비활성화", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-debian-nginx", "h": "", "t": "Debian 파드(nginx) 내부 수정 · apt · useradd -m · deploy 삭제 시 svc 정리", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-rocky-ssh", "h": "", "t": "Rocky 9 minimal 파드(-- sleep infinity) · SSH 8022 · patch 고정", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-rocky-ftp-apache", "h": "", "t": "같은 파드에 vsftpd(8021·패시브)·Apache(80) 추가 · YAML 블록 복사", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-mysql-pod", "h": "", "t": "MySQL 파드(set env) · ClusterIP vs NodePort 3306 · DBeaver", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-yaml-resources-udp", "h": "", "t": "YAML 속성(apiVersion·spec·resources 100m/1Gi·targetPort) · UDP 4000", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-kubectl-ops-ctx", "h": "", "t": "kubectl(logs·describe·top·port-forward) · 기본 네임스페이스 변경", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-label-selector", "h": "", "t": "Label과 Selector(--show-labels·--selector·--overwrite·키-)", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-service-4types", "h": "", "t": "Service 4타입(ClusterIP·NodePort·LoadBalancer·ExternalName) · HPA", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-clusterip-lb", "h": "", "t": "ClusterIP(10.43.x.x) 로드밸런싱 · Endpoints 확인", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-headless-dns", "h": "", "t": "Headless Service(clusterIP: None) · Pod DNS 접속", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-ecr-secret-debug", "h": "", "t": "ECR imagePullSecrets(12시간 토큰) · Endpoints &lt;none&gt; 디버깅", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-master-worker-prep", "h": "", "t": "k3s 마스터·워커 준비(EC2 2대 · delete svc) · 클러스터·Service·Secret", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-master-worker-join", "h": "", "t": "마스터·워커 조인(node-token·k3s-agent) · 포트 6443·8472·10250", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-worker-ctr-nodeport", "h": "", "t": "워커 확인(ctr·crictl ps) · replicas=2 · 전용 네임스페이스(apink)", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-configmap-volume", "h": "", "t": "ConfigMap(nginx-html) 볼륨 마운트 · kubectl patch · YAML 탭 금지", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-nfs-server-mount", "h": "", "t": "NFS 서버·워커 마운트(2049·111) · 재연결(k3s-agent.service.env)", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-pv-pvc", "h": "", "t": "PV·PVC(RWX·Retain·Bound) · ConfigMap(nginx-cnf) · Deployment 마운트", "n": 1}, {"d": "2026-12-08", "c": "chapter", "k": "aws", "s": "s-aws-k3s-nfs-ops-cleanup", "h": "", "t": "NFS 운영(rollout restart·백업·/etc 공유 금지) · 해제(umount·delete pv)", "n": 1}, {"d": "2026-11-25", "c": "chapter", "k": "python", "s": "s-python-py0-run", "h": "", "t": "파이썬 실행 환경과 첫 파일 (셔뱅·chmod·print·input)", "n": 1}, {"d": "2026-11-25", "c": "chapter", "k": "python", "s": "s-python-py0-func", "h": "", "t": "함수 (def·return·lambda)", "n": 1}, {"d": "2026-11-25", "c": "chapter", "k": "python", "s": "s-python-py0-cond", "h": "", "t": "자료형과 조건문 (문자·숫자·if·elif·else·중첩 if·and·or)", "n": 1}, {"d": "2026-11-25", "c": "chapter", "k": "python", "s": "s-python-py0-loop", "h": "", "t": "반복문과 배열 (for·range·while·리스트·sort)", "n": 1}, {"d": "2026-11-25", "c": "chapter", "k": "python", "s": "s-python-py0-env", "h": "", "t": "윈도우 개발환경 (Node.js·Python·VS Code·Claude Code·Remote SSH)", "n": 1}, {"d": "2026-11-25", "c": "cheat", "k": "cheat", "s": "s-cheat-cx-python", "h": "s-cheat-cx-python-h1", "t": "파일 실행·출력·입력 (기초)", "n": 10}, {"d": "2026-11-25", "c": "cheat", "k": "cheat", "s": "s-cheat-cx-python", "h": "s-cheat-cx-python-h2", "t": "기초 문법 — 함수·조건·반복·배열", "n": 14}, {"d": "2026-11-25", "c": "cheat", "k": "cheat", "s": "s-cheat-cx-python", "h": "s-cheat-cx-python-h8", "t": "윈도우 개발환경·Claude Code·SSH", "n": 9}];
 var RECIPE = [
@@ -1738,52 +1696,18 @@ var RECIPE = [
   function saveST() { try { localStorage.setItem('sn-rail', JSON.stringify(ST)); } catch (e) {} }
   function subjOpen(s) { return ST.s[s.key] !== undefined ? ST.s[s.key] : !!(cur && cur.key === s.key); }
 
-  /* ---------- 학습 진도: 완료 · 실습 · 복습 · 마지막 위치 ---------- */
-  var SECIDS = {}; SUBJ.forEach(function (s) { s.secs.forEach(function (x) { SECIDS[x[0]] = s.key; }); });
-  var DONE = lsGet('sn-done', []), PRAC = lsGet('sn-prac', []), REVW = lsGet('sn-rv', []);
-  var POS = lsGet('sn-pos', null);
-  var DSET = {}, PSET = {}, RSET = {};
-  function setOf(a) { var o = {}; a.forEach(function (x) { o[x] = 1; }); return o; }
-  function reindex() { DSET = setOf(DONE); PSET = setOf(PRAC); RSET = setOf(REVW); }
-  reindex();
-  function saveProg() { lsSet('sn-done', DONE); lsSet('sn-prac', PRAC); lsSet('sn-rv', REVW); reindex(); }
-  function tagList(tag) { return tag === 'done' ? DONE : tag === 'practice' ? PRAC : REVW; }
-  function toggleTag(tag, sid) {
-    if (!SECIDS[sid]) return;
-    var a = tagList(tag), i = a.indexOf(sid);
-    if (i >= 0) a.splice(i, 1); else a.push(sid);
-    saveProg();
-    reader.querySelectorAll('.sn-tg[data-tag="' + tag + '"]').forEach(function (b) {
-      if (b.getAttribute('data-sec') === sid) b.setAttribute('aria-pressed', a.indexOf(sid) >= 0 ? 'true' : 'false');
-    });
-    redraw();
-  }
-  function subjProg(s) {
-    var n = 0; s.secs.forEach(function (x) { if (DSET[x[0]]) n++; });
-    var p = s.secs.length && n ? Math.max(1, Math.round(n / s.secs.length * 100)) : 0;
-    return { n: n, t: s.secs.length, p: p };
-  }
-  function allProg() {
-    var n = 0, t = 0; SUBJ.forEach(function (s) { var g = subjProg(s); n += g.n; t += g.t; });
-    return { n: n, t: t, p: t && n ? Math.max(1, Math.round(n / t * 100)) : 0 };
-  }
-  function secNo(s, sid) { for (var i = 0; i < s.secs.length; i++) if (s.secs[i][0] === sid) return i + 1; return 0; }
-  function headTitle(id) { var el = document.getElementById(id); return el ? (el.getAttribute('data-t') || el.textContent).trim() : ''; }
-  function railMarks(sid) {
-    var h = '';
-    if (RSET[sid]) h += '<b class="sn-rv" title="복습 필요"></b>';
-    if (DSET[sid]) h += '<b class="sn-ck" title="완료">✓</b>';
-    return h;
-  }
   /* ---------- 줄바꿈 다듬기 — ‘·’ 앞에서 끊겨 줄 맨 앞에 홀로 남지 않게 ---------- */
   function glueDots(el) {
     if (!el || !el.querySelectorAll) return;
     var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, list = [];
     while ((n = w.nextNode())) {
       if (n.parentElement && n.parentElement.closest('pre, code, script, style')) continue;
-      if (n.nodeValue.indexOf(' ·') >= 0) list.push(n);
+      if (n.nodeValue.indexOf('·') >= 0) list.push(n);
     }
-    list.forEach(function (t) { t.nodeValue = t.nodeValue.replace(/ ·/g, '\u00A0·'); });
+    list.forEach(function (t) {
+      /* ' ·'는 앞말에 붙이고, 붙어 있는 '·'는 앞 글자와 끊기지 않게(줄 맨 앞에 홀로 남지 않게) */
+      t.nodeValue = t.nodeValue.replace(/ ·/g, '\u00A0·').replace(/([^\s\u00A0])·/g, '$1\u2060·');
+    });
   }
   /* ---------- 도식 카드 제목의 ① 같은 숫자에 내어쓰기 클래스 ---------- */
   function markFlowNums(root) {
@@ -1792,84 +1716,6 @@ var RECIPE = [
       if (h.querySelector('.num')) h.classList.add('sn-num2');
       else if (/^[\u2460-\u24FF]/.test((h.textContent || '').trim())) h.classList.add('sn-num');
     });
-  }
-
-  var toolT = null;
-  addEventListener('resize', function () { clearTimeout(toolT); toolT = setTimeout(placeTools, 120); });
-
-  function paintProgress() {
-    secEls.forEach(function (sec) {
-      if (!sec) return;
-      var h2 = sec.querySelector('h2'); if (!h2 || h2.querySelector('.sn-sectools')) return;
-      var sid = sec.id;
-      var box = '<div class="sn-sectools">' +
-        '<button type="button" class="sn-tg" data-tag="done" data-sec="' + sid + '" aria-pressed="' + (DSET[sid] ? 'true' : 'false') + '">완료</button>' +
-        '<button type="button" class="sn-tg" data-tag="practice" data-sec="' + sid + '" aria-pressed="' + (PSET[sid] ? 'true' : 'false') + '">실습</button>' +
-        '<button type="button" class="sn-tg" data-tag="review" data-sec="' + sid + '" aria-pressed="' + (RSET[sid] ? 'true' : 'false') + '">복습</button></div>';
-      h2.insertAdjacentHTML('afterbegin', box);
-    });
-    placeTools();
-  }
-  /* 도구 칩 위치: 와이드에서는 제목 오른쪽(플로팅), 좁은 화면에서는 제목 아래 */
-  function placeTools() {
-    var narrow = matchMedia('(max-width: 760px)').matches;
-    reader.querySelectorAll('.sec h2 > .sn-sectools').forEach(function (box) {
-      var h2 = box.parentElement;
-      if (narrow) { if (h2.firstChild === box) h2.appendChild(box); }
-      else if (h2.firstChild !== box) h2.insertBefore(box, h2.firstChild);
-    });
-  }
-  function curHead(sec) {
-    if (!sec) return '';
-    var hs = sec.querySelectorAll('h3[id], h4[id]'), best = '';
-    for (var i = 0; i < hs.length; i++) {
-      if (hs[i].getBoundingClientRect().top <= innerHeight * 0.3) best = hs[i].id; else break;
-    }
-    return best;
-  }
-  function savePos(sid, hid) {
-    if (!cur || !sid) return;
-    var ht = hid ? headTitle(hid) : '';
-    if (POS && POS.k === cur.key && POS.s === sid && (POS.h || '') === (hid || '') && (POS.ht || '') === ht) return;
-    POS = { k: cur.key, s: sid, h: hid || '', ht: ht, t: Date.now() };
-    lsSet('sn-pos', POS);
-  }
-  function resumeLabel() {
-    if (!POS || !byKey[POS.k]) return '';
-    var s = byKey[POS.k], no = secNo(s, POS.s);
-    if (!no) return '';
-    var t = POS.ht || (POS.h ? headTitle(POS.h) : '') || s.secs[no - 1][1] || '';
-    return s.label + ' ' + no + '장' + (t ? ' · ' + t : '');
-  }
-  function exportProg() {
-    var g = allProg();
-    var data = { v: 1, at: new Date().toISOString(), done: DONE.slice(), practice: PRAC.slice(), review: REVW.slice(), pos: POS,
-                 summary: { done: g.n, total: g.t } };
-    var name = 'study-notes-progress-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.json';
-    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    return name;
-  }
-  function importProg(text) {
-    var o; try { o = JSON.parse(text); } catch (e) { return { ok: false, msg: 'JSON 파일을 읽지 못했어요.' }; }
-    if (!o || typeof o !== 'object') return { ok: false, msg: '진도 파일 형식이 아니에요.' };
-    var add = 0, maps = { done: DONE, practice: PRAC, review: REVW };
-    Object.keys(maps).forEach(function (k) {
-      var src = o[k]; if (!Array.isArray(src)) return;
-      src.forEach(function (id) {
-        if (typeof id === 'string' && SECIDS[id] && maps[k].indexOf(id) < 0) { maps[k].push(id); add++; }
-      });
-    });
-    if (o.pos && typeof o.pos === 'object' && byKey[o.pos.k] && SECIDS[o.pos.s]) {
-      POS = { k: o.pos.k, s: o.pos.s, h: typeof o.pos.h === 'string' ? o.pos.h : '',
-              ht: typeof o.pos.ht === 'string' ? o.pos.ht : '', t: Date.now() };
-      lsSet('sn-pos', POS);
-    }
-    if (!add && !(o.pos && typeof o.pos === 'object')) return { ok: false, msg: '새로 합칠 진도가 없어요.' };
-    saveProg();
-    return { ok: true, msg: '진도를 합쳤어요 — 완료 ' + DONE.length + '장 · 실습 ' + PRAC.length + '장 · 복습 ' + REVW.length + '장.' };
   }
 
   /* ---------- 업데이트 기록 · NEW ---------- */
@@ -1889,34 +1735,12 @@ var RECIPE = [
     return m;
   }
   function secTitle(e) { var s = byKey[e.k]; if (!s) return ''; for (var i = 0; i < s.secs.length; i++) if (s.secs[i][0] === e.s) return { no: i + 1, t: s.secs[i][1] }; return ''; }
-  function updateNewBtn() { var n = newEntries().length, b = $('newBtn'); $('newCnt').textContent = n ? n : ''; b.classList.toggle('has-new', n > 0); }
   function setSeen(e, on) { var id = eid(e), i = NW.seen.indexOf(id); if (on && i < 0) NW.seen.push(id); if (!on && i >= 0) NW.seen.splice(i, 1); lsSet('sn-seen', NW.seen); }
-  function rerender() { updateNewBtn(); if (cur) { var k = cur.key; cur = null; showSubj(k, true); } else route(); }
-  function addBadge(el, txt, soft) {
-    if (!el || el.querySelector(':scope > .sn-nw')) return;
-    if (!el.hasAttribute('data-t')) el.setAttribute('data-t', el.textContent.trim());
-    el.insertAdjacentHTML('beforeend', ' <em class="sn-nw' + (soft ? ' soft' : '') + '">' + txt + '</em>');
-  }
-  function decorateNew(key) {
+  function rerender() { if (cur) { var k = cur.key; cur = null; showSubj(k, true); } else route(); }
+  /* NEW만 보기 — 표시 배지 없이 해당 장만 남긴다 */
+  function applyNewFilter(key) {
     var art = reader.querySelector('.note'); if (!art) return;
     var ni = newIndex()[key];
-    if (ni) Object.keys(ni.secs).forEach(function (sid) {
-      var sec = document.getElementById(sid); if (!sec) return;
-      ni.secs[sid].forEach(function (e) {
-        if (e.c === 'chapter' || e.c === 'subject') addBadge(sec.querySelector('h2'), 'NEW');
-        else if (e.h) addBadge(document.getElementById(e.h), e.c === 'block' ? 'NEW' : '추가됨', e.c !== 'block');
-        else addBadge(sec.querySelector('h2'), '추가됨', true);
-      });
-      var m = art.querySelector('.sn-map a[data-go="' + sid + '"]');
-      if (m) {
-        if (!m.querySelector('span')) {
-          var sp = document.createElement('span');
-          while (m.childNodes.length > 1) sp.appendChild(m.childNodes[1]);
-          m.appendChild(sp);
-        }
-        addBadge(m.querySelector('span'), 'NEW');
-      }
-    });
     if (!NW.only) return;
     var shown = 0;
     art.querySelectorAll('section.sec').forEach(function (sec) {
@@ -1941,7 +1765,7 @@ var RECIPE = [
   function drawRail() {
     var ni = newIndex(), tot = newEntries().length;
     var h = '<div class="sn-rtools" role="group" aria-label="목차 펼침 단계"><button type="button" data-rt="g">분야</button><button type="button" data-rt="s">과목</button></div>';
-    if (tot || NW.only) h += '<label class="sn-only"><input type="checkbox" id="onlyNew"' + (NW.only ? ' checked' : '') + '> NEW만 보기 <b>' + tot + '</b></label>';
+    if (tot || NW.only) h += '<label class="sn-only"><input type="checkbox" id="onlyNew"' + (NW.only ? ' checked' : '') + '> NEW만 보기</label>';
     var rOpen = !ST.g['__rcp'];
     h += '<button type="button" class="sn-gh" data-tg="g:__rcp" aria-expanded="' + rOpen + '"><span class="sn-chev"></span>암기 레시피</button>';
     if (rOpen) {
@@ -1962,7 +1786,7 @@ var RECIPE = [
         cs.secs.forEach(function (x, i) {
           var isN = cni && cni.secs[x[0]];
           if (NW.only && !isN) return;
-          h += '<li><a href="#" data-go="' + x[0] + '"><i>' + (i + 1) + '</i><span>' + esc(x[1]) + railMarks(x[0]) + (isN ? ' <em class="sn-nw">NEW</em>' : '') + '</span></a></li>';
+          h += '<li><a href="#" data-go="' + x[0] + '"><i>' + (i + 1) + '</i><span>' + esc(x[1]) + '</span></a></li>';
         });
         h += '</ul>';
       }
@@ -1976,23 +1800,38 @@ var RECIPE = [
       if (!gopen) return;
       h += '<ul>';
       subs.forEach(function (s) {
-        var on = cur && cur.key === s.key, open = subjOpen(s), sn = ni[s.key], pg = subjProg(s);
+        var on = cur && cur.key === s.key, open = subjOpen(s), sn = ni[s.key];
         h += '<li><div class="sn-sr"><button type="button" class="sn-chev" data-tg="s:' + s.key + '" aria-expanded="' + open + '" aria-label="' + esc(s.label) + ' 목차 ' + (open ? '접기' : '펼치기') + '"></button>' +
-             '<button type="button" class="sn-subj' + (on ? ' on' : '') + '" data-subj="' + s.key + '"><span class="nm">' + esc(s.label) + (sn ? '<em class="sn-nb">' + sn.n + '</em>' : '') + '</span><span class="sn-sp' + (pg.n === 0 ? ' zero' : '') + (pg.t && pg.n >= pg.t ? ' all' : '') + '" title="완료 ' + pg.n + '장 / 전체 ' + pg.t + '장">' + pg.n + '/' + pg.t + ' · ' + pg.p + '%</span></button></div>';
+             '<button type="button" class="sn-subj' + (on ? ' on' : '') + '" data-subj="' + s.key + '"><span class="nm">' + esc(s.label) + '</span></button></div>';
         if (open) {
           h += '<ul class="sn-secs">';
-          s.parts.forEach(function (pt, pi) {
-            var items = '';
+          /* 부 하나 — 장이 있는 부만 그린다 */
+          var partLi = function (pi) {
+            var items = '', nSec = 0;
             s.secs.forEach(function (x, i) {
               if (x[2] !== pi + 1) return;
               var isN = sn && sn.secs[x[0]];
               if (NW.only && !isN) return;
-              items += '<li><a href="#" data-go="' + x[0] + '"><i>' + (i + 1) + '</i><span>' + esc(x[1]) + railMarks(x[0]) + (isN ? ' <em class="sn-nw">NEW</em>' : '') + '</span></a></li>';
+              nSec++;
+              items += '<li><a href="#" data-go="' + x[0] + '"><i>' + (i + 1) + '</i><span>' + esc(x[1]) + '</span></a></li>';
             });
-            if (!items) return;
+            if (!items) return '';
             var pid = s.key + '|' + (pi + 1), closed = !!ST.p[pid];
-            h += '<li class="sn-pw' + (closed ? ' is-closed' : '') + '"><button type="button" class="sn-rp" data-tg="p:' + pid + '" aria-expanded="' + !closed + '"><span class="sn-chev"></span>' + (pi + 1) + '부 ' + esc(pt) + '</button><ul class="sn-pc">' + items + '</ul></li>';
-          });
+            return '<li class="sn-pw' + (closed ? ' is-closed' : '') + '"><button type="button" class="sn-rp" data-tg="p:' + pid + '" aria-expanded="' + !closed + '" title="' + nSec + '장"><span class="sn-chev"></span>' + (pi + 1) + '부 ' + esc(s.parts[pi]) + '</button><ul class="sn-pc">' + items + '</ul></li>';
+          };
+          if (s.branches && s.branches.length) {
+            /* 큰 과목은 갈래로 묶고 그 안에 부를 둔다 */
+            s.branches.forEach(function (br, bi) {
+              var body = '';
+              (br.parts || []).forEach(function (pno) { body += partLi(pno - 1); });
+              if (!body) return;
+              var bid = s.key + '|b' + bi, bclosed = !!ST.p[bid];
+              h += '<li class="sn-bw' + (bclosed ? ' is-closed' : '') + '"><button type="button" class="sn-rb" data-tg="p:' + bid + '" aria-expanded="' + !bclosed + '"' + (br.d ? ' title="' + esc(br.d) + '"' : '') + '><span class="sn-chev"></span><em>' + (bi + 1) + '갈래</em><span>' + esc(br.t) + '</span></button><ul class="sn-bc">' + body + '</ul></li>';
+            });
+          } else {
+            s.parts.forEach(function (pt, pi) { h += partLi(pi); });
+          }
+          /* 아직 수업 전인 예정 주제 — 진도·완료 계산에 넣지 않는다 */
           h += '</ul>';
         }
         h += '</li>';
@@ -2039,21 +1878,10 @@ var RECIPE = [
   rail.addEventListener('change', function (e) { if (e.target.id === 'onlyNew') { NW.only = e.target.checked; lsSet('sn-new-only', NW.only); rerender(); } });
   reader.addEventListener('change', function (e) {
     var t0 = e.target;
-    if (t0.id === 'impFile') {
-      var f = t0.files && t0.files[0]; if (!f) return;
-      var fr = new FileReader();
-      fr.onload = function () {
-        var r = importProg(String(fr.result));
-        if (r.ok) showHome();
-        var pm = $('progMsg'); if (pm) pm.textContent = r.msg;
-      };
-      fr.readAsText(f); t0.value = '';
-      return;
-    }
-    if (t0.id === 'logWin') { NW.win = +t0.value; lsSet('sn-new-win', NW.win); updateNewBtn(); showLog(); }
+    if (t0.id === 'logWin') { NW.win = +t0.value; lsSet('sn-new-win', NW.win); showLog(); }
     else if (t0.id === 'logSubj') { LF.subj = t0.value; showLog(); }
     else if (t0.id === 'logUnread') { LF.unread = t0.checked; showLog(); }
-    else if (t0.hasAttribute('data-seen')) { setSeen(LOG[+t0.getAttribute('data-seen')], t0.checked); updateNewBtn(); showLog(); }
+    else if (t0.hasAttribute('data-seen')) { setSeen(LOG[+t0.getAttribute('data-seen')], t0.checked); showLog(); }
   });
 
   function redraw() { var st = rail.scrollTop; drawRail(); rail.scrollTop = st; curSec = -1; spy(); }
@@ -2075,18 +1903,7 @@ var RECIPE = [
   /* ---------- 화면 전환 ---------- */
   function showHome() {
     cur = null; curRcp = null; app.classList.add('is-home'); crumb.innerHTML = ''; out.innerHTML = '';
-    var last = null; try { last = byKey[localStorage.getItem('sn-last')]; } catch (e) {}
     var h = '<div class="sn-home"><h1>IT 인프라 통합 학습노트</h1><p class="lead">운영체제부터 클라우드까지, 위로 갈수록 그 아래 층 위에서 동작합니다. 과목을 고르거나 위 검색창에서 바로 찾으세요.</p>';
-    var rl = resumeLabel();
-    if (rl) h += '<div class="sn-resume"><button type="button" class="sn-btn sn-resume-btn" data-resume="1"><span class="sn-resume-k">이어 보기</span><span class="sn-resume-v">' + esc(rl) + '</span><span class="sn-resume-go" aria-hidden="true">→</span></button></div>';
-    else if (last) h += '<div class="sn-resume"><button type="button" class="sn-btn sn-resume-btn" data-subj="' + last.key + '"><span class="sn-resume-k">이어서 보기</span><span class="sn-resume-v">' + esc(last.label) + '</span><span class="sn-resume-go" aria-hidden="true">→</span></button></div>';
-    var g = allProg();
-    h += '<section class="sn-prog"><div class="sn-prog-h"><b>학습 진도</b><span class="sn-prog-n">' + g.t + '장 중 ' + g.n + '장 완료 · ' + g.p + '%</span></div>' +
-      '<div class="sn-prog-act"><button type="button" class="sn-btn sn-btn-s" data-exp>내보내기</button>' +
-      '<button type="button" class="sn-btn sn-btn-s" data-imp>가져오기</button>' +
-      '<input type="file" id="impFile" accept="application/json,.json" hidden></div>' +
-      '<span class="sn-prog-bar"><span style="width:' + g.p + '%"></span></span>' +
-      '<p class="sn-prog-msg" id="progMsg"></p></section>';
     if (LOG.length) {
       var ne = newEntries().length;
       h += '<section class="sn-upd"><div class="sn-upd-h"><b>최근 업데이트</b><span>' + (ne ? 'NEW ' + ne + '건' : '확인 안 한 새 항목 없음') + '</span><button type="button" class="sn-btn" data-log>전체 기록</button></div><ul class="sn-loglist">' +
@@ -2097,9 +1914,8 @@ var RECIPE = [
       var lv = GROUPS.indexOf(g) + 1;
       h += '<section class="sn-layer"><div><p class="lv">L' + lv + '</p><h2>' + esc(g) + '</h2></div><div class="sn-tiles">';
       SUBJ.filter(function (s) { return s.group === g; }).forEach(function (s) {
-        var pg = subjProg(s);
-        h += '<button type="button" class="sn-tile" data-subj="' + s.key + '"><b>' + esc(s.label) + '<span>' + s.parts.length + '부 ' + s.secs.length + '장</span></b><small>' + esc(s.metrics.join(' / ')) + '</small>' +
-          '<span class="sn-tprog"><span class="sn-tprog-bar"><span style="width:' + pg.p + '%"></span></span><em>' + pg.n + '/' + pg.t + ' · ' + pg.p + '%</em></span></button>';
+        var shape = s.branches && s.branches.length ? s.branches.length + '갈래' : s.parts.length + '부';
+        h += '<button type="button" class="sn-tile" data-subj="' + s.key + '"><b>' + esc(s.label) + '<span>' + shape + ' ' + s.secs.length + '장</span></b><small>' + esc(s.metrics.join(' / ')) + '</small></button>';
       });
       h += '</div></section>';
     });
@@ -2153,7 +1969,7 @@ var RECIPE = [
     if (prev) pg += '<button type="button" data-subj="' + prev.key + '"><small>이전 과목</small><b>' + esc(prev.label) + '</b></button>';
     if (next) pg += '<button type="button" class="next" data-subj="' + next.key + '"><small>다음 과목</small><b>' + esc(next.label) + '</b></button>';
     reader.insertAdjacentHTML('beforeend', pg + '</nav>');
-    decorateNew(key);
+    applyNewFilter(key);
     markComments(wrap);
     if (key !== 'cheat') {
       var hd = wrap.querySelector('header');
@@ -2167,10 +1983,8 @@ var RECIPE = [
     crumb.innerHTML = esc(s.group) + ' / <b>' + esc(s.label) + '</b>';
     document.title = s.label + ' — IT 인프라 통합 학습노트';
     secEls = s.secs.map(function (x) { return document.getElementById(x[0]); });
-    paintProgress();
     markFlowNums(reader);
     curSec = -1; drawRail(); if (!keepScroll) scrollTo(0, 0); spy();
-    try { localStorage.setItem('sn-last', key); } catch (e) {}
     var a = rail.querySelector('.sn-subj.on'); if (a) a.scrollIntoView({ block: 'nearest' });
   }
 
@@ -2325,7 +2139,6 @@ var RECIPE = [
     var hs2 = out.querySelectorAll('a'), hi = -1;
     hs2.forEach(function (a, i) { var t = document.getElementById(a.getAttribute('data-go')); if (t && t.getBoundingClientRect().top <= innerHeight * 0.25) hi = i; });
     hs2.forEach(function (a, i) { a.classList.toggle('on', i === hi); });
-    if (cur && cur.key !== 'cheat' && secEls[idx]) savePos(secEls[idx].id, curHead(secEls[idx]));
   }
   addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
 
@@ -2333,18 +2146,10 @@ var RECIPE = [
   document.addEventListener('click', function (e) {
     var tg = e.target.closest('[data-tg]'); if (tg) { e.preventDefault(); toggleRail(tg.getAttribute('data-tg')); return; }
     var rt = e.target.closest('[data-rt]'); if (rt) { e.preventDefault(); railLevel(rt.getAttribute('data-rt')); return; }
-    var tgb = e.target.closest('[data-tag]'); if (tgb) { e.preventDefault(); toggleTag(tgb.getAttribute('data-tag'), tgb.getAttribute('data-sec')); return; }
-    if (e.target.closest('[data-resume]')) { e.preventDefault(); if (POS && byKey[POS.k]) openAt(POS.k, POS.h || POS.s); return; }
-    if (e.target.closest('[data-exp]')) {
-      e.preventDefault(); var fn = exportProg(), pm = $('progMsg');
-      if (pm) pm.textContent = '내보냈어요 — ' + fn;
-      return;
-    }
-    if (e.target.closest('[data-imp]')) { e.preventDefault(); var fi = $('impFile'); if (fi) fi.click(); return; }
     if (e.target.closest('[data-log]')) { e.preventDefault(); go('log'); return; }
     var lj = e.target.closest('[data-logjump]'); if (lj) { e.preventDefault(); var le = LOG[+lj.getAttribute('data-logjump')]; if (le.s) openAt(le.k, le.h || le.s); else go(le.k); return; }
     var kd = e.target.closest('[data-kind]'); if (kd) { e.preventDefault(); LF.kind = kd.getAttribute('data-kind'); showLog(); return; }
-    if (e.target.closest('[data-seenall]')) { e.preventDefault(); LOG.forEach(function (x) { if (isNew(x) && (LF.kind === 'all' || x.c === LF.kind) && (LF.subj === 'all' || x.k === LF.subj)) setSeen(x, true); }); updateNewBtn(); showLog(); return; }
+    if (e.target.closest('[data-seenall]')) { e.preventDefault(); LOG.forEach(function (x) { if (isNew(x) && (LF.kind === 'all' || x.c === LF.kind) && (LF.subj === 'all' || x.k === LF.subj)) setSeen(x, true); }); showLog(); return; }
     if (e.target.closest('[data-only-off]')) { e.preventDefault(); NW.only = false; lsSet('sn-new-only', false); rerender(); return; }
     var dr = e.target.closest('[data-reload]'); if (dr) { e.preventDefault(); cur = null; showSubj(dr.getAttribute('data-reload'), true); return; }
     var rc = e.target.closest('[data-rcp]'); if (rc) {
@@ -2372,8 +2177,6 @@ var RECIPE = [
     }
   });
   function fb(t) { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); }
-  $('newBtn').addEventListener('click', function () { closeRail(); go('log'); });
-  $('recipeBtn').addEventListener('click', function () { closeRail(); RQ = ''; go('recipe'); });
   $('homeBtn').addEventListener('click', function () { closeRail(); if (location.hash) { try { history.pushState(null, '', location.pathname + location.search); } catch (e) {} } showHome(); });
   function closeRail() { document.body.classList.remove('rail-open'); }
   $('menuBtn').addEventListener('click', function () { document.body.classList.toggle('rail-open'); });
@@ -2448,7 +2251,6 @@ var RECIPE = [
     if (e.key === 'Escape') closeRail();
   });
 
-  updateNewBtn();
   route();
 })();
 </script>
