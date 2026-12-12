@@ -233,12 +233,6 @@ def build(index_html, tpl, rows):
     idx = idx.replace('검색 목록을 불러오지 못했어요. 연결을 확인하고 다시 입력해 주세요.',
                       '검색 목록을 불러오지 못했어요. 새로 고친 뒤 다시 입력해 주세요.')
 
-    # 8) 오프라인 저장 링크 스위치 — 상단 버튼은 위에서 지웠고, 홈 카드도 JS 에서 끈다.
-    if idx.count('var SN_DL = true;') != 1:
-        fail('SN_DL 스위치를 찾지 못함 (1개여야 함)')
-    else:
-        idx = idx.replace('var SN_DL = true;', 'var SN_DL = false;')
-
     # 9) 본문 스크립트의 raw-text 위험 시퀀스만 JS 문자열 이스케이프로 바꾼다.
     a = idx.find('<script>\n(function () {') + len('<script>')
     b = idx.rfind('})();\n</script>')
@@ -374,7 +368,7 @@ def verify(source_index, tpl, rows, out_html):
     # 6. 단일 파일 위생
     checks = [
         ('오프라인 저장 버튼 제거', 'id="dlBtn"' not in out_html and 'offline-link:start' not in out_html),
-        ('오프라인 저장 카드 OFF', 'var SN_DL = false;' in out_html and 'var SN_DL = true;' not in out_html),
+        ('오프라인 저장 카드 없음', 'sn-dl-card' not in out_html),
         ('원본에는 저장 버튼 있음', 'id="dlBtn"' in source_index),
         ('fetch(tpl/…) 제거', "fetch('tpl/" not in out_html),
         ('fetch(search-index) 제거', "fetch('search-index.json'" not in out_html),

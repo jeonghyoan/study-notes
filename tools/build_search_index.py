@@ -5,6 +5,8 @@ Run from anywhere:
   python3 tools/build_search_index.py
 
 - Reads the subject/section list from index.html (var SUBJ = ...).
+- `n` is the chapter number carried over from the subject's `ch0` offset, so a
+  subject that continues another one's numbering keeps the whole-track numbers.
 - Rebuilds one row per chapter and per h3 section from tpl/<subject>.html.
 - Keeps keyword-only rows ({"subj","secId",...}) that were added by hand,
   converting them to the standard row shape so the app can use them.
@@ -26,6 +28,7 @@ if not m:
     sys.exit('SUBJ not found in index.html')
 SUBJ = json.loads(m.group(1))
 SECS = {s['key']: s['secs'] for s in SUBJ}
+CH0 = {s['key']: s.get('ch0', 0) for s in SUBJ}
 ORDER = [s['key'] for s in SUBJ]
 print('subjects:', len(ORDER))
 
@@ -83,7 +86,7 @@ def build_for(key):
                 parts[-1].append(ch.tail)
 
         for i, p in enumerate(parts):
-            rows.append({'k': key, 'n': si + 1, 'sec': sec2, 'id': ids[i],
+            rows.append({'k': key, 'n': CH0[key] + si + 1, 'sec': sec2, 'id': ids[i],
                          'title': titles[i], 'text': norm(''.join(p))})
     return rows
 

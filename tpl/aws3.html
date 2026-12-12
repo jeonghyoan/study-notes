@@ -1,0 +1,1003 @@
+
+
+  <header>
+    <h1>AWS Kubernetes · k3s</h1>
+
+    <div class="core3"><div class="cs cs-flow"><p class="cs-h">핵심 흐름</p><ol><li><b>k3s 입문·운영</b> Docker 정지 → k3s 설치 → scale·YAML·patch → config.yaml·Traefik 해제 <a href="#" class="xref" data-go="s-aws-k8s-overview-install">47장</a><a href="#" class="xref" data-go="s-aws-k3s-scale-svc">51장</a><a href="#" class="xref" data-go="s-aws-k3s-yaml-patch">52장</a><a href="#" class="xref" data-go="s-aws-k3s-nodeport-traefik">53장</a></li><li><b>k3s 파드 구축</b> Debian nginx 수정 → Rocky 9 minimal(SSH·vsftpd·Apache) → MySQL(set env) <a href="#" class="xref" data-go="s-aws-k3s-debian-nginx">54장</a><a href="#" class="xref" data-go="s-aws-k3s-rocky-ssh">55장</a><a href="#" class="xref" data-go="s-aws-k3s-rocky-ftp-apache">56장</a><a href="#" class="xref" data-go="s-aws-k3s-mysql-pod">57장</a></li><li><b>k3s 멀티노드·NFS·고급</b> 마스터+워커 조인 → NFS(<code class="n">PV</code>·<code class="n">PVC</code>) → Headless DNS·Label/Selector → ECR Secret <a href="#" class="xref" data-go="s-aws-k3s-master-worker-join">67장</a><a href="#" class="xref" data-go="s-aws-k3s-pv-pvc">71장</a><a href="#" class="xref" data-go="s-aws-k3s-headless-dns">64장</a><a href="#" class="xref" data-go="s-aws-k3s-ecr-secret-debug">65장</a></li></ol></div><div class="cs cs-trap"><p class="cs-h">자주 막히는 곳</p><ul><li>k3s에서 <code class="n">NodePort</code>만 열면 외부 80 접속이 안 됨 — 내장 <code class="n">Traefik Ingress</code> 적용 + <code class="n">iptables</code> 정리·재시작 <a href="#" class="xref" data-go="s-aws-k3s-ingress-iptables">50장</a></li><li><code class="n">scale --replicas=0</code>으로 deploy를 끄면 파드 안 설정이 초기화됨 — 평소엔 <code class="n">svc</code>만 다룸 <a href="#" class="xref" data-go="s-aws-k3s-scale-svc">51장</a></li><li>k3s가 80/443을 Traefik으로 기본 점유 — 80을 직접 열려면 <code class="n">/etc/rancher/k3s/config.yaml</code>에 <code class="n">disable: - traefik</code> 필수 <a href="#" class="xref" data-go="s-aws-k3s-nodeport-traefik">53장</a></li><li><code class="n">delete deploy</code>해도 <code class="n">svc</code>는 남아 쓰레기 포트(공격 대상)가 됨 — <code class="n">delete svc</code>까지 함께 정리 <a href="#" class="xref" data-go="s-aws-k3s-debian-nginx">54장</a></li><li>MySQL 파드는 <code class="n">MYSQL_ROOT_PASSWORD</code> 없으면 <code class="n">0/1 Error</code>(exec 불가) — <code class="n">kubectl set env</code>로 해결 <a href="#" class="xref" data-go="s-aws-k3s-mysql-pod">57장</a></li></ul></div></div>
+  </header>
+
+<!-- 8~10부 -->
+<nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-aws-part8"><b>8부</b> Kubernetes · k3s 입문과 파드 구축</a><ol><li><a href="#" data-go="s-aws-k3s-msa-criteria"><i>46</i>쿠버네티스 사용 4대 기준 · MSA 구성도(Kafka · Eureka)</a></li><li><a href="#" data-go="s-aws-k8s-overview-install"><i>47</i>Kubernetes 개요·사양 비교와 k3s 설치(Docker 정지·swap·PATH)</a></li><li><a href="#" data-go="s-aws-k8s-arch-nodes"><i>48</i>Docker↔K8S 개념 대응 · 노드 구성·비용 · 실습 아키텍처</a></li><li><a href="#" data-go="s-aws-kubectl-nodeport"><i>49</i>kubectl 기본·deployment·pod·NodePort 서비스</a></li><li><a href="#" data-go="s-aws-k3s-ingress-iptables"><i>50</i>k3s 외부 접속 — 단계별 도달 확인·Traefik Ingress·iptables</a></li><li><a href="#" data-go="s-aws-k3s-scale-svc"><i>51</i>deploy 정지·가동(replicas) · 서비스 삭제·expose·404 구분</a></li><li><a href="#" data-go="s-aws-k3s-yaml-patch"><i>52</i>YAML 추출(-o yaml) · patch · 편집 · apply 반영</a></li><li><a href="#" data-go="s-aws-k3s-nodeport-traefik"><i>53</i>NodePort 범위 변경(config.yaml) · 80 직접 지정 · Traefik 비활성화</a></li><li><a href="#" data-go="s-aws-k3s-debian-nginx"><i>54</i>Debian 파드(nginx) 내부 수정 · apt · useradd -m · deploy 삭제 시 svc 정리</a></li><li><a href="#" data-go="s-aws-k3s-rocky-ssh"><i>55</i>Rocky 9 minimal 파드(-- sleep infinity) · SSH 8022 · patch 고정</a></li><li><a href="#" data-go="s-aws-k3s-rocky-ftp-apache"><i>56</i>같은 파드에 vsftpd(8021·패시브)·Apache(80) 추가 · YAML 블록 복사</a></li><li><a href="#" data-go="s-aws-k3s-mysql-pod"><i>57</i>MySQL 파드(set env) · ClusterIP vs NodePort 3306 · DBeaver</a></li><li><a href="#" data-go="s-aws-k3s-postgres-pod"><i>58</i>PostgreSQL 16 파드 · pg_hba.conf/postgresql.conf · NodePort 5432 고정</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part9"><b>9부</b> k3s 핵심 리소스 · Service · Label · 디버깅</a><ol><li><a href="#" data-go="s-aws-k3s-yaml-resources-udp"><i>59</i>YAML 속성(apiVersion·spec·resources 100m/1Gi·targetPort) · UDP 4000</a></li><li><a href="#" data-go="s-aws-k3s-kubectl-ops-ctx"><i>60</i>kubectl(logs·describe·top·port-forward) · 기본 네임스페이스 변경</a></li><li><a href="#" data-go="s-aws-k3s-label-selector"><i>61</i>Label과 Selector(--show-labels·--selector·--overwrite·키-)</a></li><li><a href="#" data-go="s-aws-k3s-service-4types"><i>62</i>Service 4타입(ClusterIP · NodePort · LoadBalancer · ExternalName) · HPA</a></li><li><a href="#" data-go="s-aws-k3s-clusterip-lb"><i>63</i>ClusterIP(10.43.x.x) 로드밸런싱 · Endpoints 확인</a></li><li><a href="#" data-go="s-aws-k3s-headless-dns"><i>64</i>Headless Service(clusterIP: None) · Pod DNS 접속</a></li><li><a href="#" data-go="s-aws-k3s-ecr-secret-debug"><i>65</i>ECR imagePullSecrets(12시간 토큰) · Endpoints &lt;none&gt; 디버깅</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-aws-part10"><b>10부</b> k3s 멀티노드(Master·Worker) · ConfigMap · NFS</a><ol><li><a href="#" data-go="s-aws-k3s-master-worker-prep"><i>66</i>k3s 마스터·워커 준비(EC2 2대 · delete svc) · 클러스터·Service·Secret</a></li><li><a href="#" data-go="s-aws-k3s-master-worker-join"><i>67</i>마스터·워커 조인(node-token·k3s-agent) · 포트 6443·8472·10250</a></li><li><a href="#" data-go="s-aws-k3s-worker-ctr-nodeport"><i>68</i>워커 확인(ctr·crictl ps) · replicas=2 · 전용 네임스페이스(apink)</a></li><li><a href="#" data-go="s-aws-k3s-configmap-volume"><i>69</i>ConfigMap(nginx-html) 볼륨 마운트 · kubectl patch · YAML 탭 금지</a></li><li><a href="#" data-go="s-aws-k3s-nfs-server-mount"><i>70</i>NFS 서버·워커 마운트(2049·111) · 재연결(k3s-agent.service.env)</a></li><li><a href="#" data-go="s-aws-k3s-pv-pvc"><i>71</i>PV·PVC(RWX·Retain·Bound) · ConfigMap(nginx-cnf) · Deployment 마운트</a></li><li><a href="#" data-go="s-aws-k3s-nfs-ops-cleanup"><i>72</i>NFS 운영(rollout restart·백업·/etc 공유 금지) · 해제(umount·delete pv)</a></li></ol></li></ol></nav>
+
+<div class="sn-part" id="s-aws-part8"><p class="sn-part-no">8부</p><p class="sn-part-t">Kubernetes · k3s 입문과 파드 구축</p></div>
+
+<section class="sec" id="s-aws-k3s-msa-criteria">
+    <h2>MSA와 쿠버네티스 도입 기준</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>프로그램 1덩어리로 짜는 <b>모놀리식</b> vs 기능별로 쪼개서 돌리는 <b>MSA</b> — 언제 쿠버네티스가 필요한지 기준 잡기.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 모놀리식 vs MSA(마이크로서비스) + 왜 쿠버네티스를 쓰나?</div><svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="25" width="210" height="155" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="125" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">모놀리식 (1개 큰 서버)</text><text x="125" y="84" text-anchor="middle" font-size="11" fill="var(--mute)">로그인+결제+검색이 한 코드에</text><text x="125" y="120" text-anchor="middle" font-size="11" fill="var(--ink2)">결제만 터져도 전체 서버 다운</text><text x="125" y="146" text-anchor="middle" font-size="11" fill="var(--mute)">규모 작을 땐 단순해서 유리</text><line x1="230" y1="102" x2="285" y2="102" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-22)"/><text x="257.5" y="94" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">분리</text><rect x="285" y="25" width="410" height="155" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="490" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-text)">MSA + 쿠버네티스(k3s)</text><text x="490" y="66" text-anchor="middle" font-size="11" fill="var(--mute)">기능별로 쪼개 독립 운영</text><rect x="305" y="80" width="110" height="54" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="360" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">로그인 서비스</text><text x="360" y="122" text-anchor="middle" font-size="11" fill="var(--mute)">컨테이너 2개</text><rect x="435" y="80" width="110" height="54" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="490" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">결제 서비스</text><text x="490" y="122" text-anchor="middle" font-size="11" fill="var(--mute)">컨테이너 4개</text><rect x="565" y="80" width="110" height="54" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="620" y="102" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--ink)">Kafka / Eureka</text><text x="620" y="122" text-anchor="middle" font-size="11" fill="var(--mute)">메시지 · 탐색</text><text x="490" y="162" text-anchor="middle" font-size="11" fill="var(--accent-text)">트래픽 몰리는 서비스만 자동 증설 · 죽으면 자동 복구</text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.55;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 개념 — Docker만 쓰면 되는데 왜 굳이 Kubernetes(k3s)를 쓰나요?</div><ul style="margin:0;padding-left:18px"><li><b>Docker의 한계</b>: 서버가 1대이고 컨테이너가 몇 개 없을 땐 docker compose로 충분하지만, 서버가 여러 대이고 컨테이너가 수십 개가 되면 죽었을 때 살리고 트래픽을 나누는 걸 수동으로 못 함.</li><li><b>Kubernetes (k8s)</b>: 여러 서버를 한 덩어리로 묶어 컨테이너를 대신 배치하고, 죽으면 자동으로 다시 띄우고(Self-healing), 트래픽에 따라 개수를 늘려 주는 관리 시스템.</li><li><b>k3s란?</b>: 무거운 정식 Kubernetes(k8s)에서 무거운 기능을 빼고 가볍게 만든 경량 쿠버네티스. 명령어(kubectl)와 원리는 k8s와 같음.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 쿠버네티스가 필요한 4가지 기준 (하나라도 해당하면 도입)</p><div class="dg-flow"><div class="dg-node"><h4>① API 다중 Replica</h4><p class="sub">결제 통보 API · 상시 가동</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 트래픽 급변</h4><p class="sub">이커머스·수강신청·배달</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 잦은 롤링 업데이트</h4><p class="sub">순차 교체로 무중단 유지</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 마이크로서비스(MSA)</h4><p class="sub">기능별 수평 확장 · Kafka</p></div></div><p class="dg-foot">MSA 시스템: 클라이언트 → API 게이트웨이 → 업무별 서비스(회원·주문 등) → 서비스별 DB(MongoDB·MariaDB·Oracle 등) + <strong>Kafka</strong>(데이터 싱크) + 쿠버네티스 + <strong>Eureka</strong></p></div>
+
+    <h3 id="s-aws-k3s-msa-criteria-h1">도입 기준 4가지와 MSA 흐름</h3>
+    <p>포털·금융·증권·이커머스·예매·배달·이러닝처럼 단일 인스턴스로 버티기 어려운 서비스는 위 4가지 중 하나 이상을 충족하며, 인프라 담당자가 먼저 클러스터 기반을 깔아야 개발이 투입됨.</p>
+  </section>
+
+<section class="sec" id="s-aws-k8s-overview-install">
+    <h2>Kubernetes 개념과 k3s 설치</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>Docker만 쓰다가 서버가 많아지면 감당이 안 돼서 <b>가게(Pod)를 자동으로 살리고 늘려 주는 총지배인(k3s)</b>을 설치하는 단계.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 쿠버네티스(k3s) 핵심 계층 구조 — Master · Worker · Pod</div><svg viewBox="0 0 720 245" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="16" width="220" height="212" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="130" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-text)">Master (Control Plane)</text><text x="130" y="55" text-anchor="middle" font-size="11" fill="var(--mute)">전체 지휘관 · 판단/스케줄링</text><rect x="38" y="70" width="184" height="58" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="130" y="94" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">API Server (6443)</text><text x="130" y="114" text-anchor="middle" font-size="11" fill="var(--mute)">모든 명령(kubectl) 창구</text><rect x="38" y="142" width="88" height="68" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="82" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Scheduler</text><text x="82" y="190" text-anchor="middle" font-size="10.5" fill="var(--mute)">어느 노드에?</text><rect x="134" y="142" width="88" height="68" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="178" y="170" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">etcd / SQLite</text><text x="178" y="190" text-anchor="middle" font-size="10.5" fill="var(--mute)">상태 저장소</text><line x1="240" y1="122" x2="305" y2="122" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-23)"/><text x="272.5" y="112" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">명령 전달</text><rect x="305" y="16" width="395" height="212" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="502.5" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Worker (일꾼 서버)</text><text x="502.5" y="55" text-anchor="middle" font-size="11" fill="var(--mute)">컨테이너가 도는 곳</text><rect x="325" y="70" width="115" height="58" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="382.5" y="94" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">kubelet</text><text x="382.5" y="114" text-anchor="middle" font-size="11" fill="var(--mute)">노드 현장 반장</text><rect x="450" y="70" width="115" height="58" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="507.5" y="94" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">kube-proxy</text><text x="507.5" y="114" text-anchor="middle" font-size="11" fill="var(--mute)">네트워크/포트</text><rect x="575" y="70" width="105" height="58" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="627.5" y="94" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">containerd</text><text x="627.5" y="114" text-anchor="middle" font-size="11" fill="var(--mute)">컨테이너 실행</text><rect x="325" y="142" width="170" height="68" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="410" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-text)">Pod (파드)</text><text x="410" y="190" text-anchor="middle" font-size="11" fill="var(--mute)">가장 작은 실행 단위</text><rect x="510" y="142" width="170" height="68" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="595" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-text)">Pod (파드)</text><text x="595" y="190" text-anchor="middle" font-size="11" fill="var(--mute)">안에 컨테이너 1~N개</text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.55;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 개념 — 꼭 외워야 할 쿠버네티스 용어 4가지</div><ul style="margin:0;padding-left:18px"><li><b>Node (노드)</b>: 실제 물리 서버나 EC2 가상 컴퓨터 1대. Master(지휘관)와 Worker(일꾼)로 나뉨.</li><li><b>Pod (파드)</b>: 쿠버네티스에서 컨테이너를 감싸는 가장 작은 실행 단위. Docker의 컨테이너 1개를 띄울 때도 k8s에선 Pod 안에 넣어서 띄움.</li><li><b>Deployment (디플로이먼트)</b>: Pod를 몇 개(replicas) 유지할지 관리하는 감독관. Pod 1개가 죽으면 Deployment가 즉시 새 Pod를 만들어 개수를 맞춤.</li><li><b>Service (서비스)</b>: Pod는 죽었다 살아나면 IP가 바뀌므로, 바뀌지 않는 고정 대표 주소(가상 IP·포트)를 붙여 주는 안내 데스크.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 왜 k3s로 먼저 연습하고 설치 전 뭘 꺼야 하나?</p><div class="dg-flow"><div class="dg-node"><h4>① Docker 정지</h4><p class="sub">socket · service 둘 다 중지</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② k3s 한 줄 설치</h4><p class="sub">curl -sfL get.k3s.io</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ swap 끄기</h4><p class="sub">swapoff -a (K8S 필수)</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ PATH 등록</h4><p class="sub">/usr/local/bin → kubectl</p></div></div><p class="dg-foot">Kubernetes(K8S)는 마스터(컨트롤 플레인) + 워커 노드 구조와 CNI(컨테이너 네트워크)로 동작 — 사양이 크고 EKS 비용이 비싸 경량판 <strong>k3s</strong>로 먼저 개념과 <code>kubectl</code> 명령을 익힘</p></div>
+
+    <h3 id="s-aws-k8s-overview-install-h1">K8S 개념과 Docker vs K8S 요구 사양 비교</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>Docker</th><th>Kubernetes (K8S · EKS)</th></tr></thead><tbody>
+    <tr><td class="nowrap"><b>구조·네트워크</b></td><td>단일 호스트 컨테이너 실행 · 100Mbps급 가능</td><td><b>컨트롤 플레인(마스터) + 워커 노드</b> · <b>CNI</b>(Container Network Interface, 쿠버네티스의 DHCP 역할) <b>1Gbps</b> 필요</td></tr>
+    <tr><td class="nowrap"><b>CPU·메모리·swap</b></td><td>1코어 1GB도 동작(2코어 4GB 충분) · swap 사용</td><td><b>4코어 8GB × 2</b>(마스터·워커 각각) · <b>swap 사용 안 함</b></td></tr>
+    <tr><td class="nowrap"><b>디스크·비용</b></td><td>하드디스크도 가능 · 비용 낮음</td><td><b>SSD / M.2 NVMe</b> 필수(느리면 실패) · EKS 1개 ≈ ECS 4개 비용</td></tr>
+    <tr><td class="nowrap"><b>k3s 쓰는 이유</b></td><td>dnf·compose 기반</td><td><code>k3s</code>는 학습용 경량 K8S — 명령어는 K8S와 동일하며 agent 노드를 붙여 멀티 노드도 가능(실습은 단일 control-plane 노드)</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-aws-k8s-overview-install-h2">k3s 설치 · 가상 파티션 확인 · swapoff · kubectl PATH</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+<span class="c"># 1. K8S와 충돌 방지를 위해 Docker 전체(service + socket) 정지</span>
+ntsysv                                          <span class="c"># docker.service · docker.socket 체크 해제 후 OK</span>
+systemctl stop docker.socket
+systemctl stop docker.service
+docker ps                                       <span class="c"># 아무것도 안 떠야 정상</span>
+
+<span class="c"># 2. k3s 스크립트 한 줄 설치 (dnf 미사용, curl 필수)</span>
+curl -sfL https://get.k3s.io | sudo sh -
+systemctl status k3s                            <span class="c"># active (running) 확인, q 종료</span>
+free -m                                         <span class="c"># 설치 후 메모리 약 1.5GB 사용</span>
+df -h -x tmpfs -x overlay -x shm                <span class="c"># -x: K8S 가상 파티션 제외하고 실제 파티션만 보기</span>
+
+<span class="c"># 3. swap 확인 및 끄기 (EC2 기본 0, 집 리눅스는 필수)</span>
+swapon --show
+swapoff -a                                      <span class="c"># K8S용으로 전체 swap 비활성화 (Docker 쓸 땐 swapon -a)</span>
+
+<span class="c"># 4. kubectl: command not found 해결 (/usr/local/bin PATH 등록)</span>
+which kubectl || find / -name kubectl 2&gt;/dev/null
+vi /root/.bashrc                                <span class="c"># 맨 아래 추가: export PATH="/usr/local/bin:$PATH" (쌍따옴표 필수)</span>
+source /root/.bashrc                            <span class="c"># 적용 (임시 실행: /usr/local/bin/./kubectl 또는 k3s kubectl)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">k3s 설치 전후 — <code>docker.socket</code>과 <code>docker.service</code>를 둘 다 꺼야 충돌이 없고, <code>kubectl: command not found</code>는 <code>~/.bashrc</code>에 <code>/usr/local/bin</code>을 <code>PATH</code>에 추가하면 영구 해결</div>
+  </section>
+
+<section class="sec" id="s-aws-k8s-arch-nodes">
+    <h2>Docker↔K8S 대응·노드 구성</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>쿠버네티스의 지휘 체계 — 명령 내리는 <b>반장(Master)</b>과 실제로 컨테이너를 돌리는 <b>일꾼(Worker)</b> 컴퓨터.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 Docker vs Kubernetes(k3s) — 1인 기사 vs 관제센터</div><svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="25" width="290" height="165" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="165.0" y="103.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Docker (혼자 트럭 모는 기사)</text><text x="165.0" y="116.5" text-anchor="middle" font-size="10.5" fill="var(--mute)">서버 1대에서 수동 실행</text><text x="165" y="139.0" text-anchor="middle" font-size="11" fill="var(--ink2)">트럭(컨테이너) 고장 나면 내가 직접 재시작</text><text x="165" y="156" text-anchor="middle" font-size="11" fill="var(--mute)">docker run · docker compose</text><line x1="310" y1="107" x2="365" y2="107" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-24)"/><text x="337.5" y="101.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">확장</text><rect x="365" y="25" width="335" height="165" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="532.5" y="103.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">Kubernetes / k3s (자동 배차 관제센터)</text><text x="532.5" y="116.5" text-anchor="middle" font-size="10.5" fill="var(--mute)">여러 서버에 Pod 자동 배치·복구</text><text x="532" y="139.0" text-anchor="middle" font-size="11" fill="var(--accent-text)">트럭 고장 나면 1초 만에 새 트럭 자동 투입</text><text x="532" y="156" text-anchor="middle" font-size="11" fill="var(--ink2)">kubectl apply · scale --replicas</text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — Docker 하다가 k3s 넘어올 때 1:1 이름 바꾸기</div><ul style="margin:0;padding-left:18px"><li><b>컨테이너 → Pod</b>: Docker에선 컨테이너 1개씩 부르지만, k8s에선 컨테이너를 감싼 포장지 'Pod(파드)' 단위로 다룸.</li><li><b>docker-compose.yml → Deployment + Service YAML</b>: compose 파일이 하던 '몇 개 띄우고 어떤 포트 열지'를 k8s에선 YAML 설계도로 적음.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — K3s 실습 최종 아키텍처 (웹·WAS·DB 연결)</p><div class="dg-flow"><div class="dg-node"><h4>클라이언트</h4><p class="sub">HTTP / HTTPS</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>Ingress / Service</h4><p class="sub">외부 라우팅 · 고정 진입점</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>Rocky 9 Pod</h4><p class="sub">Nginx → proxy_pass → Tomcat</p></div><div class="dg-arrow">ClusterIP:3306</div><div class="dg-node accent"><h4>MySQL Pod</h4><p class="sub">PV / PVC 영구 볼륨</p></div></div><p class="dg-foot">Docker와 달리 Kubernetes는 <strong>Deployment → ReplicaSet → Pod</strong> 구조로 개수를 유지하고, Pod IP가 바뀌어도 <strong>Service(selector)</strong>가 고정 진입점을 제공함</p></div>
+
+    <h3 id="s-aws-k8s-arch-nodes-h1">Docker ↔ Kubernetes/K3s 개념 대응</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>Docker 개념</th><th>Kubernetes / K3s 개념</th><th>역할·주의</th></tr></thead><tbody>
+    <tr><td class="nowrap">Container (<code>docker run</code>)</td><td><b>Pod</b></td><td>실제 프로세스·컨테이너가 도는 실행 단위 (보통 1개, 필요 시 여러 개 묶음)</td></tr>
+    <tr><td class="nowrap">Image (<code>nginx:latest</code>)</td><td><b>Deployment의 <code>image</code> 필드</b></td><td>Deployment는 어떤 이미지를 몇 개 띄우고 유지할지 정의하는 리소스(이미지 자체가 아님)</td></tr>
+    <tr><td class="nowrap">Compose · 레플리카 관리</td><td><b>Deployment + ReplicaSet</b></td><td>지정한 <code>replicas</code> 수만큼 Pod 유지, 무중단 업데이트·롤백 담당</td></tr>
+    <tr><td class="nowrap">포트 매핑 · 네트워크</td><td><b>Service + Ingress</b></td><td>Service는 라벨 <code>selector</code>로 Pod를 찾아 연결하는 별도 오브젝트. Ingress는 호스트·경로 기준 외부 HTTP/HTTPS 라우팅 규칙(파일명 <code>abc.yml</code>도 무관)</td></tr>
+    </tbody></table></div>
+    <p>기억 순서: <b>deploy(이미지·개수) → pod(실제 실행) → svc(접속 연결)</b>. Kubernetes는 IP·포트(NodePort 30000~32767)를 자동 할당하므로 할당된 포트를 확인해야 접속 가능.</p>
+
+    <h3 id="s-aws-k8s-arch-nodes-h2">노드 구성 방식과 비용 · 준비 보충</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>구성 방식</th><th>EC2 수</th><th>추천 대상</th><th>핵심 특징</th></tr></thead><tbody>
+    <tr><td class="nowrap">단일 노드</td><td>1대</td><td>개발·테스트·초기 소규모</td><td>EC2 1대에 Master+Worker 겸용(K3s 서버 노드는 기본으로 파드 스케줄 허용). 비용 최저, 서버 장애 시 서비스 중단</td></tr>
+    <tr><td class="nowrap">기본 다중 노드</td><td>최소 2대</td><td>소규모 실서비스·운영 입문</td><td>EC2 #1(Master) + EC2 #2(Worker) 분리 — 트래픽 증가 시 Worker EC2만 추가</td></tr>
+    <tr><td class="nowrap">완벽한 고가용성(HA)</td><td>Master 3대+ (총 4대+)</td><td>대규모·무중단 서비스</td><td>Master 장애까지 대비하려면 Master EC2 최소 3대 필요</td></tr>
+    </tbody></table></div>
+
+    <ul class="facts">
+      <li><strong>환경·비용</strong><div>시드니(<code>ap-southeast-2</code>) <code>rocky</code>(t3.large, <code>apink-ec2</code>), SSH 9022 접속. Docker가 저렴하고 Kubernetes는 고가용성이라 비쌈(RDS 추가 시 비용 급증)</div></li>
+      <li><strong>기본 준비 보충</strong><div>(<a href="#" class="xref" data-go="s-aws-k8s-overview-install">47장</a> 이어서) <code>docker ps</code> 시 <code>failed to connect to the docker API … docker.sock</code> 에러가 나야 완전 정지. <code>.bashrc</code>의 <code>export PATH="/usr/local/bin:$PATH"</code>에 작은따옴표를 쓰면 <code>$PATH</code>가 풀리지 않아 기존 경로가 날아가므로 <b>반드시 큰따옴표</b> 사용</div></li>
+    </ul>
+
+    <div class="dg-bar warn">Kubernetes 구조 — 실제 관계는 <b>Deployment → ReplicaSet → Pod</b>이며, <b>Service</b>는 <code>selector</code>로 Pod를 가리키는 별도 오브젝트. <b>Ingress</b>는 IP를 보정하는 게 아니라 호스트·경로 규칙에 따라 트래픽을 Service로 넘김</div>
+  </section>
+
+<section class="sec" id="s-aws-kubectl-nodeport">
+    <h2>kubectl 기본과 NodePort</h2>
+<div class="dg" style="padding:12px"><div style="font-size:12px;font-weight:700;color:var(--accent-text);margin-bottom:6px">그림으로 보는 Deployment → ReplicaSet → Pod 계층과 NodePort 30000~32767</div><p style="font-size:13px;line-height:1.55;margin:0 0 10px;color:var(--ink)">쿠버네티스는 컨테이너를 <b>Pod</b>라는 껍데기로 감싸고, <b>Deployment</b>가 '몇 개 켜 둘지' 관리해요. 외부에서 브라우저로 들어오려면 <b>NodePort</b> 서비스로 EC2의 대문 포트(30000~32767)를 열어 파드까지 연결해 줘야 해요.</p><svg viewBox="0 0 720 178" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-25" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-25" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="18" width="215" height="142" rx="8" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.5"/><text x="127.5" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent-text)">EC2 호스트 (외부 IP)</text><rect x="38" y="52" width="180" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="128.0" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-text)">NodePort Service</text><text x="128.0" y="94" text-anchor="middle" font-size="10.5" fill="var(--mute)">기본 30000 ~ 32767 개방</text><line x1="218" y1="78" x2="285" y2="78" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-aws-25)"/><text x="251.5" y="72.0" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">targetPort</text><rect x="285" y="18" width="415" height="142" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5" stroke-dasharray="5,4"/><text x="300" y="38" font-size="11.5" font-weight="700" fill="var(--ink)">Deployment (관리자) → ReplicaSet (개수 유지)</text><rect x="305" y="54" width="180" height="86" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/><text x="395.0" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Pod 1 (컨테이너 실행)</text><text x="395.0" y="96" text-anchor="middle" font-size="10.5" fill="var(--mute)">예: nginx :80</text><rect x="500" y="54" width="180" height="86" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/><text x="590.0" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Pod 2 (컨테이너 실행)</text><text x="590.0" y="96" text-anchor="middle" font-size="10.5" fill="var(--mute)">죽으면 자동 복구</text></svg></div>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>쿠버네티스 총지배인한테 명령 내리는 도구(<code>kubectl</code>)와, <b>가게 앞 외부 문(NodePort)을 열어</b> 브라우저로 접속하는 법.</div>
+    <div class="dg"><p class="dg-title">한눈에 보기 — K8S에서 앱을 띄우고 포트를 여는 3단 구조</p><div class="dg-flow"><div class="dg-node"><h4>Deployment (nginx)</h4><p class="sub">이미지 관리 · 자동 복구</p></div><div class="dg-arrow">자동 생성</div><div class="dg-node key"><h4>Pod (실제 컨테이너)</h4><p class="sub">고유 IP (10.42.0.10)</p></div><div class="dg-arrow">expose</div><div class="dg-node accent"><h4>Service (NodePort)</h4><p class="sub">ClusterIP · 80:32497/TCP</p></div></div><p class="dg-foot"><code>create deployment</code> 한 번으로 이미지 받기와 pod 생성이 끝남 — 단, pod에 외부에서 접속하려면 반드시 <strong>Service(svc)</strong>로 노출해야 함</p></div>
+
+    <h3 id="s-aws-kubectl-nodeport-h1">노드 확인 · deployment 생성 · NodePort 노출과 재생성</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl get nodes -o wide                       <span class="c"># 노드 IP · OS(Rocky 9.9) · 런타임(containerd) 확인</span>
+kubectl create deployment nginx --image=nginx:latest   <span class="c"># 이미지 pull + pod 생성 한 번에</span>
+kubectl get deploy -A                           <span class="c"># 전체 네임스페이스 deployment 확인</span>
+kubectl get pods -o wide                        <span class="c"># 실행 중 pod(= 컨테이너) 및 내부 IP(예 10.42.0.10) 확인</span>
+kubectl describe pod &lt;pod 이름&gt;                 <span class="c"># pod 상세 정보</span>
+crictl ps                                       <span class="c"># 노드에서 도는 실제 컨테이너 프로세스 확인</span>
+
+<span class="c"># pod를 NodePort 서비스로 노출 (포트 80 → pod 80, NodePort 3xxxx 자동 할당)</span>
+kubectl expose pod &lt;pod 이름&gt; --name=nginx-svc --port=80 --target-port=80 --type=NodePort
+kubectl get svc -o wide                         <span class="c"># 예: nginx-svc NodePort 10.43.128.49 80:32497/TCP</span>
+kubectl get svc nginx-svc -o yaml               <span class="c"># clusterIP · nodePort · selector(app: nginx) 확인</span>
+
+<span class="c"># 서비스 삭제 후 재생성 → pod는 그대로 남고 새 IP·NodePort로 바뀜</span>
+kubectl delete svc nginx-svc
+kubectl expose pod &lt;pod 이름&gt; --name=nginx-svc2 --port=8080 --target-port=8080 --type=NodePort</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="note-verify"><span class="nv-tag">🔍 직접 확인 · 100:00</span><code>nginx-svc2</code>를 만든 <code>expose</code> 명령의 <code>--port</code>·<code>--target-port</code> 입력 줄이 화면에서 잘림(결과 <code>8080:30490</code>)</div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>개념</th><th>핵심 특징</th><th>주의·차이점</th></tr></thead><tbody>
+    <tr><td class="nowrap"><b>Deployment vs Pod</b></td><td>Deployment = 이미지 단위 관리 / Pod = 실제 실행 컨테이너(내부 진입은 <code>exec</code>)</td><td>Deployment를 삭제하면 하위 ReplicaSet·Pod는 함께 삭제되지만, <b>Service(svc)는 라벨 셀렉터로 연결된 별도 오브젝트라 남으므로</b> <code>kubectl delete svc</code>로 따로 삭제</td></tr>
+    <tr><td class="nowrap"><b>Service 삭제·재생성</b></td><td><code>kubectl delete svc</code>로 서비스만 지워도 <b>Pod는 초기화되지 않고 유지</b></td><td><code>expose</code>로 다시 만들면 ClusterIP와 NodePort가 새로 바뀜(<code>expose</code>에서는 NodePort 직접 지정 불가, YAML <code>nodePort</code>로는 30000~32767 지정 가능)</td></tr>
+    </tbody></table></div>
+
+    <div class="dg-bar warn">Deployment vs Service — Deployment 삭제 시 Pod는 같이 사라지지만 Service는 남음. 반대로 Service만 지우고 재생성하면 Pod 데이터는 안 날아가고 서비스 IP·NodePort만 새로 배정됨</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-ingress-iptables">
+    <h2>k3s 외부 접속·Ingress</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>외부 손님이 내 가게(Pod)까지 들어오려면 <b>보안그룹 → 리눅스 방화벽(iptables) → 안내판(Ingress/NodePort)</b>을 다 통과해야 함.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 k3s 외부 접속 4중 관문 — 하나만 막혀도 접속 불가!</div><svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-26" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-26" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="15" y="55" width="105" height="76" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="67.5" y="85.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">1. 사용자</text><text x="67.5" y="105.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="67.5" dy="0">브라우저</tspan><tspan x="67.5" dy="13.4">HTTP 요청</tspan></text><line x1="120" y1="93" x2="155" y2="93" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-26)"/><rect x="155" y="55" width="120" height="76" rx="10" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.6"/><text x="215.0" y="85.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fix-text)">2. EC2 보안그룹</text><text x="215.0" y="105.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="215" dy="0">클라우드 문지기</tspan><tspan x="215" dy="13.4">80 · 30080 허용</tspan></text><line x1="275" y1="93" x2="310" y2="93" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-26)"/><rect x="310" y="55" width="125" height="76" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="372.5" y="85.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">3. iptables</text><text x="372.5" y="105.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="372.5" dy="0">리눅스 OS 방화벽</tspan><tspan x="372.5" dy="13.4">패킷 전달 허용</tspan></text><line x1="435" y1="93" x2="470" y2="93" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-26)"/><rect x="470" y="55" width="115" height="76" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="527.5" y="77.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">4. Ingress/Svc</text><text x="527.5" y="96.6" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="527.5" dy="0">Traefik ·</tspan><tspan x="527.5" dy="13.4">NodePort</tspan><tspan x="527.5" dy="13.4">경로 분기</tspan></text><line x1="585" y1="93" x2="615" y2="93" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-26)"/><rect x="615" y="55" width="90" height="76" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="660.0" y="89.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">5. Pod</text><text x="660.0" y="106.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">Nginx :80</text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — 왜 브라우저에서 접속이 안 될 때 단계별로 짚어 보나요?</div><ul style="margin:0;padding-left:18px"><li><b>4중 관문</b>: 손님이 가게(Pod)까지 오려면 ① 건물 정문(EC2 보안그룹) → ② 복도 경비(리눅스 iptables) → ③ 층 안내판(Traefik/NodePort) → ④ 가게 문(Pod:80) 4단계를 다 통과해야 함.</li><li><b>확인 순서</b>: curl localhost로 서버 내부에서 먼저 되면 4·5번은 정상이고, 외부에서만 안 되면 2번(보안그룹)이나 3번(iptables)이 막힌 것.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 왜 NodePort를 열어도 404/502가 뜨고 어떻게 뚫을까?</p><div class="dg-flow"><div class="dg-node"><h4>① 외부 80 요청</h4><p class="sub">초기 404 (Ingress 없음)</p></div><div class="dg-arrow">Ingress YAML</div><div class="dg-node key"><h4>② Traefik Ingress</h4><p class="sub">502 Bad Gateway</p></div><div class="dg-arrow">규칙 충돌</div><div class="dg-node"><h4>③ iptables 비우기</h4><p class="sub">-F · -t nat -F</p></div><div class="dg-arrow">재시작</div><div class="dg-node accent"><h4>④ systemctl restart k3s</h4><p class="sub">200 OK · Nginx 화면</p></div></div><p class="dg-foot">k3s는 <strong>Traefik Ingress 컨트롤러</strong>를 기본 내장하고 있음 — Ingress 규칙을 먼저 적용하고, <code>502 Bad Gateway</code>가 뜨면 꼬인 <code>iptables</code> 규칙을 비운 뒤 k3s를 재시작해 해결</p></div>
+
+    <h3 id="s-aws-k3s-ingress-iptables-h1">단계별 도달 확인 (Pod → Service → NodePort)</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+curl -I http://&lt;퍼블릭 IP&gt;:80                    <span class="c"># 외부 접속 확인 (-I: 헤더만 확인) → Connection refused / 404</span>
+kubectl get endpoints nginx-svc                 <span class="c"># 서비스 뒤 실제 연결된 pod IP:포트 확인</span>
+curl -I http://10.42.0.10/                      <span class="c"># pod IP 직접 호출 → 200 OK 나오면 앱은 정상</span>
+curl -I http://10.43.108.214:80                 <span class="c"># ClusterIP는 클러스터 내부 전용</span>
+curl -I http://127.0.0.1:32389/                 <span class="c"># NodePort 로컬 호출 → 에러여도 보안그룹에 NodePort 개방 불필요</span>
+netstat -lntpu | grep "80"                      <span class="c"># 80 포트 listen 확인 (-l 대기, -n 숫자, -t TCP, -u UDP, -p 프로세스)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="note-verify"><span class="nv-tag">🔍 직접 확인 · 116:20</span><code>netstat</code> 뒤에 붙인 정확한 옵션이 OCR에 미포착 — <code>ss -tlnp | grep 80</code> 등으로 80 listen 확인</div>
+
+    <h3 id="s-aws-k3s-ingress-iptables-h2">Traefik Ingress 적용과 Bad Gateway 해결</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl get svc -n kube-system traefik -o wide  <span class="c"># k3s 내장 Traefik LoadBalancer 확인</span>
+<span class="c"># Ingress YAML 적용 (외부 80 요청 → nginx-svc:80 라우팅)</span>
+kubectl apply -f - &lt;&lt;'EOF'
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nginx-ingress
+  namespace: default
+spec:
+  ingressClassName: traefik
+  rules:
+  - http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: nginx-svc
+            port:
+              number: 80
+EOF
+kubectl get ingress -A -o wide                  <span class="c"># 적용 확인 (이 단계에서 curl -v 시 502 Bad Gateway 발생 가능)</span>
+
+<span class="c"># 502 Bad Gateway 해결: 기존 filter·nat iptables 규칙 초기화 후 k3s 재시작</span>
+iptables -L &amp;&amp; iptables -F                      <span class="c"># filter 테이블 KUBE-* 규칙 확인 및 전체 삭제</span>
+iptables -t nat -L &amp;&amp; iptables -t nat -F        <span class="c"># nat 테이블 규칙 확인 및 전체 삭제</span>
+systemctl restart k3s                           <span class="c"># 재시작 (EC2 보안그룹 80만 열려 있으면 웹 화면 정상 표시)</span>
+kubectl get ingress -A -o wide                  <span class="c"># 재시작 후에도 nginx-ingress 유지 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="note-verify"><span class="nv-tag">🔍 직접 확인 · 136:30</span>재시작 후 pod 목록의 <code>curl-test 0/1 Error</code> 생성 명령과 <code>kubectl exec</code> 사용 내역 화면 재확인 필요</div>
+
+    <div class="dg-bar warn">k3s 외부 접속 — 접속이 안 될 때는 ① <code>kubectl get endpoints</code>로 pod IP 직접 <code>curl</code> 확인 ② <b>Traefik Ingress</b> 적용 ③ <code>502</code>면 <code>iptables -F</code> &amp; <code>iptables -t nat -F</code> 후 <code>systemctl restart k3s</code>. Ingress를 두 번 중복 적용해도 안 뜰 수 있으니 주의</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-scale-svc">
+    <h2>replicas 확장·서비스 노출</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>손님 많으면 명령 한 줄로 <b>가게를 3개로 늘리고(<code>scale</code>)</b>, 3개 앞으로 손님을 안내하는 <b>간판(<code>expose</code>)</b>을 다는 법.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 scale(분점 늘리기)과 expose(대표번호 달기)</div><svg viewBox="0 0 720 195" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-27" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-27" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="55" width="165" height="90" rx="10" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.6"/><text x="102.5" y="92.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fix-text)">Deployment</text><text x="102.5" y="112.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="102.5" dy="0">replicas: 1 → 3</tspan><tspan x="102.5" dy="13.4">한 줄로 분점 3개 증설</tspan></text><line x1="185" y1="100" x2="255" y2="100" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-27)"/><text x="220.0" y="94.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">자동 복제</text><rect x="255" y="25" width="210" height="150" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="360.0" y="92.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">Pod 3개 동시 실행</text><text x="360.0" y="112.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="360" dy="0">Pod #1 · Pod #2 · Pod #3</tspan><tspan x="360" dy="13.4">하나 죽으면 자동 재생성</tspan></text><line x1="465" y1="100" x2="525" y2="100" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-27)"/><text x="495.0" y="94.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">expose</text><rect x="525" y="55" width="175" height="90" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="612.5" y="92.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">Service 생성</text><text x="612.5" y="112.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="612.5" dy="0">3개를 하나로 묶는</tspan><tspan x="612.5" dy="13.4">대표 문(NodePort/ClusterIP)</tspan></text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — scale과 expose</div><ul style="margin:0;padding-left:18px"><li><b>scale --replicas=3</b>: 가게 1개로 손님을 감당 못 할 때 버튼 한 번으로 똑같은 가게를 3개로 늘리는 것.</li><li><b>expose</b>: 늘어난 가게 3개 앞에 손님이 찾아올 대표 간판(Service)을 달아 주는 것.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 왜 deploy 대신 svc만 다뤄야 할까?</p><div class="dg-flow"><div class="dg-node"><h4>deploy --replicas=0</h4><p class="sub">Pod 삭제 · 설정 초기화</p></div><div class="dg-arrow">replicas=1</div><div class="dg-node key"><h4>새 Pod 생성</h4><p class="sub">이름·IP 새로 · 깡통 상태</p></div><div class="dg-arrow">비교</div><div class="dg-node accent"><h4>delete svc</h4><p class="sub">Pod 유지 · 진입점만 제거</p></div></div><p class="dg-foot">Docker는 컨테이너를 <code>stop</code>해도 안의 설정이 남지만, K8S에서 <code>deploy</code>를 0으로 줄이면 Pod가 삭제되므로 재가동 시 초기화됨 — 평소엔 <strong>svc</strong>만 관리</p></div>
+
+    <h3 id="s-aws-k3s-scale-svc-h1">deploy 스케일링 · 서비스 삭제 · expose · NodePort 범위</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl get deploy &amp;&amp; kubectl get pods &amp;&amp; kubectl get svc   <span class="c"># READY 1/1(동작), 0/1(죽음)</span>
+
+<span class="c"># deploy 정지·가동 (파드만 따로 정지하는 명령은 없음)</span>
+kubectl scale deploy nginx --replicas=0         <span class="c"># 0 = 정지 (nginx 0/0, 파드 목록에서 사라짐)</span>
+kubectl scale deploy nginx --replicas=1         <span class="c"># 1 = 가동 (새 이름·새 IP로 초기화된 파드 생성)</span>
+
+<span class="c"># 서비스 삭제 (서비스는 정지가 없고 삭제뿐 — 파드는 살아 있음)</span>
+kubectl delete svc nginx-svc2 &amp;&amp; kubectl delete svc nginx-svc
+
+<span class="c"># deploy 대상 NodePort 서비스 생성 (기본 NodePort 범위: 30000~32767)</span>
+kubectl expose deploy nginx --name=nginx80 --port=80 --target-port=80 --type=NodePort
+kubectl get svc                                 <span class="c"># 예: nginx80 NodePort 10.43.8.59 80:31991/TCP</span>
+curl -I http://10.43.8.59:80                    <span class="c"># CLUSTER-IP:포트 헤더 확인 → HTTP/1.1 200 OK</span>
+kubectl get svc -n kube-system traefik          <span class="c"># Traefik LoadBalancer 10.43.164.23 80:32602/TCP</span>
+curl -I http://10.43.164.23:80                  <span class="c"># 404 Not Found (도달했으나 일치하는 라우팅 규칙 없음)</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>확인 결과·범위</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap">NodePort 범위</td><td>기본 <b><code>30000~32767</code></b> (<code>--service-node-port-range</code>)</td><td>NodePort 번호는 <code>CLUSTER-IP</code>가 아니라 <b>노드 IP</b>에서 열림. 브라우저에서 안 열리면 보안그룹에 해당 포트(예 31991)가 열렸는지 확인</td></tr>
+    <tr><td class="nowrap"><code>curl -I</code> 상태 판정</td><td><code>200 OK</code>(Content-Length 896, <code>text/html</code>) = Nginx 정상</td><td>Traefik 404는 <code>text/plain; charset=utf-8</code>, <code>Content-Length: 19</code> — 응답 헤더로 어디서 막혔는지 판별</td></tr>
+    </tbody></table></div>
+
+    <div class="dg-bar warn"><code>scale --replicas=0</code> 주의 — MySQL·Nginx 설정을 파드 안에 직접 넣었더라도 <code>replicas=0</code>으로 내렸다 올리면 파드가 새로 만들어져 설정이 전부 날아감. <code>delete svc</code>는 접근 경로만 지우며 파드는 유지</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-yaml-patch">
+    <h2>YAML 추출·patch·apply</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>실행 중인 설정을 <b>설계도(YAML)로 뽑아내서 고치거나</b>, 설계도 없이 <b>일부만 즉시 땜질(<code>patch</code>)</b>하는 법.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 YAML 추출(-o yaml) · patch · apply 수정 방식</div><svg viewBox="0 0 720 185" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-28" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-28" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="55" width="195" height="90" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="117.5" y="92.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">현재 실행 중인 리소스</text><text x="117.5" y="112.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="117.5" dy="0">kubectl get ... -o yaml</tspan><tspan x="117.5" dy="13.4">설계도 역추출</tspan></text><line x1="215" y1="100" x2="280" y2="100" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-28)"/><text x="247.5" y="94.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">저장 후 수정</text><rect x="280" y="55" width="195" height="90" rx="10" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.6"/><text x="377.5" y="92.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fix-text)">my.yaml 파일</text><text x="377.5" y="112.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="377.5" dy="0">원하는 포트/이미지 수정</tspan><tspan x="377.5" dy="13.4">(기록이 남아 재사용 가능)</tspan></text><line x1="475" y1="100" x2="540" y2="100" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-28)"/><text x="507.5" y="94.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">apply</text><rect x="540" y="55" width="160" height="90" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="620.0" y="92.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">클러스터 반영</text><text x="620.0" y="112.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="620" dy="0">patch는 파일 없이</tspan><tspan x="620" dy="13.4">일부만 즉시 땜질!</tspan></text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — apply vs patch 차이</div><ul style="margin:0;padding-left:18px"><li><b>apply -f 파일.yaml</b>: 설계도 종이를 통째로 고쳐서 제출하는 정석 방법(나중에 똑같이 다시 쓰기 좋음).</li><li><b>patch</b>: 종이 안 꺼내고 현장에서 '문 번호만 30001로 바꿔!' 하고 부분 수리하는 빠른 방법.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 실행 중인 서비스를 YAML로 뽑아 고치고 다시 반영하기</p><div class="dg-flow"><div class="dg-node"><h4>① -o yaml 추출</h4><p class="sub">현재 설정 파일화</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② patch · vi 편집</h4><p class="sub">메타·status 제거 · 스페이스만</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>③ kubectl apply -f</h4><p class="sub">선언적 반영 (configured)</p></div></div><p class="dg-foot"><code>-o yaml</code>을 빼면 요약표 2줄만 저장됨 — 서버가 자동 생성한 <code>uid·clusterIP·status</code> 등을 지우고 편집하되, <code>selector</code>는 새 서비스 생성 시 빠지면 엔드포인트가 안 생기므로 주의</p></div>
+
+    <h3 id="s-aws-k3s-yaml-patch-h1">YAML 추출 · patch · apply</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+mkdir -p /home/k3s &amp;&amp; cd /home/k3s
+kubectl get svc nginx80 -o yaml &gt; nginx80.yaml  <span class="c"># 서비스 설정을 YAML 파일로 추출</span>
+
+<span class="c"># patch로 type을 ClusterIP(클러스터 내부 전용 IP)로 변경 (바깥 '', 안쪽 "")</span>
+kubectl patch svc nginx80 -p '{"spec":{"type":"ClusterIP"}}'
+kubectl get svc nginx80 -o yaml &gt; nginx80_2.yaml
+
+<span class="c"># 편집한 YAML 반영 (첫 apply 시 last-applied-configuration 경고 후 configured 뜨면 정상)</span>
+kubectl apply -f nginx80_2.yaml
+kubectl get svc                                 <span class="c"># nginx80 ClusterIP 10.43.8.59 80/TCP 확인</span>
+netstat -lntpu                                  <span class="c"># ClusterIP는 kube-proxy iptables로 처리돼 LISTEN에 안 나옴 → curl 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · /home/k3s/nginx80_2.yaml 편집 예시 · root]</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx80
+spec:
+  <span class="c"># 새로 만드는 Service는 selector가 필수 (기존 객체 apply 시만 기존 selector 유지됨)</span>
+  selector:
+    app: nginx
+  ports:
+    <span class="c"># 포트 이름 (생략 가능, 들여쓰기는 스페이스만 사용·탭 금지)</span>
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 80</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>규칙·주의</th><th>비고</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>vi</code> 편집 제거 필드</td><td><code>creationTimestamp</code>·<code>labels</code>·<code>namespace</code>·<code>resourceVersion</code>·<code>uid</code>·<code>clusterIP(s)</code>·<code>ipFamilies</code>·<code>ipFamilyPolicy</code>·<code>type</code>·<code>status</code> 제거</td><td><code>:set number</code> 줄 번호, <code>dd</code> 한 줄 삭제. <code>type: ClusterIP</code>는 내부 전용이라 외부 트래픽을 받지 않음</td></tr>
+    <tr><td class="nowrap"><code>kubectl patch</code></td><td>바깥 작은따옴표(<code>'</code>), 안쪽 키·값 큰따옴표(<code>"</code>)</td><td>YAML 파일이 있으면 파일 수정 + <code>apply -f</code>가 더 간결</td></tr>
+    </tbody></table></div>
+
+    <div class="dg-bar warn">YAML 편집 주의 — 들여쓰기는 <b>스페이스만</b> 허용(탭 에러). <code>ClusterIP</code> 서비스는 리눅스 소켓 LISTEN(<code>netstat</code>)에 뜨지 않고 kube-proxy의 <code>iptables</code>로 전달되므로 <code>curl</code>로 정상 동작 확인</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-nodeport-traefik">
+    <h2>NodePort 범위·Traefik 해제</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>기본 문지기(Traefik)가 80번 포트를 차지하고 있어서 <b>기본 문지기를 끄고 내 웹서버가 80번 포트를 직접 쓰게</b> 설정 바꾸기.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 config.yaml 포트 범위 확장 &amp; Traefik 끄기</div><svg viewBox="0 0 720 190" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-29" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-29" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="40" width="220" height="115" rx="10" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.6"/><text x="130.0" y="89.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fix-text)">기본 k3s 설정</text><text x="130.0" y="109.8" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="130" dy="0">NodePort: 30000~32767만 허용</tspan><tspan x="130" dy="13.4">기본 문지기: Traefik (80/443 점유)</tspan></text><line x1="240" y1="97" x2="320" y2="97" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-29)"/><text x="280.0" y="91.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">config.yaml 수정</text><rect x="320" y="25" width="380" height="145" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.6"/><text x="334" y="47" font-size="12.5" font-weight="700" fill="var(--ink)">/etc/rancher/k3s/config.yaml 적용 후</text><text x="334" y="64" font-size="11" fill="var(--mute)">k3s 재시작으로 반영</text><rect x="340" y="75" width="165" height="75" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="422.5" y="104.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">NodePort 1~65535</text><text x="422.5" y="124.8" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="422.5" dy="0">80 · 8080 등</tspan><tspan x="422.5" dy="13.4">원하는 포트 직접 지정</tspan></text><rect x="520" y="75" width="160" height="75" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="600.0" y="104.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">disable: - traefik</text><text x="600.0" y="124.8" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="600" dy="0">기본 80 점유 해제해</tspan><tspan x="600" dy="13.4">내 Apache/Nginx가 80 사용</tspan></text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — 왜 기본 Traefik을 끄고 포트 범위를 넓히나요?</div><ul style="margin:0;padding-left:18px"><li><b>80번 자리 양보받기</b>: 기본 문지기(Traefik)가 이미 80번 현관에 앉아 있어서, 내 웹서버(Apache/Nginx)를 80번에 바로 앉히려면 Traefik을 비키게 하고 포트 제한을 푸는 것.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — k3s에서 NodePort 80번을 직접 열어 바로 접속하기</p><div class="dg-flow"><div class="dg-node"><h4>① config.yaml</h4><p class="sub">80-32767 · disable: traefik</p></div><div class="dg-arrow">restart k3s</div><div class="dg-node key"><h4>② 서비스 재생성</h4><p class="sub">기존 서비스 삭제 후 expose</p></div><div class="dg-arrow">patch</div><div class="dg-node"><h4>③ nodePort: 80</h4><p class="sub">숫자 따옴표 금지</p></div><div class="dg-arrow">공인 IP:80</div><div class="dg-node accent"><h4>④ Welcome to nginx!</h4><p class="sub">Traefik 404 없이 통과</p></div></div><p class="dg-foot">k3s는 설치 시 <strong>Traefik(L7 리버스 프록시)</strong>을 기본 배포해 80/443 포트를 선점함 — 80번을 NodePort로 직접 쓰려면 <code>/etc/rancher/k3s/config.yaml</code>에 <code>disable: - traefik</code>을 넣고 재시작해야 함</p></div>
+
+    <h3 id="s-aws-k3s-nodeport-traefik-h1">NodePort 범위 확장 · nodePort 80 지정 · Traefik 해제</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · /etc/rancher/k3s/config.yaml 파일 안 · root]</span>
+<span class="c"># NodePort 허용 범위를 80번까지 확장 (/home/k3s 원본 보관 후 /etc/rancher/k3s/로 복사)</span>
+service-node-port-range: "80-32767"
+<span class="c"># k3s 번들 Traefik 배포 비활성화 (80/443 포트 점유 해제, 설치 시 --disable traefik도 동일)</span>
+disable:
+  - traefik</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+systemctl restart k3s
+systemctl status k3s --no-pager                 <span class="c"># 페이저 없이 active (running) 확인</span>
+
+<span class="c"># 범위 변경 전 만든 서비스는 3만 번대로 남으므로 삭제 후 재생성</span>
+kubectl delete svc nginx80
+kubectl expose deploy nginx --name=nginx80 --port=80 --target-port=80 --type=NodePort
+
+<span class="c"># patch로 nodePort 80 직접 지정 (숫자 80에 따옴표 금지, targetPort 대소문자 구분)</span>
+kubectl patch svc nginx80 \
+  -p '{"spec":{"ports":[{"port":80,"targetPort":80,"protocol":"TCP","name":"http-80","nodePort":80}]}}'
+kubectl get svc nginx80                         <span class="c"># 80:80/TCP 확인</span>
+curl -I http://10.43.97.212                     <span class="c"># CLUSTER-IP 200 OK 확인</span>
+
+<span class="c"># 기존 Ingress가 남아 있으면 삭제 + Traefik 관련 리소스 점검</span>
+kubectl delete ingress nginx-ingress -n default
+kubectl get ingress,ingressroute,svc -A | grep -E "80|traefik|nginx"
+kubectl get pods -n kube-system -o wide | grep -E "traefik|svclb"
+curl -I http://&lt;EC2 공인 IP&gt;                    <span class="c"># 브라우저·외부에서 Welcome to nginx! 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>내용·역할</th><th>주의·이유</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>config.yaml</code> 경로</td><td><code>/etc/rancher/k3s/config.yaml</code></td><td><code>/home/k3s/config.yaml</code>만 만들고 복사하지 않으면 <code>restart k3s</code>해도 미반영</td></tr>
+    <tr><td class="nowrap">Traefik 404 vs Nginx</td><td>Traefik은 방화벽이 아니라 <b>L7 리버스 프록시·로드 밸런서</b></td><td>등록된 라우팅 규칙이 없으면 <code>404(19B, text/plain)</code> 반환 — 보안 차단이 아니라 라우팅 매칭 실패</td></tr>
+    <tr><td class="nowrap"><code>kube-system</code> 파드 주의</td><td><code>helm-install-traefik*</code>(Completed), <code>svclb-traefik</code>, <code>traefik</code></td><td>파드를 수동으로 지워 재설치 꼬이게 하지 말고 <code>config.yaml</code>의 <code>disable: - traefik</code>로 제어</td></tr>
+    </tbody></table></div>
+
+    <div class="dg-bar warn">80번 NodePort 직접 열기 — ① <code>/etc/rancher/k3s/config.yaml</code>에 <code>service-node-port-range: "80-32767"</code> 및 <code>disable: - traefik</code> 추가 후 <code>restart k3s</code> ② 기존 서비스 삭제·재생성 ③ <code>patch</code> 시 숫자(<code>80</code>)에 따옴표 금지</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-debian-nginx">
+    <h2>Debian 파드 nginx 수정</h2>
+<div class="dg" style="padding:12px"><div style="font-size:12px;font-weight:700;color:var(--accent-text);margin-bottom:6px">그림으로 보는 Deployment 삭제 시 남는 고아 Service 정리</div><p style="font-size:13px;line-height:1.55;margin:0 0 10px;color:var(--ink)">Deployment와 Service는 서로 다른 독립 리소스예요. 그래서 <code>delete deploy</code>로 파드를 지워도 <b>대문(Service)은 그대로 남아 포트를 계속 잡고 있어요</b>. 깔끔하게 내리려면 <code>delete svc</code>도 같이 해 줘야 해요.</p><svg viewBox="0 0 720 115" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-30" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-30" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="25" width="195" height="68" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="117.5" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-text)">Deployment (파드 관리)</text><text x="117.5" y="67" text-anchor="middle" font-size="10.5" fill="var(--mute)">kubectl delete deploy 실행</text><line x1="215" y1="59" x2="275" y2="59" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-aws-30)"/><text x="245.0" y="53.0" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">파드만 삭제</text><rect x="275" y="25" width="200" height="68" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="375.0" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-text)">Service (대문·포트)</text><text x="375.0" y="67" text-anchor="middle" font-size="10.5" fill="var(--mute)">자동 삭제 안 됨! 남아있음</text><line x1="475" y1="59" x2="530" y2="59" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-aws-30)"/><text x="502.5" y="53.0" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">충돌 방지</text><rect x="530" y="25" width="170" height="68" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/><text x="615.0" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">delete svc 직접 실행</text><text x="615.0" y="67" text-anchor="middle" font-size="10.5" fill="var(--mute)">포트 점유 깨끗이 해제</text></svg></div>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>가벼운 Debian 웹서버(Nginx)를 Pod로 띄우고 <b>안에 들어가서 첫 화면 HTML을 직접 고쳐</b> 보는 연습.</div>
+    <div class="dg"><p class="dg-title">한눈에 보기 — Debian(nginx) 파드 내부 설정과 deploy·svc 삭제 관계</p><div class="dg-flow"><div class="dg-node"><h4>exec -- /bin/bash</h4><p class="sub">파드 안 진입 (Tab 불가)</p></div><div class="dg-arrow">apt-get</div><div class="dg-node key"><h4>default.conf + useradd -m</h4><p class="sub">/home/mega/html · 755</p></div><div class="dg-arrow">reload</div><div class="dg-node accent"><h4>delete deploy + svc</h4><p class="sub">남은 서비스까지 정리</p></div></div><p class="dg-foot">파드에 들어갈 때는 <code>-- /bin/bash</code>(<code>--</code> 필수). <code>delete deploy</code> 시 파드는 자동 삭제되지만 <strong>Service(svc)는 남으므로</strong> <code>delete svc</code>로 쓰레기 포트를 마저 지워야 함</p></div>
+
+    <h3 id="s-aws-k3s-debian-nginx-h1">Debian 계열 nginx 파드 웹 루트 변경</h3>
+    <p>nginx 공식 이미지 파드는 Debian(trixie) 기반이라 <code>apt-get</code>을 쓰고 <code>useradd</code> 시 <b><code>-m</code></b>이 없으면 홈 디렉터리가 안 생김(Rocky는 <code>useradd</code>만 해도 생성).</p>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl get pods
+kubectl exec -it &lt;nginx 파드명&gt; -- /bin/bash  <span class="c"># docker exec와 달리 -- 필수 (Tab 자동완성 불가)</span>
+
+<span class="c"># [nginx 파드(Debian) · root]</span>
+apt-get update &amp;&amp; apt-get install -y vim
+<span class="c"># /etc/nginx/nginx.conf에는 server 블록이 없고 /etc/nginx/conf.d/*.conf를 include함</span>
+vim /etc/nginx/conf.d/default.conf              <span class="c"># location / { root /home/mega/html; } 로 변경</span>
+useradd -m mega &amp;&amp; passwd mega                  <span class="c"># 비밀번호 a1234</span>
+su mega -c "mkdir -p /home/mega/html &amp;&amp; echo 'Test!! Page!!' &gt; /home/mega/html/index.html"
+chmod 755 /home/mega                            <span class="c"># 기본 drwx------ → nginx가 읽을 수 있게 755</span>
+nginx -s reload                                 <span class="c"># signal process started 확인</span>
+exit</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <h3 id="s-aws-k3s-debian-nginx-h2">deploy 삭제 후 남은 서비스 정리</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl delete deploy nginx                     <span class="c"># deploy와 하위 파드 자동 삭제 (파드만 지우면 다시 생성됨)</span>
+kubectl get svc                                 <span class="c"># nginx80 서비스는 그대로 남아 있음</span>
+kubectl delete svc nginx80                      <span class="c"># 남은 쓰레기 서비스(= 공격 대상)까지 삭제</span>
+netstat -lntpu | grep 80                        <span class="c"># 결과 없으면 80 포트 완전 미사용</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">삭제 정리 — Deployment를 지우면 ReplicaSet이 관리하던 파드는 같이 사라지지만 <b>Service(svc)는 별도 리소스라 남음</b>. 안 쓰는 서비스가 남으면 포트가 열린 채 방치되므로 반드시 <code>delete svc</code></div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-rocky-ssh">
+    <h2>Rocky 파드 상시 실행·SSH</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>아무것도 안 하면 바로 꺼지는 Rocky 리눅스 Pod를 <code>sleep infinity</code>로 계속 켜 두고 <b>SSH(8022)로 접속</b>하는 법.</div>
+    <div class="dg"><p class="dg-title">한눈에 보기 — Rocky 9 minimal 파드 생성부터 SSH 8022 고정까지</p><div class="dg-flow"><div class="dg-node"><h4>-- sleep infinity</h4><p class="sub">OS 파드 종료 방지</p></div><div class="dg-arrow">microdnf</div><div class="dg-node key"><h4>openssh + ssh-keygen -A</h4><p class="sub">sshd_config 8022 · /usr/sbin/sshd &amp;</p></div><div class="dg-arrow">expose</div><div class="dg-node"><h4>자동 NodePort</h4><p class="sub">8022:20818</p></div><div class="dg-arrow">patch</div><div class="dg-node accent"><h4>8022:8022 고정</h4><p class="sub">보안그룹 20818 삭제</p></div></div><p class="dg-foot">OS 이미지 파드는 <code>-- sleep infinity</code>로 살려 두고, 파드 안 데몬을 먼저 띄운 뒤 <code>expose</code> → <code>patch</code>로 NodePort를 원하는 번호(8022)로 고정함</p></div>
+
+    <h3 id="s-aws-k3s-rocky-ssh-h1">Rocky 9 minimal 파드 생성과 SSH 8022 구성</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl create deploy rocky9 --image=rockylinux:9-minimal -- sleep infinity
+kubectl get pods &amp;&amp; kubectl exec -it &lt;rocky9 파드명&gt; -- /bin/bash
+
+<span class="c"># [rocky9 파드(bash-5.1#) · root]</span>
+microdnf update
+microdnf install -y openssh-server openssh-clients vim net-tools procps-ng passwd
+vim /etc/ssh/sshd_config                        <span class="c"># Port 8022 설정 (ssh_config는 클라이언트용이라 영향 없음)</span>
+ssh-keygen -A                                   <span class="c"># 대문자 A — RSA·ECDSA·ED25519 호스트 키 3종 생성(없으면 접속 불가)</span>
+useradd mega &amp;&amp; passwd mega                     <span class="c"># 비밀번호 a1234 (파드 SSH는 PPK 없이 비밀번호 접속)</span>
+/usr/sbin/sshd &amp;                                <span class="c"># systemctl 없으므로 데몬 직접 백그라운드 실행</span>
+netstat -lntpu                                  <span class="c"># 0.0.0.0:8022 LISTEN 확인 (재가동 시 ps/pgrep/pidof 후 kill -9)</span>
+exit</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <h3 id="s-aws-k3s-rocky-ssh-h2">kubectl 4대 명령 구분 · expose · patch로 8022 고정</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>명령</th><th>대상</th><th>언제 쓰나</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>kubectl expose</code></td><td>pod · deploy · replicaset</td><td>신규 서비스 생성 (기존 포트 없음)</td></tr>
+    <tr><td class="nowrap"><code>kubectl delete</code></td><td>pod · deploy · svc · replicaset</td><td>리소스 삭제 (서비스는 stop이 없고 delete만)</td></tr>
+    <tr><td class="nowrap"><code>kubectl apply -f</code></td><td>주로 svc · pod</td><td>YAML/JSON으로 생성·갱신 (새 포트 추가 시)</td></tr>
+    <tr><td class="nowrap"><code>kubectl patch</code></td><td>기존 리소스</td><td>기존 리소스의 특정 필드만 부분 수정 (기존 포트 번호 수정 시)</td></tr>
+    </tbody></table></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl expose deploy rocky9 --name=rocky9-svc --port=8022 --target-port=8022 --type=NodePort
+kubectl get svc                                 <span class="c"># 예: 8022:20818/TCP (ClusterIP로 ssh mega@&lt;ClusterIP&gt; -p 8022 확인)</span>
+
+<span class="c"># 자동 NodePort(20818)를 8022로 고정 (실습 시연 후 보안그룹에서 20818 규칙 삭제)</span>
+kubectl patch svc rocky9-svc -p '{"spec":{"ports":[{"port":8022,"targetPort":8022,"protocol":"TCP","name":"ssh-8022","nodePort":8022}]}}'
+kubectl get svc rocky9-svc -o yaml &gt; /home/k3s/rocky9-svc.yaml</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">호스트 키와 포트 고정 — 파드 안에 <code>ssh-keygen -A</code>로 호스트 키를 만들지 않으면 외부 SSH 접속이 무조건 실패함. 자동 NodePort(20818)는 재배포마다 바뀌므로 <code>patch</code>로 8022를 고정하고 안 쓰는 보안그룹 포트는 삭제</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-rocky-ftp-apache">
+    <h2>한 파드에 SSH·FTP·웹</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span><b>한 방(Pod) 안에 SSH·FTP·웹서버(Apache) 3개를 같이 넣고</b>, 서로 다른 포트(8022·8021·80)로 동시에 돌리는 법.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 멀티 컨테이너 Pod — 한 방(Pod)에 SSH·vsftpd·Apache 공존</div><svg viewBox="0 0 720 225" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-31" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-31" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="25" y="20" width="670" height="185" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.6" stroke-dasharray="6,4"/><text x="39" y="42" font-size="12.5" font-weight="700" fill="var(--ink)">하나의 Pod (같은 IP 주소 · 같은 네트워크 공유)</text><text x="39" y="59" font-size="11" fill="var(--mute)">YAML의 containers 배열 안에 컨테이너 3개를 나란히 선언</text><rect x="48" y="72" width="190" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="143.0" y="119.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">컨테이너 1: SSH</text><text x="143.0" y="139.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="143" dy="0">포트 8022</tspan><tspan x="143" dy="13.4">원격 터미널 접속</tspan></text><rect x="265" y="72" width="190" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="360.0" y="119.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">컨테이너 2: vsftpd</text><text x="360.0" y="139.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="360" dy="0">포트 8021 + 패시브</tspan><tspan x="360" dy="13.4">파일 업로드/다운로드</tspan></text><rect x="482" y="72" width="190" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="577.0" y="119.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">컨테이너 3: Apache</text><text x="577.0" y="139.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="577" dy="0">포트 80</tspan><tspan x="577" dy="13.4">웹페이지 서빙</tspan></text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — 한 Pod 안에 여러 프로그램을 넣으면 뭐가 좋나요?</div><ul style="margin:0;padding-left:18px"><li><b>한 컨테이너 안 3개 데몬</b> : 하나의 Rocky 9 컨테이너 안에 SSH·vsftpd·Apache를 같이 띄우면 같은 IP와 디스크를 쓰므로, vsftpd로 올린 파일을 Apache가 바로 웹페이지로 보여 줄 수 있음.</li><li><b>포트 충돌 주의</b>: 같은 방을 쓰기 때문에 두 프로그램이 똑같이 80 포트를 쓰면 부딪힘 → SSH(8022), FTP(8021), Apache(80)처럼 각자 다른 문을 씀.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 실행 중인 파드와 서비스에 FTP·Apache 포트 덧붙이기</p><div class="dg-flow"><div class="dg-node"><h4>파드 안 데몬</h4><p class="sub">vsftpd &amp; · httpd &amp;</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>rocky9-svc.yaml</h4><p class="sub">metadata(n) · spec(tsp)</p></div><div class="dg-arrow">:8,12co12</div><div class="dg-node"><h4>포트 블록 복사</h4><p class="sub">8021 · 30000 · 30001 · 80</p></div><div class="dg-arrow">apply</div><div class="dg-node accent"><h4>FileZilla · 웹 접속</h4><p class="sub">보안그룹 8021 개방</p></div></div><p class="dg-foot">Docker는 실행 중 컨테이너에 포트를 바로 추가 못 하지만, Kubernetes는 <strong>YAML에 ports 블록을 추가하고 <code>kubectl apply -f</code></strong>하면 즉시 포트가 열림</p></div>
+
+    <h3 id="s-aws-k3s-rocky-ftp-apache-h1">vsftpd(8021 + 패시브)와 Apache(80) 파드 내부 가동</h3>
+    <div class="code"><pre><code><span class="c"># [rocky9 파드 · root]</span>
+microdnf install -y vsftpd httpd
+vim /etc/vsftpd/vsftpd.conf                     <span class="c"># 아래 표 값 수정·추가 후 chroot_list에 mega 기록</span>
+echo "mega" &gt; /etc/vsftpd/chroot_list
+vsftpd &amp;                                        <span class="c"># 0.0.0.0:8021 LISTEN 확인</span>
+httpd &amp;                                         <span class="c"># AH00558 ServerName 경고는 무시해도 동작, :::80 LISTEN 확인</span>
+netstat -lntpu                                  <span class="c"># 8022(sshd) · 8021(vsftpd) · 80(httpd) 모두 확인</span>
+exit</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>vsftpd.conf 항목</th><th>값</th><th>메모</th></tr></thead><tbody>
+    <tr><td class="nowrap"><code>chroot_local_user</code> · <code>chroot_list_enable</code> · <code>chroot_list_file</code></td><td><code>YES</code> · <code>YES</code> · <code>/etc/vsftpd/chroot_list</code></td><td><code>mega</code>를 예외 목록에 추가</td></tr>
+    <tr><td class="nowrap"><code>listen</code> · <code>listen_ipv6</code></td><td><code>YES</code> · <code>NO</code></td><td>standalone 동작 (둘 중 하나만 켬)</td></tr>
+    <tr><td class="nowrap"><code>listen_port</code> · <code>pasv_enable</code> · <code>pasv_min_port</code> · <code>pasv_max_port</code></td><td><code>8021</code> · <code>YES</code> · <code>30000</code> · <code>30002</code></td><td><code>listen_ipv6</code> 아래 새 줄로 추가. 서비스에는 <code>30000·30001</code> 추가</td></tr>
+    </tbody></table></div>
+
+    <h3 id="s-aws-k3s-rocky-ftp-apache-h2">rocky9-svc.yaml 정리(metadata: n · spec: tsp) 및 포트 복사</h3>
+    <p>정리 암기법: <code>metadata</code>는 <b>n 두 개</b>(<code>name</code>·<code>namespace</code>), <code>spec</code>은 <b>tsp</b>(<code>type</code>·<code>selector</code>·<code>ports</code>)만 남기고 나머지(<code>clusterIP</code>·<code>uid</code>·<code>status</code> 등) 삭제. vi에서 <code>:set nu</code> 후 <code>:8,12co12</code>로 ports 블록을 복사해 <code>ftp-8021</code>(8021)·<code>psv-30000</code>(30000)·<code>psv-30001</code>(30001)·<code>apache-80</code>(80) 추가.</p>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · /home/k3s/rocky9-svc.yaml · root]</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: rocky9-svc
+  namespace: default
+spec:
+  ports:
+  - name: ssh-8022
+    nodePort: 8022
+    port: 8022
+    protocol: TCP
+    targetPort: 8022
+  - name: ftp-8021
+    nodePort: 8021
+    port: 8021
+    protocol: TCP
+    targetPort: 8021
+  - name: psv-30000
+    nodePort: 30000
+    port: 30000
+    protocol: TCP
+    targetPort: 30000
+  - name: psv-30001
+    nodePort: 30001
+    port: 30001
+    protocol: TCP
+    targetPort: 30001
+  - name: apache-80
+    nodePort: 80
+    port: 80
+    protocol: TCP
+    targetPort: 80
+  selector:
+    app: rocky9
+  type: NodePort</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl apply -f /home/k3s/rocky9-svc.yaml
+kubectl get svc                                 <span class="c"># 8022:8022, 8021:8021, 30000:30000, 30001:30001, 80:80 확인</span>
+<span class="c"># AWS 보안그룹 apink-sg에 TCP 8021 추가 후 FileZilla(FTP · 명시적 TLS · mega/a1234) 및 웹(80 Apache) 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">데몬이 먼저 — 파드 안에서 <code>vsftpd &amp;</code> · <code>httpd &amp;</code>가 실제로 떠 있지 않으면 서비스(<code>svc</code>) 포트를 아무리 열어도 연결되지 않음</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-mysql-pod">
+    <h2>MySQL 파드·NodePort 3306</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>MySQL DB를 Pod로 띄우고, <b>내부 전용(ClusterIP) vs 내 PC DBeaver 접속용(NodePort)</b> 문 두 가지를 비교해 보는 법.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 MySQL Pod 접속 — 내부(ClusterIP) vs 외부 DBeaver(NodePort)</div><svg viewBox="0 0 720 225" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="25" y="30" width="165" height="70" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="107.5" y="61.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">같은 클러스터 Pod</text><text x="107.5" y="78.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">웹앱 · API 서버</text><line x1="190" y1="65" x2="295" y2="65" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-32)"/><text x="242.5" y="59.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">내부 전용 (3306)</text><rect x="295" y="25" width="185" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="387.5" y="57.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">ClusterIP Service</text><text x="387.5" y="77.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="387.5" dy="0">10.43.x.x:3306</tspan><tspan x="387.5" dy="13.4">외부 차단 · 내부만</tspan></text><rect x="25" y="130" width="165" height="70" rx="10" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.6"/><text x="107.5" y="161.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fix-text)">내 PC (DBeaver)</text><text x="107.5" y="178.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">외부에서 DB 확인</text><line x1="190" y1="165" x2="295" y2="165" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-32)"/><text x="242.5" y="159.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">외부 접속 (30xxx)</text><rect x="295" y="125" width="185" height="80" rx="10" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.6"/><text x="387.5" y="157.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fix-text)">NodePort Service</text><text x="387.5" y="177.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="387.5" dy="0">EC2 IP:30xxx → 3306</tspan><tspan x="387.5" dy="13.4">외부 문 개방</tspan></text><line x1="480" y1="65" x2="550" y2="95" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-32)"/><line x1="480" y1="165" x2="550" y2="135" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-32)"/><rect x="550" y="65" width="145" height="95" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="622.5" y="104.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">MySQL Pod</text><text x="622.5" y="124.8" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="622.5" dy="0">PORT 3306</tspan><tspan x="622.5" dy="13.4">MYSQL_ROOT_...</tspan></text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — 실무에선 왜 DB를 ClusterIP로만 두나요?</div><ul style="margin:0;padding-left:18px"><li><b>ClusterIP</b>: 회사 사내 내선 번호. 건물 안에 있는 다른 직원(웹서버 Pod)만 DB에 말을 걸 수 있고, 바깥에선 아예 안 보임(보안 안전).</li><li><b>NodePort</b>: 사내 번호를 외부 대표 번호(30xxx)로 연결해 두는 것. 수업 중 내 PC DBeaver로 접속해 확인하려고 잠시 여는 용도.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — MySQL 파드 오류(Error) 해결부터 서비스 타입 전환까지</p><div class="dg-flow"><div class="dg-node"><h4>env 없이 생성</h4><p class="sub">0/1 Error (exec 불가)</p></div><div class="dg-arrow">set env</div><div class="dg-node key"><h4>MYSQL_ROOT_PASSWORD</h4><p class="sub">파드 자동 교체 → 1/1</p></div><div class="dg-arrow">expose</div><div class="dg-node"><h4>기본 ClusterIP</h4><p class="sub">내부 통신 전용 3306</p></div><div class="dg-arrow">YAML 수정</div><div class="dg-node accent"><h4>NodePort 3306</h4><p class="sub">DBeaver 외부 접속</p></div></div><p class="dg-foot"><code>create deploy</code>에는 <code>--env</code> 옵션이 없어 <code>kubectl set env</code>로 비밀번호를 주입함 — 실무 DB는 <strong>ClusterIP</strong>로 내부만 열고, 외부 DBeaver가 필요할 때만 <code>NodePort</code> 사용</p></div>
+
+    <h3 id="s-aws-k3s-mysql-pod-h1">MYSQL_ROOT_PASSWORD 주입과 NodePort 3306 전환</h3>
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl create deploy mysql80 --image=mysql:8.4.13.1   <span class="c"># env 없으면 0/1 Error (Ready가 아니면 exec 불가)</span>
+kubectl set env deploy/mysql80 MYSQL_ROOT_PASSWORD=apink1004   <span class="c"># 파드 새로 교체 → 1/1 Running</span>
+
+<span class="c"># --type 생략 시 기본 ClusterIP (클러스터 내부 앱 파드 통신용)</span>
+kubectl expose deploy mysql80 --name=mysql-svc --port=3306
+kubectl get svc mysql-svc -o yaml &gt; /home/k3s/mysql-svc.yaml</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · /home/k3s/mysql-svc.yaml 수정본 · root]</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-svc
+  namespace: default
+spec:
+  ports:
+  - name: mysql
+    nodePort: 3306
+    port: 3306
+    protocol: TCP
+    targetPort: 3306
+  selector:
+    app: mysql80
+  type: NodePort</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [호스트 EC2 · root]</span>
+kubectl apply -f /home/k3s/mysql-svc.yaml
+kubectl get svc                                 <span class="c"># mysql-svc NodePort ... 3306:3306/TCP 확인</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <ul class="facts">
+      <li><strong>DB 문자셋 · 접속 호스트</strong><div>MySQL 8.0+ 기본은 <code>utf8mb4</code>(한글 깨짐 시 <code>latin1</code> 여부 점검). 실습 외 실무에서는 접속 호스트를 <code>%</code>로 전체 개방하지 말고 개발자 IP만 허용</div></li>
+      <li><strong>숙제 아키텍처</strong><div>클라이언트 → Ingress/Service → Rocky 9 파드(Nginx → Proxy Pass → <b>Tomcat 8080</b>) → MySQL Service(<code>ClusterIP:3306</code>) → MySQL 파드 → 영구 볼륨(PV/PVC)</div></li>
+    </ul>
+
+    <div class="dg-bar warn">MySQL 파드 주의 — ① <code>0/1 Error</code> 파드는 <code>exec</code> 불가(<code>container not found</code>) → <code>kubectl set env</code>로 원인부터 해결 ② DB(3306)는 HTTP가 아니므로 <code>curl -I</code>로 테스트 불가 ③ 실무 DB는 <code>ClusterIP</code> 유지가 원칙</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-postgres-pod">
+<h2>PostgreSQL 파드·외부 접속</h2>
+<div class="sn-easy"><b>쉽게 말하면</b>k3s 안에 PostgreSQL 16 파드를 띄우고, 외부 DBeaver에서 접속할 수 있게 인증 설정(<code>pg_hba.conf</code>)과 <code>NodePort 5432</code>를 고정하는 실습.</div>
+<div class="dg" style="padding:12px"><div style="font-size:12px;font-weight:700;color:var(--accent-text);margin-bottom:6px">그림으로 보는 PostgreSQL 16 파드 외부 DBeaver 개방 구조</div><p style="font-size:13px;line-height:1.55;margin:0 0 10px;color:var(--ink)">PostgreSQL 파드는 기본값이 '자기 자신(localhost)만 접속 허용'이에요. 그래서 외부 DBeaver에서 붙으려면 <b>① Service(NodePort 5432)</b>로 EC2 대문을 열고, <b>② 파드 안 두 설정 파일</b>을 고친 뒤 <code>su - postgres</code> → <code>export PGDATA</code> → <code>pg_ctl reload</code>로 반영해야 해요.</p><svg viewBox="0 0 720 128" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-33" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-33" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="28" width="130" height="68" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/><text x="85.0" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">DBeaver</text><text x="85.0" y="70" text-anchor="middle" font-size="10.5" fill="var(--mute)">외부 PC</text><line x1="150" y1="62" x2="195" y2="62" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-aws-33)"/><text x="172.5" y="56.0" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">:5432</text><rect x="195" y="28" width="170" height="68" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="280.0" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-text)">psql16 (NodePort)</text><text x="280.0" y="70" text-anchor="middle" font-size="10.5" fill="var(--mute)">nodePort: 5432 고정</text><line x1="365" y1="62" x2="415" y2="62" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-aws-33)"/><text x="390.0" y="56.0" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">전달</text><rect x="415" y="14" width="285" height="96" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="557.5" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent-text)">postgre16 파드 (postgres:16.16)</text><rect x="428" y="46" width="125" height="52" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/><text x="490.5" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">pg_hba.conf</text><text x="490.5" y="88" text-anchor="middle" font-size="10.5" fill="var(--mute)">0.0.0.0/0 · scram</text><rect x="563" y="46" width="125" height="52" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/><text x="625.5" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">postgresql.conf</text><text x="625.5" y="88" text-anchor="middle" font-size="10.5" fill="var(--mute)">listen='*' · reload</text></svg></div>
+
+<div class="dg">
+  <p class="dg-title">한눈에 보기 — PostgreSQL 16 파드 외부 개방 순서</p>
+  <div class="dg-flow">
+    <div class="dg-node"><h4>① deploy · env</h4><p class="sub">postgres:16.16 · 비밀번호</p></div>
+    <div class="dg-arrow"></div>
+    <div class="dg-node"><h4>② 설정 파일 2개</h4><p class="sub">pg_hba · postgresql.conf</p></div>
+    <div class="dg-arrow"></div>
+    <div class="dg-node key"><h4>③ pg_ctl reload</h4><p class="sub">su - postgres · PGDATA</p></div>
+    <div class="dg-arrow"></div>
+    <div class="dg-node"><h4>④ NodePort 5432</h4><p class="sub">psql16.yaml · apply</p></div>
+  </div>
+</div>
+
+<h3>1. Deployment 생성 · 비밀번호 설정 · 파드 진입</h3>
+<pre><code class="language-bash"># [k3s 마스터(EC2) · root]
+# PostgreSQL 16 Deployment 생성 및 비밀번호 환경변수 지정
+kubectl create deploy postgre16 --image=postgres:16.16
+kubectl set env deploy/postgre16 POSTGRES_PASSWORD="usagi1004"    # 연습값
+
+# env 적용 후 재시작된 새 파드 이름 확인 뒤 bash 진입
+kubectl get pods
+kubectl exec -it postgre16-968ffdf94-lg69c -- /bin/bash</code></pre>
+
+<h3>2. 파드 내부 외부 접근 허용 (<code>pg_hba.conf</code> · <code>postgresql.conf</code> · <code>pg_ctl reload</code>)</h3>
+<pre><code class="language-bash"># [postgre16 파드 · root]
+apt-get update
+apt-get install -y vim
+cd /var/lib/postgresql/data
+
+# 1) pg_hba.conf: local·ipv4 인증 방식 scram-sha-256, ipv4 허용 대역 0.0.0.0/0으로 변경
+vi pg_hba.conf
+# 2) postgresql.conf: 60번 라인 listen_addresses = '*' 주석 해제 및 변경, port = 5432 주석 해제
+vi postgresql.conf
+
+# 3) 로그인 셸 전환 (기존 root의 PGDATA 환경변수가 초기화되므로 재등록 필요)
+su - postgres
+# [postgre16 파드 · postgres]
+export PGDATA=/var/lib/postgresql/data
+cd /usr/lib/postgresql/16/bin                                # PostgreSQL 제어 바이너리 경로
+./pg_ctl reload -D /var/lib/postgresql/data                  # 또는 ./pg_ctl reload -D "$PGDATA" (설정 반영 필수)
+
+psql -U postgres                                             # 비밀번호(usagi1004) 입력 확인
+\q
+exit
+exit                                                         # 파드에서 마스터 호스트로 복귀</code></pre>
+
+<h3>3. 외부 노출용 Service(NodePort) 생성 및 5432 포트 고정</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>방식</th><th>동작</th><th>외부 DBeaver 접속</th></tr></thead>
+<tbody>
+<tr><td><b>ClusterIP (기본값)</b></td><td><code>--type</code> 생략 시 클러스터 내부 전용(내선 번호)으로 생성</td><td>불가</td></tr>
+<tr><td><b>NodePort</b></td><td><code>--type=NodePort</code> 지정 시 호스트(EC2) 실제 IP와 포트 개방</td><td>가능 (YAML로 <code>nodePort: 5432</code> 고정)</td></tr>
+</tbody>
+</table></div>
+
+<pre><code class="language-bash"># [k3s 마스터(EC2) · root]
+kubectl get svc                                              # 기존 PostgreSQL 서비스 없음 확인
+kubectl expose deploy postgre16 --name=psql16 --port=5432 --target-port=5432 --type=NodePort
+kubectl get svc
+
+cd /home/k3s/                                                # 기존 yaml 작업 경로로 이동
+kubectl get svc psql16 -o yaml &gt; psql16.yaml
+vi psql16.yaml                                               # 불필요한 메타데이터 제거 후 아래 내용으로 수정</code></pre>
+
+<pre><code class="language-yaml"># [k3s 마스터(EC2) · /home/k3s/psql16.yaml 파일 안]
+# Service API 버전과 리소스 종류
+apiVersion: v1
+kind: Service
+metadata:
+  # 서비스 이름과 네임스페이스
+  name: psql16
+  namespace: default
+spec:
+  ports:
+    # 외부 5432 포트를 고정해 파드 5432로 전달
+    - name: psql
+      nodePort: 5432
+      port: 5432
+      protocol: TCP
+      targetPort: 5432
+  # postgre16 파드와 연결
+  selector:
+    app: postgre16
+  # 호스트 IP:5432로 외부 노출
+  type: NodePort</code></pre>
+
+<pre><code class="language-bash"># [k3s 마스터(EC2) · root · /home/k3s]
+kubectl apply -f psql16.yaml
+kubectl get svc                                              # 5432:5432/TCP 포트 매핑 확인</code></pre>
+
+<div class="dg-bar warn"><code>su - postgres</code> 주의 — 로그인 셸 전환 시 <code>PGDATA</code> 환경변수가 초기화되므로 <code>export PGDATA=/var/lib/postgresql/data</code> 재등록 후 <code>./pg_ctl reload</code> 실행 필수</div>
+</section>
+
+<div class="sn-part" id="s-aws-part9"><p class="sn-part-no">9부</p><p class="sn-part-t">k3s 핵심 리소스 · Service · Label · 디버깅</p></div>
+
+<section class="sec" id="s-aws-k3s-yaml-resources-udp">
+    <h2>YAML resources·UDP 포트</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>설계도(YAML)에 <b>CPU·메모리 상한선</b>을 적어 폭주를 막고, 실시간 영상/게임용 <b>UDP 포트</b>도 여는 법.</div>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 쿠버네티스 YAML 4대 블록과 포트/자원</p><div class="dg-flow"><div class="dg-node"><h4>apiVersion · kind</h4><p class="sub">K8S API 그룹(v1, apps/v1) · 리소스 종류</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>metadata</h4><p class="sub">name · namespace · labels</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>spec.containers</h4><p class="sub">resources(100m=0.1코어) · OCI 컨테이너</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>Service ports</h4><p class="sub">port(노출) → targetPort(파드)</p></div></div><p class="dg-foot"><code>key: 값</code> 콜론 뒤 <strong>공백 1칸 필수</strong> · <code>targetPort</code>는 Service에만 쓰며 파드 컨테이너 포트를 가리킴 · 파드 안 컨테이너도 일반 OCI 컨테이너</p></div>
+
+    <h3 id="s-aws-k3s-yaml-resources-udp-h1">resources 수치와 UDP 4000 포트 열기</h3>
+    <p><code>resources</code>: <code>cpu: "100m"</code>(0.1코어), <code>"1000m"</code>(1코어), <code>memory: "100Mi"</code>/<code>"1Gi"</code>. 지정하지 않으면 노드 자원을 제한 없이 쓰므로 적절히 할당.</p>
+    <div class="code"><pre><code><span class="c"># [EC2 마스터 · PuTTY · root] UDP 4000 포트 열기 및 확인 (nc 없으면 dnf install nc)</span>
+nc -u -l 0.0.0.0 4000
+netstat -lntpu | grep 4000</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+  
+<div class="dg-bar">nc 패키지명 — <code>nc</code> 명령이 없으면 <code>dnf install nc</code>로 설치(실제 패키지명 <code>nmap-ncat</code>)</div>
+</section>
+
+<section class="sec" id="s-aws-k3s-kubectl-ops-ctx">
+    <h2>kubectl 운영 명령·컨텍스트</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>실무에서 매일 쓰는 <code>kubectl</code> 운영 단축키 — <b>로그 보기 · 강제 접속 · 어떤 클러스터인지 확인(context)</b>.</div>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 장애 추적·자원 모니터링·컨텍스트 네임스페이스</p><div class="dg-flow"><div class="dg-node"><h4>describe · logs</h4><p class="sub">장애 원인 · 표준 출력</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>top pods / nodes</h4><p class="sub">실시간 CPU·메모리(svc 불가)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>port-forward</h4><p class="sub">임시 로컬-파드 연결</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>set-context</h4><p class="sub">기본 ns 변경(-n 생략)</p></div></div><p class="dg-foot"><code>kubectl config set-context --current --namespace=apink</code>로 기본 네임스페이스를 바꾸면 <code>-n apink</code>를 생략해도 해당 네임스페이스에 조회·생성됨</p></div>
+
+    <h3 id="s-aws-k3s-kubectl-ops-ctx-h1">운영·컨텍스트 명령 모음</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] 로그·자원 사용량·임시 포트포워딩·기본 ns 전환</span>
+kubectl logs &lt;파드명&gt; -n apink --tail=30
+kubectl describe pod &lt;파드명&gt; -n apink
+kubectl top pods -n apink
+kubectl top nodes
+kubectl port-forward pod/&lt;파드명&gt; 8080:80
+
+kubectl config current-context
+kubectl config set-context --current --namespace=apink
+kubectl config set-context --current --namespace=default</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-label-selector">
+    <h2>Label과 Selector</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>가게마다 붙이는 <b>이름표(Label)</b>와 간판이 가게를 찾는 <b>조건(Selector)</b> — 이 글자가 하나라도 틀리면 연결이 안 됨.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 Label(이름표)과 Selector(찾기 조건) — 연결의 핵심!</div><svg viewBox="0 0 720 195" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-34" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-34" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="25" y="45" width="220" height="110" rx="10" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.6"/><text x="135.0" y="72.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fix-text)">Service (안내 데스크)</text><text x="135.0" y="94.0" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="135" dy="0">selector:</tspan><tspan x="135" dy="13.4">app: web</tspan><tspan x="135" dy="13.4">env: prod</tspan></text><line x1="245" y1="75" x2="355" y2="62" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-34)"/><text x="300.0" y="62.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">일치! 연결됨</text><line x1="245" y1="125" x2="355" y2="145" stroke="var(--mute)" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arr-m-aws-34)"/><text x="300.0" y="129.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--mute)">불일치! 무시</text><rect x="355" y="25" width="335" height="65" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="522.5" y="53.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">Pod A  [labels: app=web, env=prod]</text><text x="522.5" y="70.5" text-anchor="middle" font-size="10.5" fill="var(--mute)">트래픽 정상 전달 ✅</text><rect x="355" y="110" width="335" height="65" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="522.5" y="138.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Pod B  [labels: app=api, env=prod]</text><text x="522.5" y="155.5" text-anchor="middle" font-size="10.5" fill="var(--mute)">조건 안 맞아 연결 안 됨 ❌</text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — Label과 Selector</div><ul style="margin:0;padding-left:18px"><li><b>이름표(Label)와 명단(Selector)</b>: Pod는 가슴에 이름표(Label)를 붙이고 있고, Service는 'app=web 이름표 달린 애들만 모여!'(Selector)라고 부름. 스펠링 하나만 틀려도 못 찾음.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — Key-Value 분류표(Label)와 선택기(Selector)</p><div class="dg-flow"><div class="dg-node"><h4>Label 부여</h4><p class="sub">name=mainui · rel=stable/beta</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>Selector 선택</h4><p class="sub">Service 연결 · 조회/일괄 삭제</p></div><div class="dg-arrow">수정·삭제</div><div class="dg-node accent"><h4>--overwrite / 키-</h4><p class="sub">값 덮어쓰기 · 라벨 제거</p></div></div><p class="dg-foot"><code>kubectl run</code>으로 만든 파드는 <code>run=&lt;파드명&gt;</code>이 자동 부여됨 · 라벨 키는 <code>/</code>·<code>-</code>·<code>.</code> 위주 사용 · 기존 키 값 변경은 <code>--overwrite</code>, 삭제는 <code>키-</code></p></div>
+
+    <h3 id="s-aws-k3s-label-selector-h1">라벨 조회·선택·변경·일괄 삭제 명령</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] Label &amp; Selector 실전 명령</span>
+kubectl get pods --show-labels -n apink2
+kubectl get pods -n apink2 --selector rel=stable
+kubectl delete pods -n apink2 --selector rel=stable
+
+<span class="c"># 새 키 추가(--overwrite 불필요) vs 기존 키 값 변경(--overwrite 필수) vs 삭제(키-)</span>
+kubectl label pod pod-demo -n apink2 rel=alpha
+kubectl label pod pod-demo -n apink2 name=login --overwrite
+kubectl label pod cmdpod -n apink2 run-</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+  
+<div class="code-wrap"><pre><code><span class="c"># [EC2 마스터 · PuTTY · root] 라벨 없는 파드(pod1.yaml) vs 라벨 있는 파드(pod2·pod3.yaml) 한꺼번에 생성</span>
+cat &gt; pod1.yaml &lt;&lt; 'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-demo
+  namespace: apink2
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.14
+    ports:
+    - containerPort: 80
+EOF
+cp pod1.yaml pod2.yaml   <span class="c"># pod2.yaml은 metadata.name: label-pod-demo + labels(environment: production, app: nginx) 추가</span>
+cp pod2.yaml pod3.yaml   <span class="c"># pod3.yaml은 이름만 label-pod-demo2로 변경</span>
+kubectl create -f pod1.yaml -f pod2.yaml   <span class="c"># YAML 2개 동시 생성 후 --selector로 필터 비교</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+</section>
+
+<section class="sec" id="s-aws-k3s-service-4types">
+    <h2>Service 4타입과 HPA</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>쿠버네티스 간판(Service) 4종류 — <b>내부용(ClusterIP) · 외부 문(NodePort) · 클라우드 연결(LoadBalancer) · 별명(ExternalName)</b>.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 Service 4종 & Ingress(Traefik) 외부 접속 경로</div><svg viewBox="0 0 720 215" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-35" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-35" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="30" width="110" height="54" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="75.0" y="53.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">외부 사용자</text><text x="75.0" y="71.0" text-anchor="middle" font-size="11" fill="var(--mute)">브라우저 접속</text><line x1="130" y1="57" x2="195" y2="57" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-35)"/><text x="162.5" y="51.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">:80 / :443</text><rect x="195" y="25" width="145" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="267.5" y="53.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-text)">Ingress (Traefik)</text><text x="267.5" y="71.0" text-anchor="middle" font-size="11" fill="var(--mute)">도메인/경로별 분기</text><line x1="340" y1="57" x2="405" y2="57" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-35)"/><text x="372.5" y="51.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">전달</text><rect x="405" y="25" width="130" height="64" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="470.0" y="53.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">ClusterIP</text><text x="470.0" y="71.0" text-anchor="middle" font-size="11" fill="var(--mute)">클러스터 내부 전용</text><line x1="535" y1="57" x2="595" y2="57" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-35)"/><text x="565.0" y="51.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">분산</text><rect x="595" y="25" width="105" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="647.5" y="53.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-text)">Pod들</text><text x="647.5" y="71.0" text-anchor="middle" font-size="11" fill="var(--mute)">:80 컨테이너</text><rect x="20" y="120" width="160" height="74" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="100.0" y="149.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">ClusterIP (기본)</text><text x="100.0" y="170.1" text-anchor="middle" font-size="11" fill="var(--mute)"><tspan x="100" dy="0">내부 통신 전용</tspan><tspan x="100" dy="14.1">외부 직접 접속 불가</tspan></text><rect x="195" y="120" width="165" height="74" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="277.5" y="149.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-text)">NodePort</text><text x="277.5" y="170.1" text-anchor="middle" font-size="11" fill="var(--mute)"><tspan x="277.5" dy="0">모든 노드 30000~32767</tspan><tspan x="277.5" dy="14.1">포트로 외부 개방</tspan></text><rect x="375" y="120" width="165" height="74" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="457.5" y="149.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">LoadBalancer</text><text x="457.5" y="170.1" text-anchor="middle" font-size="11" fill="var(--mute)"><tspan x="457.5" dy="0">클라우드 LB 공인 IP</tspan><tspan x="457.5" dy="14.1">외부 트래픽 분산</tspan></text><rect x="555" y="120" width="145" height="74" rx="8" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.5"/><text x="627.5" y="149.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fix-text)">ExternalName</text><text x="627.5" y="170.1" text-anchor="middle" font-size="11" fill="var(--mute)"><tspan x="627.5" dy="0">외부 도메인 연결</tspan><tspan x="627.5" dy="14.1">CNAME 별칭 매핑</tspan></text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.55;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 개념 — Service 포트가 왜 헷갈리나요? (nodePort vs port vs targetPort)</div><ul style="margin:0;padding-left:18px"><li><b>nodePort (예: 30080)</b>: 외부에서 서버 IP:30080으로 들어오는 문.</li><li><b>port (예: 80)</b>: 클러스터 내부의 다른 파드들이 Service를 부를 때 쓰는 문.</li><li><b>targetPort (예: 80)</b>: 최종 목적지인 Pod 안의 컨테이너가 실제로 열고 있는 포트.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 쿠버네티스 Service 4가지 타입 비교</p><div class="dg-flow"><div class="dg-node key"><h4>ClusterIP</h4><p class="sub">내부 Virtual IP (10.43.x.x)</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>NodePort</h4><p class="sub">모든 노드 포트 개방</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>LoadBalancer</h4><p class="sub">클라우드 NLB/ALB 자동 생성</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>ExternalName</h4><p class="sub">외부 DNS(CNAME) 연결</p></div></div><p class="dg-foot">Service는 파드 그룹의 단일 진입점 · <strong>replicas</strong>는 고정 개수 복제, <strong>HPA</strong>는 메트릭 기반 파드 자동 증감, <strong>Cluster Autoscaler</strong>는 노드(EC2) 증감</p></div>
+
+    <h3 id="s-aws-k3s-service-4types-h1">서비스 4타입 · 오토스케일링 · 통신 프로토콜 정리</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>타입·개념</th><th>핵심 설명</th><th>정확한 구분</th></tr></thead><tbody>
+    <tr><td class="nowrap"><b>ClusterIP</b></td><td>클러스터 내부 전용 단일 진입점(Virtual IP, k3s 기본 <code>10.43.0.0/16</code>)</td><td>기본값. 외부 직접 접속 불가</td></tr>
+    <tr><td class="nowrap"><b>NodePort</b></td><td>ClusterIP 위에 모든 노드의 특정 포트(예: <code>80</code>·<code>30000~</code>)를 열어 외부 접속</td><td>노드 IP:포트로 접근</td></tr>
+    <tr><td class="nowrap"><b>LoadBalancer</b></td><td>AWS NLB/ALB 등 클라우드 외부 로드밸런서를 자동 프로비전해 트래픽 분산</td><td>파일 공유 기능이 아님</td></tr>
+    <tr><td class="nowrap"><b>ExternalName</b></td><td><code>externalName</code> 필드에 외부 도메인(CNAME)을 매핑</td><td>클러스터 내 서비스명으로 외부 주소 호출</td></tr>
+    <tr><td class="nowrap"><b>HPA vs CA</b></td><td><b>HPA</b> = CPU 등 메트릭(metrics-server) 보고 파드 수 증감 / <b>CA</b> = 노드(EC2) 수 증감</td><td><code>replicas</code> 고정 복제와 다름</td></tr>
+    </tbody></table></div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-clusterip-lb">
+    <h2>ClusterIP 로드밸런싱</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>가게(Pod) 3개 앞에 <b>대표 전화번호(ClusterIP) 1개</b>를 세워서 손님을 골고루 나눠 보내는 원리.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 ClusterIP(10.43.x.x) 로드밸런싱 &amp; Endpoints</div><svg viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-36" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-36" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="75" width="140" height="70" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="90.0" y="106.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">요청 보내는 Pod</text><text x="90.0" y="123.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">curl 10.43.x.x</text><line x1="160" y1="110" x2="245" y2="110" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-36)"/><text x="202.5" y="104.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">대표 IP 호출</text><rect x="245" y="60" width="195" height="100" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="342.5" y="102.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">ClusterIP (가상 IP)</text><text x="342.5" y="122.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="342.5" dy="0">10.43.x.x</tspan><tspan x="342.5" dy="13.4">Endpoints 목록 보고 분산</tspan></text><line x1="440" y1="85" x2="535" y2="45" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-36)"/><text x="487.5" y="59.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">요청 1</text><line x1="440" y1="110" x2="535" y2="110" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-36)"/><text x="487.5" y="104.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">요청 2</text><line x1="440" y1="135" x2="535" y2="175" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-36)"/><text x="487.5" y="149.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">요청 3</text><rect x="535" y="20" width="160" height="50" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="615.0" y="41.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Pod #1 (10.42.0.5)</text><text x="615.0" y="58.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">Label: app=web</text><rect x="535" y="85" width="160" height="50" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="615.0" y="106.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Pod #2 (10.42.1.8)</text><text x="615.0" y="123.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">Label: app=web</text><rect x="535" y="150" width="160" height="50" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="615.0" y="171.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Pod #3 (10.42.1.9)</text><text x="615.0" y="188.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">Label: app=web</text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — Pod IP가 계속 바뀌는데 어떻게 찾아가나요?</div><ul style="margin:0;padding-left:18px"><li><b>ClusterIP = 콜센터 대표번호</b>: 상담원(Pod)은 퇴근하고 새로 오면 번호(Pod IP)가 계속 바뀌지만, 대표번호(ClusterIP)는 그대로 있고 연결 가능한 상담원 명단(Endpoints)만 자동으로 갱신됨.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — curl 10.43.100.100 호출 시 3개 파드로 랜덤 분산</p><div class="dg-flow"><div class="dg-node"><h4>Deployment (webui)</h4><p class="sub">httpd:latest · replicas=3</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>ClusterIP (10.43.100.100)</h4><p class="sub">selector: app=webui</p></div><div class="dg-arrow">Endpoints</div><div class="dg-node accent"><h4>파드 3개 (10.42.0.x)</h4><p class="sub">server1 / server2 / server3</p></div></div><p class="dg-foot"><code>clusterIP</code>는 서비스 CIDR(<code>10.43.0.0/16</code>) 안에서만 지정 가능 — 파드 IP 대역(<code>10.42.x.x</code>)이나 노드 사설 IP(<code>10.0.1.13</code>)를 넣으면 범위 오류</p></div>
+
+    <h3 id="s-aws-k3s-clusterip-lb-h1">httpd 3파드 · ClusterIP YAML · Endpoints 분산 확인</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · /root/k3s/test/svc-httpd.yaml · root] ClusterIP 직접 지정 Service</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: httpd-service
+  namespace: apink
+spec:
+  type: ClusterIP
+  clusterIP: 10.43.100.100
+  selector:
+    app: webui
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] 파드별 식별 페이지 작성 후 ClusterIP 분산 테스트</span>
+kubectl create deploy webui --image=httpd:latest --replicas=3 -n apink
+<span class="c"># 각 파드의 /usr/local/apache2/htdocs/index.html 에 server1, server2, server3 기록</span>
+kubectl create -f svc-httpd.yaml
+kubectl describe svc httpd-service -n apink   <span class="c"># Endpoints: 10.42.0.108:80, 109:80, 110:80</span>
+curl 10.43.100.100                           <span class="c"># 반복 실행 시 server1/2/3 무작위 응답</span></code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-headless-dns">
+    <h2>Headless Service와 Pod DNS</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>대표번호 없이 <b>각 가게(Pod)의 진짜 IP 주소를 전화번호부(DNS)가 바로 알려주는</b> Headless 서비스.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 일반 ClusterIP vs Headless Service (clusterIP: None)</div><svg viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-37" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-37" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="20" width="325" height="160" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.6"/><text x="34" y="42" font-size="12.5" font-weight="700" fill="var(--ink)">일반 ClusterIP (대표번호 1개)</text><text x="34" y="59" font-size="11" fill="var(--mute)">요청 → 대표 IP(10.43.x.x) → 랜덤 1개 Pod</text><rect x="40" y="75" width="125" height="80" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="102.5" y="111.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">요청 Pod</text><text x="102.5" y="128.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">DNS 조회</text><line x1="165" y1="115" x2="215" y2="115" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-37)"/><rect x="215" y="75" width="110" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="270.0" y="105.4" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)"><tspan x="270" dy="0">대표 IP</tspan><tspan x="270" dy="16.0">10.43.x.x</tspan></text><text x="270.0" y="136.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">가상 IP 1개</text><rect x="370" y="20" width="330" height="160" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.6"/><text x="384" y="42" font-size="12.5" font-weight="700" fill="var(--ink)">Headless (clusterIP: None)</text><text x="384" y="59" font-size="11" fill="var(--mute)">대표 IP 없이 각 Pod의 실제 IP 목록을 바로 알려줌</text><rect x="390" y="75" width="120" height="80" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="450.0" y="111.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">요청 Pod</text><text x="450.0" y="128.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">DNS 조회</text><line x1="510" y1="115" x2="560" y2="115" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-37)"/><rect x="560" y="75" width="120" height="80" rx="10" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.6"/><text x="620.0" y="107.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fix-text)">Pod 실제 IP들</text><text x="620.0" y="127.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="620" dy="0">10.42.0.5</tspan><tspan x="620" dy="13.4">10.42.1.8 직접</tspan></text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — 왜 대표 IP 없는 Headless를 쓰나요?</div><ul style="margin:0;padding-left:18px"><li><b>직통 번호부</b>: DB 클러스터처럼 '대표번호 말고 1번 DB, 2번 DB 각자 직통 번호로 직접 말 걸어야 할 때' 대표 IP를 없애고(None) DNS가 각 Pod IP를 바로 돌려주게 함.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — ClusterIP(가상 IP) vs Headless(clusterIP: None + DNS)</p><div class="dg-flow"><div class="dg-node"><h4>ClusterIP Service</h4><p class="sub">10.43.100.100 가상 IP 접속</p></div><div class="dg-arrow">vs</div><div class="dg-node key"><h4>Headless Service</h4><p class="sub">clusterIP: None · DNS 직접 해석</p></div><div class="dg-arrow">Pod DNS</div><div class="dg-node accent"><h4>10-42-0-133.apink.pod.cluster.local</h4><p class="sub">IP 점(.) → 대시(-)</p></div></div><p class="dg-foot"><code>&lt;ip-대시&gt;.&lt;ns&gt;.pod.cluster.local</code>은 서비스 종류와 무관한 파드 DNS이며, Headless 서비스 자체의 DNS(<code>&lt;서비스명&gt;.&lt;ns&gt;.svc.cluster.local</code>)는 파드 IP 목록으로 해석됨</p></div>
+
+    <h3 id="s-aws-k3s-headless-dns-h1">Headless YAML 및 테스트 파드 DNS 확인</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · /test/svcless-httpd.yaml · root] clusterIP: None 설정</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: httpd-less-service
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: webui
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] 테스트 파드(centos:7)에서 resolv.conf 및 Pod DNS 접속</span>
+kubectl run testpod -it --image=centos:7 /bin/bash
+cat /etc/resolv.conf
+curl 10-42-0-133.apink.pod.cluster.local</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+  
+<div class="dg-bar">CoreDNS·실습 파일명 — 파드 안 <code>/etc/resolv.conf</code>의 <code>nameserver 10.43.0.10</code>(CoreDNS)이 파드 DNS를 해석. 실습 YAML 파일명은 <code>tomcat-less.yaml</code>(Headless Service) · <code>tomcat-pod.yaml</code>(Pod)</div>
+</section>
+
+<section class="sec" id="s-aws-k3s-ecr-secret-debug">
+    <h2>ECR Secret·접속 장애 해결</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>비공개 냉동고(ECR)에서 이미지를 꺼내기 위한 <b>12시간짜리 임시 카드키(Secret)</b>와, 연결 안 될 때(<code>Endpoints &lt;none&gt;</code>) 고치는 법.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 ECR imagePullSecrets &amp; Endpoints &lt;none&gt; 디버깅</div><svg viewBox="0 0 720 215" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-38" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-38" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="25" width="210" height="82" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="125.0" y="58.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">k3s 클러스터</text><text x="125.0" y="78.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="125" dy="0">imagePullSecrets 보유</tspan><tspan x="125" dy="13.4">(12시간짜리 ECR 토큰)</tspan></text><line x1="230" y1="66" x2="330" y2="66" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-38)"/><text x="280.0" y="60.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">임시 카드키 제시</text><rect x="330" y="25" width="175" height="82" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="417.5" y="62.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Amazon ECR</text><text x="417.5" y="79.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">프라이빗 이미지 창고</text><line x1="505" y1="66" x2="575" y2="66" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-38)"/><text x="540.0" y="60.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">이미지 다운로드</text><rect x="575" y="25" width="125" height="82" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="637.5" y="62.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">Pod 실행</text><text x="637.5" y="79.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">정상 기동!</text><rect x="20" y="135" width="680" height="64" rx="10" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.6"/><text x="360.0" y="163.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fix-text)">자주 만나는 에러: Endpoints &lt;none&gt; (안내 데스크는 있는데 뒤에 가게가 없음!)</text><text x="360.0" y="180.0" text-anchor="middle" font-size="10.5" fill="var(--mute)">Service의 selector(이름표)와 Pod의 labels(이름표)가 한 글자라도 다르면 연결 0건</text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — imagePullSecrets와 Endpoints &lt;none&gt;이 무슨 뜻인가요?</div><ul style="margin:0;padding-left:18px"><li><b>imagePullSecrets (12시간)</b>: 비공개 창고(ECR)에서 이미지를 꺼낼 때 쓰는 12시간짜리 임시 출입증. 12시간 지나면 만료돼서 다시 발급해야 함.</li><li><b>Endpoints &lt;none&gt;</b>: 택배 분류장(Service)에 '홍길동' 라벨 붙은 상자를 찾으라 했는데, 실제 창고(Pod)엔 '김길동' 라벨만 있어서 연결이 0개(&lt;none&gt;)인 상태.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 프라이빗 ECR 풀(Secret)과 Headless 접속 디버깅</p><div class="dg-flow"><div class="dg-node"><h4>① Secret 생성</h4><p class="sub">docker-registry · ECR 12시간 토큰</p></div><div class="dg-arrow">imagePullSecrets</div><div class="dg-node key"><h4>② 파드 풀(Pull)</h4><p class="sub">같은 ns · 리전(ap-southeast-2) 일치</p></div><div class="dg-arrow">selector 일치</div><div class="dg-node accent"><h4>③ 외부 port-forward</h4><p class="sub">--address 0.0.0.0 · Tomcat 기동</p></div></div><p class="dg-foot"><strong>프라이빗 레지스트리</strong>(ECR·프라이빗 Docker Hub 모두)는 <code>imagePullSecrets</code> 필요 · <code>.dockerconfigjson</code>은 base64 인코딩(암호화 아님)이며 <code>get-login-password</code> 토큰은 <strong>12시간 유효</strong></p></div>
+
+    <h3 id="s-aws-k3s-ecr-secret-debug-h1">ECR Secret 생성 · 확인 &amp; Headless 접속 장애 해결 3단계</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] ECR 접속용 Secret 생성 및 base64 디코딩 확인</span>
+kubectl create secret docker-registry ecr-secret \
+  --docker-server=&lt;계정ID&gt;.dkr.ecr.ap-southeast-2.amazonaws.com \
+  --docker-username=AWS \
+  --docker-password="$(aws ecr get-login-password --region ap-southeast-2)" \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+kubectl get secret ecr-secret -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d | jq</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] port-forward 타임아웃 / connection refused 해결 흐름</span>
+kubectl get endpoints tomcat-service
+kubectl get svc tomcat-service -o yaml | grep -A 5 "selector:"
+kubectl label pod tomcat-pod app=was
+
+<span class="c"># 파드 내부 8080 프로세스(Tomcat) 미기동 시 직접 기동 후 0.0.0.0으로 포워딩</span>
+kubectl exec -it tomcat-pod -- /home/megazone/tomcat/bin/startup.sh
+kubectl port-forward --address 0.0.0.0 svc/tomcat-service 8080:8080</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">디버깅 요약 — ① <code>port-forward</code> 타임아웃 + <code>ENDPOINTS &lt;none&gt;</code> = Service(ClusterIP/Headless 모두)의 <code>selector</code>와 파드 라벨 불일치 ② <code>127.0.0.1</code>은 로컬 전용이라 외부는 <code>--address 0.0.0.0</code> ③ <code>connection refused</code> = 파드 안 프로세스(Tomcat) 미기동 (참고: Deployment가 안 보이는 건 ECR 때문이 아니라 Pod를 직접 만들었기 때문)</div>
+  </section>
+
+<div class="sn-part" id="s-aws-part10"><p class="sn-part-no">10부</p><p class="sn-part-t">k3s 멀티노드(Master·Worker) · ConfigMap · NFS</p></div>
+
+<section class="sec" id="s-aws-k3s-master-worker-prep">
+    <h2>마스터·워커 2대 준비</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>컴퓨터 1대가 아니라 <b>반장(Master) 1대 + 일꾼(Worker) 1대 이상</b>으로 여러 대를 묶기 전 방화벽·네트워크 준비.</div>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 쿠버네티스 클러스터 구조 (마스터 + 워커 EC2 2대)</p><div class="dg-flow"><div class="dg-node key"><h4>마스터 (컨트롤 플레인)</h4><p class="sub">rocky t3.large · 스케줄링·제어</p></div><div class="dg-arrow">토큰 join</div><div class="dg-node"><h4>워커 노드</h4><p class="sub">worker-node t2.large · 파드 실행</p></div><div class="dg-arrow">L4 분산</div><div class="dg-node accent"><h4>Service</h4><p class="sub">IP·DNS 부여 · 트래픽 분산</p></div></div><p class="dg-foot">EC2 2대는 <strong>같은 VPC(public 서브넷·IGW 연결)·같은 보안 그룹(<code>apink-sg</code>)</strong>에 둠 — <code>kubectl delete svc</code>로 기존 실습 서비스 정리 후 워커 연결 준비</p></div>
+
+    <h3 id="s-aws-k3s-master-worker-prep-h1">EC2 2대 세팅 &amp; 기존 서비스 정리 · K8S 용어 정리</h3>
+    <div class="code"><pre><code><span class="c"># [EC2 마스터·워커 공통 · PuTTY port 22 · root]</span>
+sudo -s
+dnf update
+<span class="c"># 마스터에서 기존 충돌 방지용 svc 정리 (파드는 유지, kubernetes 기본 ClusterIP만 남김)</span>
+kubectl get pods
+kubectl get svc
+kubectl delete svc rocky9-svc psql16 mysql-svc</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>개념</th><th>정확한 역할·원리</th><th>오해하기 쉬운 점</th></tr></thead><tbody>
+    <tr><td class="nowrap"><b>마스터 · 워커 동작</b></td><td>마스터가 제어·관리, 워커(<code>kubelet</code>)가 파드 실행</td><td>k3s는 <b>운영 중에도</b> 토큰으로 워커 추가 가능 · 마스터가 죽어도 <b>워커의 기존 파드는 계속 실행</b>(새 배포·관리만 중단) · OS·사양이 달라도 클러스터 구성 가능(동일 계열 권장)</td></tr>
+    <tr><td class="nowrap"><b>Deployment vs 오토스케일링</b></td><td>Deployment = 롤링 업데이트·롤백·레플리카 / HPA·CA = 부하에 따른 자동 증감</td><td>여러 노드에 같은 웹을 띄우는 것은 레플리카 배포이며, 자동화 배포·롤백과 오토 스케일링은 다른 개념</td></tr>
+    <tr><td class="nowrap"><b>Service vs Secret/ConfigMap</b></td><td><b>Service</b> = L4 로드밸런싱·IP/DNS 부여(대기열 큐 아님) / <b>Secret·ConfigMap</b> = 민감정보·설정 분리</td><td>구성 관리(민감정보·환경설정)는 S3가 아니라 <b>Secret·ConfigMap</b>, K8S 스토리지는 Volume·PV·PVC</td></tr>
+    </tbody></table></div>
+
+    <p class="note-verify" data-note-verify="vpc-81">확인 필요: 강의 81:22~81:52 구간의 기본(default) VPC 관련 언급("기본 VPC 사용 금지" vs "기본값으로 두지 말고 같은 VPC 지정")은 원본 영상 확인 권장.</p>
+  </section>
+
+<section class="sec" id="s-aws-k3s-master-worker-join">
+    <h2>워커 조인과 필요 포트</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>반장 컴퓨터가 발급한 <b>합류 토큰(열쇠)</b>을 일꾼 컴퓨터에 입력해서 <b>여러 서버를 한 팀(클러스터)으로 합체</b>시키는 과정.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 멀티노드(Master + Worker) 조인 & 필수 포트</div><svg viewBox="0 0 720 205" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-39" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-39" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="35" width="230" height="145" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="135.0" y="103.5" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-text)">Master Node (Control Plane)</text><text x="135.0" y="117.5" text-anchor="middle" font-size="11" fill="var(--mute)">K3S_TOKEN 보유 · API 6443</text><text x="135" y="139.0" text-anchor="middle" font-size="9.5" fill="var(--ink2)">/var/lib/rancher/k3s/server/node-token</text><line x1="250" y1="75" x2="450" y2="75" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-39)"/><text x="350.0" y="69.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">6443 (API 서버 등록)</text><line x1="450" y1="115" x2="250" y2="115" stroke="var(--mute)" stroke-width="1.8" marker-end="url(#arr-m-aws-39)"/><text x="350.0" y="109.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--mute)">10250 (kubelet 상태/로그)</text><line x1="250" y1="155" x2="450" y2="155" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arr-aws-39)"/><text x="350.0" y="149.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">8472 UDP (Flannel VXLAN 파드 통신)</text><rect x="450" y="35" width="250" height="145" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="575.0" y="103.5" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Worker Node (k3s-agent)</text><text x="575.0" y="117.5" text-anchor="middle" font-size="11" fill="var(--mute)">K3S_URL + K3S_TOKEN으로 합류</text><text x="575" y="139.0" text-anchor="middle" font-size="11" fill="var(--ink2)">실제 Pod들이 배치되어 실행됨</text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.55;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 개념 — 포트 3개만 막혀도 멀티노드가 안 되는 이유</div><ul style="margin:0;padding-left:18px"><li><b>6443 (TCP)</b>: 워커가 마스터에게 '나 일꾼으로 합류할게' 하고 등록하고 명령을 받는 통로.</li><li><b>8472 (UDP)</b>: 마스터에 있는 파드와 워커에 있는 파드가 서로 다른 서버에 있는데도 같은 LAN처럼 통신하게 해 주는 가상 터널(Flannel VXLAN).</li><li><b>10250 (TCP)</b>: 마스터가 워커의 상태(kubectl logs, exec)를 확인하는 통로.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 마스터 설정 → 워커 조인 → 보안 그룹 3개 포트</p><div class="dg-flow"><div class="dg-node"><h4>① 마스터 준비</h4><p class="sub">k3s.yaml IP:6443 · node-token</p></div><div class="dg-arrow">K3S_URL + TOKEN</div><div class="dg-node key"><h4>② 워커 조인</h4><p class="sub">k3s-agent 서비스 · ROLES worker</p></div><div class="dg-arrow">보안그룹</div><div class="dg-node accent"><h4>③ 6443·8472·10250</h4><p class="sub">API · flannel VXLAN · kubelet</p></div></div><p class="dg-foot">마스터 데이터 경로 <code>/var/lib/rancher/k3s</code>(<code>server/node-token</code>), 설정 <code>/etc/rancher/k3s/{k3s.yaml,config.yaml}</code> — <code>k3s.yaml</code>에 공인 IP가 들어가므로 EC2 재시작으로 IP가 바뀌면 접속이 끊김</p></div>
+
+    <h3 id="s-aws-k3s-master-worker-join-h1">마스터·워커 조인 절차 및 kubeconfig</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] k3s.yaml 백업 및 server IP 반영 + 토큰·kubeconfig 확인</span>
+cd /etc/rancher/k3s
+cp k3s.yaml k3s_backup.yaml
+<span class="c"># k3s.yaml의 server: 줄을 https://&lt;마스터 공인IP&gt;:6443 으로 수정 후 재시작</span>
+systemctl restart k3s
+netstat -lntpu
+cat /var/lib/rancher/k3s/server/node-token
+
+mkdir -p ~/.kube
+cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+ls -al ~/.kube/config
+grep "server:" ~/.kube/config
+kubectl get nodes -A
+kubectl label node &lt;워커노드명&gt; node-role.kubernetes.io/worker=worker</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [워커 EC2 · PuTTY · root] 마스터로 조인 (k3s-agent 설치)</span>
+curl -sfL https://get.k3s.io | \
+  K3S_URL="https://&lt;마스터 공인IP&gt;:6443" \
+  K3S_TOKEN="&lt;마스터 node-token 값&gt;" sh -
+systemctl status k3s-agent</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="table-wrap"><table>
+    <thead><tr><th>포트</th><th>프로토콜</th><th>정확한 용도</th></tr></thead><tbody>
+    <tr><td class="nowrap"><b>6443</b></td><td>TCP</td><td>쿠버네티스 API 서버 통신 (마스터 ↔ 워커 조인·<code>kubectl</code>)</td></tr>
+    <tr><td class="nowrap"><b>8472</b></td><td>UDP</td><td>k3s 기본 네트워크(<b>flannel</b>) VXLAN 오버레이 노드 간 통신 (피어링·라우팅 열리면 타 VPC도 통신 가능)</td></tr>
+    <tr><td class="nowrap"><b>10250</b></td><td>TCP</td><td><b>kubelet API</b> (마스터가 워커의 로그·<code>exec</code>·메트릭 조회; 트래픽 분산은 Service/kube-proxy 담당)</td></tr>
+    </tbody></table></div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-worker-ctr-nodeport">
+    <h2>워커 컨테이너·네임스페이스</h2>
+<div class="dg" style="padding:12px"><div style="font-size:12px;font-weight:700;color:var(--accent-text);margin-bottom:6px">그림으로 보는 Master API → Worker containerd(crictl) · apink 네임스페이스</div><p style="font-size:13px;line-height:1.55;margin:0 0 10px;color:var(--ink)">마스터에서 파드를 2개 띄우라고 시키면 실제 컨테이너는 워커 서버 안의 <b>containerd</b>에서 돌아가요. k3s는 Docker를 안 쓰기 때문에 워커에서 확인하려면 <code>docker ps</code>가 아니라 <code>k3s crictl ps</code>를 입력해야 보여요.</p><svg viewBox="0 0 720 136" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-40" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-40" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="28" width="185" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="112.5" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-text)">k3s Master (지휘)</text><text x="112.5" y="70" text-anchor="middle" font-size="10.5" fill="var(--mute)">kubectl -n apink scale 2</text><line x1="205" y1="64" x2="275" y2="64" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-aws-40)"/><text x="240.0" y="58.0" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent)">명령 전달</text><rect x="275" y="14" width="425" height="106" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5" stroke-dasharray="5,4"/><text x="290" y="34" font-size="11.5" font-weight="700" fill="var(--ink)">k3s Worker (일꾼 · containerd → k3s crictl ps로 확인)</text><rect x="292" y="46" width="185" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="384.5" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-text)">네임스페이스: apink</text><text x="384.5" y="88" text-anchor="middle" font-size="10.5" fill="var(--mute)">Pod 1 (실제 컨테이너)</text><rect x="495" y="46" width="185" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="587.5" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-text)">네임스페이스: apink</text><text x="587.5" y="88" text-anchor="middle" font-size="10.5" fill="var(--mute)">Pod 2 (실제 컨테이너)</text></svg></div>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>일꾼 서버(Worker)에 실제로 뜬 컨테이너를 확인하고, <b>어느 서버 IP로 들어가도 똑같이 내 가게로 연결</b>되는 걸 확인.</div>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 마스터에서 배포(replicas=2)하고 워커는 containerd로 확인</p><div class="dg-flow"><div class="dg-node"><h4>kubectl create deploy</h4><p class="sub">--replicas=2 -n apink</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>마스터 + 워커 분산</h4><p class="sub">pods -o wide · endpoints 2개</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>워커 확인</h4><p class="sub">ctr -n k8s.io · crictl ps</p></div></div><p class="dg-foot">워커 노드에는 <code>kubeconfig</code>가 없어 <strong>워커에서 <code>kubectl</code>을 치면 connection refused</strong> — 워커 컨테이너 확인은 <code>ctr -n k8s.io</code>나 <code>crictl ps</code> 사용</p></div>
+
+    <h3 id="s-aws-k3s-worker-ctr-nodeport-h1">워커 컨테이너 조회 · 전용 네임스페이스(apink)</h3>
+    <div class="code"><pre><code><span class="c"># [워커 EC2 · PuTTY · root] containerd(k8s.io 네임스페이스) 및 crictl 조회</span>
+ctr -n k8s.io containers ls
+ctr -n k8s.io tasks ls
+crictl ps</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] 전용 네임스페이스(apink) 생성 및 replicas=2 배포</span>
+kubectl get ns
+kubectl create ns apink
+kubectl delete svc nginx-svc
+kubectl delete deploy nginx
+kubectl create deploy nginx --image=nginx:latest --replicas=2 -n apink
+kubectl get pods -n apink -o wide
+kubectl get endpoints nginx-svc -n default</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">네임스페이스 주의 — ① <code>default</code> 대신 전용 네임스페이스(<code>apink</code>) 사용 ② <b>네임스페이스를 삭제하면 그 안의 서비스·파드가 통째로 삭제</b>됨 ③ 파드만 지우면 Deployment가 바로 재생성하므로 Deployment를 지워야 완전히 제거됨</div>
+  
+<div class="dg-bar">워커·시스템 파일 확인 — 워커에서 <code>kubectl get pods</code> 실행 시 <code>localhost:8080 ... connection refused</code>(조회는 마스터에서만). <code>kubectl get ns</code> 기본 4종은 <code>default</code> · <code>kube-node-lease</code> · <code>kube-public</code> · <code>kube-system</code>, 워커 설치 시 <code>k3s-killall.sh</code> 생성, 마스터 <code>/var/lib/rancher/k3s/server/</code> 안에 <code>kine.sock</code> · <code>node-token</code> 등 위치</div>
+
+<div class="dg-bar">다중 파드 분산 비유(네임서버) — 카페24 도메인 관리의 네임서버 1~4번처럼 서로 다른 IP를 두면 1번 장애·과부하 시 2번으로 넘어감(whois로 대역 확인). k3s도 노드별 파드 분산으로 같은 효과를 냄</div>
+</section>
+
+<section class="sec" id="s-aws-k3s-configmap-volume">
+    <h2>ConfigMap으로 HTML 교체</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>이미지(붕어빵 틀)를 다시 안 굽고, <b>바깥 메모지(ConfigMap)만 고쳐서 웹 화면 HTML을 갈아끼우는</b> 기술.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 ConfigMap 볼륨 마운트 — 이미지 안 굽고 설정·HTML만 갈아끼우기</div><svg viewBox="0 0 720 195" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-41" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-41" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="25" y="45" width="210" height="110" rx="10" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.6"/><text x="130.0" y="92.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fix-text)">ConfigMap (nginx-html)</text><text x="130.0" y="112.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="130" dy="0">바깥에 둔 설정/HTML 상자</tspan><tspan x="130" dy="13.4">index.html 내용 수정 가능</tspan></text><line x1="235" y1="100" x2="345" y2="100" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-41)"/><text x="290.0" y="94.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">폴더에 꽂기 (mount)</text><rect x="345" y="25" width="345" height="150" rx="10" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.6"/><text x="359" y="47" font-size="12.5" font-weight="700" fill="var(--ink)">Nginx Pod (실행 중인 컨테이너)</text><text x="359" y="64" font-size="11" fill="var(--mute)">이미지는 건드리지 않음</text><rect x="370" y="75" width="295" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="517.5" y="107.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">/usr/share/nginx/html</text><text x="517.5" y="127.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="517.5" dy="0">원래 폴더 위에 ConfigMap 내용을 덮어씌움</tspan><tspan x="517.5" dy="13.4">수정 후 rollout restart만 하면 새 화면!</tspan></text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — 왜 파일을 컨테이너 안에 직접 안 넣고 ConfigMap으로 빼나요?</div><ul style="margin:0;padding-left:18px"><li><b>이미지 vs ConfigMap</b>: 컨테이너 이미지는 구워 놓은 붕어빵 틀이라 글자 1개 바꾸려고 매번 다시 굽기엔 너무 번거로움. 설정·HTML만 바깥 메모지(ConfigMap)로 빼서 꽂아 두면 내용만 고쳐 바로 반영 가능.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 왜 파드 안에서 vi로 고치면 안 되고 ConfigMap을 붙일까?</p><div class="dg-flow"><div class="dg-node"><h4>파드 개별 수정 한계</h4><p class="sub">마스터 파드만 바뀌고 휘발</p></div><div class="dg-arrow">해결</div><div class="dg-node key"><h4>ConfigMap 생성</h4><p class="sub">--from-file=index.html=...</p></div><div class="dg-arrow">patch 마운트</div><div class="dg-node accent"><h4>전 파드 동일 서빙</h4><p class="sub">/usr/share/nginx/html</p></div></div><p class="dg-foot">파드마다 쓰기 레이어가 독립적이라 한 파드를 <code>vi</code>로 수정해도 다른 파드·재생성된 파드엔 반영 안 됨 — <strong>ConfigMap을 볼륨으로 마운트</strong>해야 모든 파드가 같은 파일을 서빙</p></div>
+
+    <h3 id="s-aws-k3s-configmap-volume-h1">ConfigMap 생성 · kubectl patch로 volumeMounts 연결</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] ConfigMap 생성·적용 (--dry-run=client 파이프)</span>
+kubectl create configmap nginx-html \
+  --from-file=index.html=/home/git/index.html \
+  --dry-run=client -o yaml -n apink | kubectl apply -f -
+
+kubectl get configmap nginx-html -n apink -o yaml</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] Deployment에 ConfigMap 볼륨 마운트 (patch 방식 권장)</span>
+kubectl patch deploy nginx -n apink --type=strategic -p '
+spec:
+  template:
+    spec:
+      containers:
+      - name: nginx
+        volumeMounts:
+        - name: nginx-html-volume
+          mountPath: /usr/share/nginx/html
+          readOnly: true
+      volumes:
+      - name: nginx-html-volume
+        configMap:
+          name: nginx-html
+'
+kubectl rollout status deploy nginx -n apink
+kubectl get pods -n apink
+kubectl exec -it &lt;새 파드명&gt; -n apink -- cat /usr/share/nginx/html/index.html</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">실수 방지 3가지 — ① <code>kubectl exec -it &lt;파드&gt; -- 명령</code>에서 <code>--</code> 필수 ② <code>patch</code>/<code>edit</code> 후 파드 이름이 새로 바뀌므로 <code>get pods</code>로 새 파드명 확인 ③ <b>YAML 들여쓰기는 스페이스만</b>(<code>kubectl edit</code>에서 탭을 쓰면 <code>found character that cannot start any token</code> 오류로 <code>/tmp/kubectl-edit-….yaml</code> 저장)</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-nfs-server-mount">
+    <h2>NFS 서버·워커 마운트</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>가게(Pod)가 1번 서버에서 2번 서버로 이사 가도 파일이 안 사라지게 <b>공유 네트워크 창고(NFS)</b>를 만드는 법.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 멀티노드 + NFS 공유 저장소 — 어느 서버로 옮겨 가도 파일 유지!</div><svg viewBox="0 0 720 215" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-42" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-42" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="25" width="200" height="75" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="120.0" y="58.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Worker 노드 1</text><text x="120.0" y="75.5" text-anchor="middle" font-size="10.5" fill="var(--mute)">Pod 실행 중</text><rect x="20" y="120" width="200" height="75" rx="10" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.6"/><text x="120.0" y="153.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Worker 노드 2</text><text x="120.0" y="170.5" text-anchor="middle" font-size="10.5" fill="var(--mute)">Pod가 여기로 이사 가도 OK</text><line x1="220" y1="62" x2="330" y2="100" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-42)"/><text x="275.0" y="75.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">네트워크 마운트</text><line x1="220" y1="157" x2="330" y2="120" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-42)"/><text x="275.0" y="132.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">네트워크 마운트</text><rect x="330" y="55" width="175" height="110" rx="10" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.6"/><text x="417.5" y="102.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fix-text)">PV / PVC (연결 다리)</text><text x="417.5" y="122.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="417.5" dy="0">저장소 요청서(PVC)와</tspan><tspan x="417.5" dy="13.4">실제 공간(PV) 매칭</tspan></text><line x1="505" y1="110" x2="555" y2="110" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-42)"/><rect x="555" y="55" width="145" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/><text x="627.5" y="102.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-text)">NFS 서버 (공유 창고)</text><text x="627.5" y="122.3" text-anchor="middle" font-size="10.5" fill="var(--mute)"><tspan x="627.5" dy="0">/data/k3s</tspan><tspan x="627.5" dy="13.4">모든 노드가 같이 봄</tspan></text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.58;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 비유 — 왜 로컬 볼륨 말고 NFS를 쓰나요?</div><ul style="margin:0;padding-left:18px"><li><b>구글 드라이브(공유 창고)</b>: 내 컴퓨터 1번 자리(Worker 1)에만 파일을 두면, Pod가 2번 자리(Worker 2)로 옮겨 갔을 때 파일이 없음. 네트워크 공유 창고(NFS)에 두면 어느 노드에 떠도 같은 파일을 봄.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — 파일 20개 이상 동기화는 ConfigMap 대신 NFS(AWS에선 EFS)</p><div class="dg-flow"><div class="dg-node"><h4>마스터 NFS 서버</h4><p class="sub">/etc/exports · nfs-server</p></div><div class="dg-arrow">2049·111</div><div class="dg-node key"><h4>워커 마운트</h4><p class="sub">mount -t nfs4 vers=4.1</p></div><div class="dg-arrow">사설 IP</div><div class="dg-node accent"><h4>실시간 동기화</h4><p class="sub">/data/k3s ↔ /mnt/k3s</p></div></div><p class="dg-foot">NFS 포트: <strong>TCP 2049(nfsd) + TCP/UDP 111(rpcbind)</strong> (참고: AWS EFS는 NFSv4.1이라 <strong>TCP 2049 하나만</strong> 필요). 수동 <code>mount</code>는 재부팅 시 풀리므로 영구 마운트는 <code>/etc/fstab</code> 등록</p></div>
+
+    <h3 id="s-aws-k3s-nfs-server-mount-h1">마스터 NFS 구축 · 워커 마운트 · 공인 IP 변경 시 재연결</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] NFS 서버 설치 및 /etc/exports 설정 (사설 INTERNAL-IP 사용)</span>
+dnf install nfs-utils
+mkdir -p /data/k3s/users /data/k3s/www
+<span class="c"># /etc/exports 내용:</span>
+<span class="c"># /data/k3s/users 10.0.1.13(rw,sync,no_subtree_check,no_root_squash) 10.0.1.22(rw,sync,no_subtree_check,no_root_squash)</span>
+<span class="c"># /data/k3s/www   10.0.1.13(rw,sync,no_subtree_check,no_root_squash) 10.0.1.22(rw,sync,no_subtree_check,no_root_squash)</span>
+systemctl enable --now nfs-server
+exportfs -rav
+exportfs -v</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [워커 EC2 · PuTTY · root] NFSv4.1 마운트 및 IP 변경 시 k3s-agent 재연결</span>
+mkdir -p /mnt/k3s/users /mnt/k3s/www
+mount -t nfs4 -o vers=4.1 10.0.1.13:/data/k3s/users /mnt/k3s/users
+mount -t nfs4 -o vers=4.1 10.0.1.13:/data/k3s/www   /mnt/k3s/www
+df -hT | grep nfs
+
+<span class="c"># EC2 stop/start로 마스터 공인 IP가 바뀐 경우 (.service가 아니라 .env 수정)</span>
+vi /etc/systemd/system/k3s-agent.service.env   <span class="c"># K3S_URL="https://&lt;새 마스터 공인IP&gt;:6443"</span>
+systemctl restart k3s-agent</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">NFS 옵션·유닛 이름 주의 — ① 서비스 유닛은 <code>nfs</code>가 아니라 <b><code>nfs-server</code></b> ② <code>no_root_squash</code>는 클라이언트 root가 서버에서도 root 권한을 갖도록(squash 끔) 하는 옵션 ③ <code>INTERNAL-IP</code>는 K8S가 아니라 <b>VPC DHCP가 부여한 사설 IP</b>(재부팅 후에도 유지)</div>
+  </section>
+
+<section class="sec" id="s-aws-k3s-pv-pvc">
+    <h2>PV·PVC 볼륨 연결</h2>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>창고 주인이 내놓은 <b>실제 저장 공간(PV)</b>과, 가게가 <b>'나 1GB만 쓸래!' 신청하는 주문서(PVC)</b>를 연결하는 구조.</div>
+<div style="margin:14px 0 18px;padding:12px 14px;border:1px solid var(--hair-soft);border-radius:10px;background:var(--paper-alt)"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:8px">그림으로 보는 NFS + PV + PVC + Pod 영속 저장소 연결 구조</div><svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-43" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-43" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="50" width="145" height="76" rx="8" fill="var(--fix-soft)" stroke="var(--fix)" stroke-width="1.5"/><text x="92.5" y="80.0" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--fix-text)">NFS 서버 (외부 디스크)</text><text x="92.5" y="101.1" text-anchor="middle" font-size="11" fill="var(--mute)"><tspan x="92.5" dy="0">포트 2049 · 111</tspan><tspan x="92.5" dy="14.1">/data/k3s</tspan></text><line x1="165" y1="88" x2="225" y2="88" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-43)"/><text x="195.0" y="82.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">등록</text><rect x="225" y="50" width="140" height="76" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="295.0" y="80.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-text)">PV (관리자)</text><text x="295.0" y="101.1" text-anchor="middle" font-size="11" fill="var(--mute)"><tspan x="295" dy="0">실제 저장소 자원</tspan><tspan x="295" dy="14.1">(용량·RWX·Retain)</tspan></text><line x1="365" y1="88" x2="425" y2="88" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-43)"/><text x="395.0" y="82.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">Bound (1:1)</text><rect x="425" y="50" width="130" height="76" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="490.0" y="80.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent-text)">PVC (요청서)</text><text x="490.0" y="101.1" text-anchor="middle" font-size="11" fill="var(--mute)"><tspan x="490" dy="0">개발자가 용량·권한</tspan><tspan x="490" dy="14.1">필요만큼 청구</tspan></text><line x1="555" y1="88" x2="600" y2="88" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-aws-43)"/><text x="577.5" y="82.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--accent)">mount</text><rect x="600" y="30" width="100" height="116" rx="8" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/><text x="650.0" y="80.0" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Pod들</text><text x="650.0" y="101.1" text-anchor="middle" font-size="11" fill="var(--mute)"><tspan x="650" dy="0">여러 워커에서</tspan><tspan x="650" dy="14.1">동시 읽기/쓰기</tspan></text></svg><div style="margin-top:10px;font-size:13.5px;line-height:1.55;color:var(--ink2)"><div style="font-weight:700;color:var(--ink);margin-bottom:4px">기초 개념 — 왜 PV와 PVC를 둘로 나눴나요?</div><ul style="margin:0;padding-left:18px"><li><b>PV (PersistentVolume)</b>: 인프라 관리자가 미리 준비해 둔 실제 디스크 창고(예: NFS 10Gi).</li><li><b>PVC (PersistentVolumeClaim)</b>: 앱 개발자가 '나 5Gi짜리 RWX 저장소 좀 주세요' 하고 내는 요청서. 조건이 맞으면 PV와 Bound(연결)됨.</li><li><b>ConfigMap이란?</b>: 설정 파일(nginx.conf, html)을 이미지 안에 구워 넣지 않고 바깥에서 키-값으로 꽂아 넣는 설정 상자.</li></ul></div></div>
+
+    <div class="dg"><p class="dg-title">한눈에 보기 — PV(공간 정의) + PVC(사용 요청) → Deployment 마운트</p><div class="dg-flow"><div class="dg-node"><h4>PersistentVolume</h4><p class="sub">10Gi · RWX · Retain · nfs-manual</p></div><div class="dg-arrow">Bound</div><div class="dg-node key"><h4>PersistentVolumeClaim</h4><p class="sub">같은 ns(apink) · 사용 요청</p></div><div class="dg-arrow">claimName</div><div class="dg-node accent"><h4>Deployment Pod</h4><p class="sub">/home · /usr/share/nginx/html</p></div></div><p class="dg-foot"><strong>PV는 클러스터 범위</strong>(네임스페이스 소속 아님)이고, <strong>PVC는 네임스페이스 범위</strong> — <code>storageClassName</code>·<code>accessModes(ReadWriteMany)</code>가 맞아야 <code>Bound</code>로 연결됨</p></div>
+
+    <h3 id="s-aws-k3s-pv-pvc-h1">PV YAML · ConfigMap(nginx-cnf) · Deployment 볼륨 연결</h3>
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · /root/k3s/nfs-pv.yaml · root] NFS PV 정의 (nfs-user / nfs-www)</span>
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-user
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+  - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs-manual
+  mountOptions:
+  - vers=4.1
+  nfs:
+    server: 10.0.1.13
+    path: /data/k3s/users</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="code"><pre><code><span class="c"># [마스터 EC2 · PuTTY · root] 파드 설정 복사 → ConfigMap(nginx-cnf) → Deploy 적용</span>
+kubectl cp -n apink &lt;파드명&gt;:/etc/nginx/conf.d/default.conf default.conf
+<span class="c"># default.conf의 root를 /home/mega/www; 로 수정 후 ConfigMap 생성</span>
+kubectl create configmap nginx-cnf --from-file=default.conf=/root/k3s/default.conf -n apink --dry-run=client -o yaml | kubectl apply -f -
+kubectl get pvc -n apink
+kubectl get pv
+kubectl apply -f nginx.yaml</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <p>Deployment의 <code>volumeMounts</code>와 <code>volumes</code> 연결: <code>volumeMounts.name</code> = <code>volumes.name</code>, <code>persistentVolumeClaim.claimName</code> = <code>nfs-user-pvc</code>/<code>nfs-www-pvc</code>, 설정 ConfigMap(<code>/etc/nginx/conf.d</code>)만 <code>readOnly: true</code>. (주의: NFS PV의 <code>capacity</code>는 선언값이라 실제 쓰기 한도는 NFS 서버 디스크 여유 공간에 따르며, ConfigMap은 비기밀 설정용이고 기밀은 Secret 사용)</p>
+  </section>
+
+<section class="sec" id="s-aws-k3s-nfs-ops-cleanup">
+    <h2>NFS 운영과 실습 정리</h2>
+<div class="dg" style="padding:12px"><div style="font-size:12px;font-weight:700;color:var(--accent-text);margin-bottom:6px">그림으로 보는 NFS 무중단 재시작(rollout)과 안전한 삭제 역순</div><p style="font-size:13px;line-height:1.55;margin:0 0 10px;color:var(--ink)">ConfigMap 설정을 바꿨을 땐 <code>rollout restart</code>로 파드를 하나씩 무중단 교체해요. 반대로 자원을 완전히 치울 땐 <b>쓰는 쪽(deploy)부터 떼고 → PVC → PV → umount</b> 순으로 풀어야 Terminating 상태로 얼어붙지 않아요.</p><svg viewBox="0 0 720 166" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--hair-soft);border-radius:8px"><defs><marker id="arr-aws-44" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker><marker id="arr-m-aws-44" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mute)"/></marker></defs><rect x="20" y="22" width="220" height="68" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="130.0" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-text)">설정 변경 반영 (무중단)</text><text x="130.0" y="64" text-anchor="middle" font-size="10.5" fill="var(--mute)">kubectl rollout restart deploy</text><rect x="265" y="22" width="435" height="68" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/><text x="482.5" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">안전한 삭제 순서 (역순!)</text><text x="482.5" y="64" text-anchor="middle" font-size="10.5" fill="var(--mute)">① delete deploy → ② delete pvc → ③ delete pv → ④ umount</text><rect x="20" y="108" width="680" height="44" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1.5"/><text x="360.0" y="134.0" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">주의: 파드가 PVC를 잡은 채 pv부터 지우면 Terminating 무한 대기 · /etc 시스템 폴더 공유 금지</text></svg></div>
+<div class="sn-easy" style="margin:10px 0 14px;padding:10px 13px;border-left:3.5px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.58;color:var(--ink)"><span style="font-weight:700;color:var(--accent-text);margin-right:6px">쉽게 말하면</span>Pod를 지웠다 다시 띄워도 NFS에 저장된 파일이 그대로 살아있는지 확인하고 <b>실습 리소스를 깔끔하게 정리</b>하는 마무리.</div>
+    <div class="dg"><p class="dg-title">한눈에 보기 — 운영 3원칙과 삭제 시 PV가 남는 이유</p><div class="dg-flow"><div class="dg-node"><h4>설정 변경 반영</h4><p class="sub">rollout restart deploy</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>백업 위치</h4><p class="sub">로컬 /data/k3s (파드 X)</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>/etc·/usr·/var 금지</h4><p class="sub">OS 섞여 부팅 불능</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>네임스페이스 삭제 후</h4><p class="sub">PV는 Released → 따로 delete</p></div></div><p class="dg-foot"><code>kubectl delete ns apink</code>를 해도 <strong>클러스터 범위인 PV는 <code>Released</code> 상태로 남음</strong> — 별도로 <code>kubectl delete pv</code> 해야 정리됨</p></div>
+
+    <h3 id="s-aws-k3s-nfs-ops-cleanup-h1">운영 및 NFS 해제 순서</h3>
+    <div class="code"><pre><code><span class="c"># [마스터·워커 EC2 · PuTTY · root] 롤아웃 재시작 &amp; 전체 해제 순서</span>
+kubectl rollout restart deploy/nginx -n apink
+
+<span class="c"># 1) 네임스페이스 삭제 + 남은 PV 수동 삭제</span>
+kubectl delete namespace apink
+kubectl get pv
+kubectl delete pv nfs-user nfs-www
+
+<span class="c"># 2) 마스터 /etc/exports 주석 처리 후 재적용</span>
+exportfs -rav
+
+<span class="c"># 3) 워커 마운트 해제 (unmount가 아니라 umount)</span>
+umount /mnt/k3s/users
+umount /mnt/k3s/www</code></pre><button class="copy" type="button" aria-label="코드 복사">복사</button></div>
+
+    <div class="dg-bar warn">주의 — ① <code>/etc</code>·<code>/usr</code>·<code>/var</code>를 통째로 NFS 공유하면 Rocky와 Amazon Linux OS 파일이 섞여 서버가 부팅 불능이 됨(가상 <code>etc</code> 등 공유 영역 내부만 사용) ② 마스터가 exports를 끊으면 워커는 <code>Permission denied</code>가 뜨므로 <code>umount</code>로 해제</div>
+  
+<div class="dg-bar">설정 디렉터리째 NFS 마운트 &amp; imagePullPolicy — 설정 파일이 여러 개면 파일마다 ConfigMap을 만들지 않고 <code>/data/k3s/</code> 안 가상 디렉터리를 NFS로 마운트한 뒤 밖에서 <code>kubectl rollout restart</code> 실행(파드 안에서 재시작 X). 배포 YAML에서 최신 이미지를 매번 받으려면 <code>imagePullPolicy: Always</code> 지정</div>
+</section>
