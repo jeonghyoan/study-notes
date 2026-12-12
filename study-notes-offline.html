@@ -759,7 +759,6 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .note h3 .sn-env { display: inline-block; vertical-align: 3px; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.6; border: 1px solid var(--hair); color: var(--mute); background: var(--paper-alt); }
 /* 과목 상단 3박스: 흐름 · 원리 · 함정 */
 .note .core3 { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 28px; }
-.note .core3:has(> .cs:first-child:nth-last-child(2)) { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
 .note .core3 .cs { padding: 18px 20px 8px; border: 1px solid var(--hair); border-radius: 10px; background: var(--paper); }
 .note .core3 .cs-why { border-left: 4px solid var(--accent); }
 .note .core3 .cs-trap { border-left: 4px solid var(--fix); background: var(--fix-soft); border-color: var(--fix-line); border-left-color: var(--fix); }
@@ -783,7 +782,10 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
   color: var(--accent-text); font: 500 11.5px/1.65 'JetBrains Mono', monospace; text-decoration: none; white-space: nowrap; vertical-align: 1px; }
 .note .core3 a.xref:hover { border-color: var(--accent); background: var(--accent-soft); }
 .note .core3 .cs-trap a.xref { background: var(--paper); border-color: var(--fix-line); color: var(--fix-text); }
-@media (max-width: 1180px) { .note .core3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .note .core3 .cs-flow { grid-column: 1 / -1; } }
+@media (max-width: 1180px) { .note .core3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .note .core3 .cs-flow { grid-column: 1 / -1; }
+  /* 박스가 둘뿐인 과목은 좁은 화면에서 한 줄로 */
+  .note .core3:has(> .cs:first-child:nth-last-child(2)) { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1181px) { .note .core3:has(> .cs:first-child:nth-last-child(2)) { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .note .core3 { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 20px; }
   .note .core3 .cs { padding: 14px 14px 4px; }
