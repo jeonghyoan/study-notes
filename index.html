@@ -467,17 +467,17 @@ td li { font-size: 14.5px; line-height: 1.65; margin-bottom: 4px; }
   background: var(--paper);
   border: 1px solid var(--hair);
   border-radius: 10px;
-  padding: 14px 16px;
+  padding: 12px 12px;
 }
 .dg-node.key { border: 2px solid var(--ink); }
 .dg-node.accent { border: 1.5px solid var(--accent); }
 .dg-node.ghost { border: 1.5px dashed var(--hair); background: transparent; color: var(--mute); }
-.dg-node h4 { margin: 0 0 2px; font-size: 15px; line-height: 1.45; font-weight: 700; color: var(--ink); }
+.dg-node h4 { margin: 0 0 2px; font-size: 14px; line-height: 1.4; font-weight: 700; color: var(--ink); }
 .dg-node.accent h4 { color: var(--accent-text); }
 .dg-node .sub {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 12.5px; color: var(--mute);
-  margin: 0 0 8px; overflow-wrap: anywhere;
+  font-size: 11.5px; letter-spacing: -.1px; color: var(--mute);
+  margin: 0 0 8px; overflow-wrap: break-word;
 }
 .dg-node ul { list-style: none; padding: 0; margin: 0; max-width: none; }
 .dg-node li { margin: 0 0 6px; font-size: 14px; line-height: 1.6; color: var(--ink2); }
@@ -492,14 +492,18 @@ td li { font-size: 14.5px; line-height: 1.65; margin-bottom: 4px; }
 }
 .port { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; color: var(--accent-text); overflow-wrap: anywhere; }
 .dg-arrow {
-  flex: 0 0 64px;
+  flex: 0 0 30px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; padding: 0 4px;
-  color: var(--accent-text); font-size: 12px; font-weight: 700; text-align: center; line-height: 1.3;
+  gap: 2px; padding: 0 2px;
+  color: var(--accent-text); font-size: 11.5px; font-weight: 700; text-align: center; line-height: 1.25;
 }
-.dg-arrow::before { content: "→"; font-size: 24px; line-height: 1; color: var(--accent); }
+.dg-arrow::before { content: "→"; font-size: 19px; line-height: 1; color: var(--accent); }
 .dg-foot { margin: 14px 0 0; font-size: 14px; line-height: 1.65; color: var(--mute); max-width: none; }
 .dg-foot strong { color: var(--ink2); }
+
+/* 도식 카드 제목 — 숫자(①②③) 뒤에서 줄이 바뀌면 텍스트 시작선에 맞춰 내어쓰기 */
+.note .dg-node h4.sn-num { padding-left: 1.28em; text-indent: -1.28em; }
+.note .dg-node h4.sn-num2 { padding-left: 30px; text-indent: -30px; }
 
 .dg-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .dg-panel { background: var(--paper); border: 1px solid var(--hair); border-radius: 10px; padding: 16px 18px 18px; }
@@ -538,6 +542,7 @@ td li { font-size: 14.5px; line-height: 1.65; margin-bottom: 4px; }
 
 @media (max-width: 980px) {
   .dg-flow { flex-direction: column; }
+  .dg-flow > .dg-node, .dg-flow > .dg-stack { flex: 0 0 auto; }
   .dg-arrow { flex-basis: auto; padding: 6px 0; flex-direction: row; gap: 8px; }
   .dg-arrow::before { content: "↓"; font-size: 20px; }
   .dg-compare, .spec { grid-template-columns: minmax(0, 1fr); }
@@ -1019,6 +1024,78 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .sn-spin { width: 13px; height: 13px; border: 2px solid var(--hair); border-top-color: var(--accent); border-radius: 50%; animation: sn-spin .8s linear infinite; }
 @keyframes sn-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .sn-spin { animation: none; } }
+
+/* ---------- 학습 진도: 완료 · 실습 · 복습 ---------- */
+/* 제목이 길어도 버튼이 따로 떨어지지 않게 — 도구는 오른쪽에 붙이고 글은 그 옆으로 흐른다 */
+.note .sec h2 { display: flow-root; text-wrap: normal; }
+.note p, .note li { text-wrap: pretty; }
+.note .sec h2::before { display: inline-block; vertical-align: baseline; margin-right: 14px; }
+.sn-sectools { float: right; display: flex; align-items: center; gap: 6px; margin: 3px 0 8px 16px; }
+.sn-tg { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border: 1px solid var(--hair);
+  border-radius: 7px; background: var(--paper); color: var(--mute);
+  font: 600 11.5px/1 inherit; font-family: inherit; letter-spacing: 0; cursor: pointer; white-space: nowrap;
+  transition: color .12s, border-color .12s, background .12s; }
+.sn-tg:hover { border-color: var(--accent); color: var(--accent-text); }
+.sn-tg[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.sn-tg[data-tag="review"][aria-pressed="true"] { border-color: var(--fix-line); background: var(--fix-soft); color: var(--fix-text); }
+@media (max-width: 760px) {
+  .sn-sectools { float: none; margin: 9px 0 0; }
+  .sn-tg { height: 25px; padding: 0 9px; }
+}
+
+/* 목차 표시 — 완료 체크 · 복습 점 */
+.sn-ck { display: inline-block; margin-left: 5px; color: var(--accent-text); font: 700 11px/1 'JetBrains Mono', monospace; font-style: normal; }
+.sn-rv { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--fix); vertical-align: 1px; font-style: normal; }
+.sn-subj .sn-sp { font: 600 11px/1 'JetBrains Mono', monospace; color: var(--mute); white-space: nowrap; }
+.sn-subj .sn-sp.zero { opacity: .55; }
+.sn-subj .sn-sp.all { color: var(--accent-text); opacity: 1; }
+
+/* 홈 이어 보기 */
+.sn-resume { display: flex; margin: 0 0 16px; max-width: 100%; }
+.sn-resume-btn { display: inline-flex; align-items: flex-start; gap: 8px; min-width: 0; max-width: 100%;
+  height: auto; min-height: 34px; padding: 7px 12px; text-align: left; }
+.sn-resume-k { flex: none; font-size: 12px; font-weight: 700; line-height: 20px; color: var(--accent-text); }
+.sn-resume-v { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  white-space: normal; line-height: 20px; font-weight: 600; color: var(--ink); }
+.sn-resume-go { flex: none; line-height: 20px; color: var(--mute); font-weight: 500; }
+
+/* 홈 진도 요약 */
+.sn-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin: 0 0 22px; padding: 13px 16px 14px; border: 1px solid var(--hair); border-radius: 10px; background: var(--paper); }
+.sn-prog-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; min-width: 0; flex: 1 1 auto; }
+.sn-prog-h b { font-size: 14.5px; }
+.sn-prog-n { font-size: 12.5px; color: var(--mute); }
+.sn-prog-act { display: flex; gap: 6px; margin-left: auto; }
+.sn-btn-s { height: 28px; padding: 0 10px; border-radius: 7px; font-size: 12px; }
+.sn-prog-bar { flex: 1 1 100%; display: block; height: 4px; margin: 0; border-radius: 2px; background: var(--hair-soft); overflow: hidden; }
+.sn-prog-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.sn-prog-msg { flex: 1 1 100%; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mute); }
+.sn-prog-msg:empty { display: none; }
+@media (max-width: 560px) {
+  .sn-prog { padding: 12px 14px 13px; }
+  .sn-prog-h { flex: 1 1 100%; }
+  .sn-prog-bar { flex: 1 1 110px; order: 1; }
+  .sn-prog-act { order: 2; }
+}
+
+/* 홈 타일 진도 */
+.sn-tprog { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.sn-tprog-bar { display: block; flex: 1; height: 3px; border-radius: 2px; background: var(--hair-soft); overflow: hidden; }
+.sn-tprog-bar > span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.sn-tprog em { flex: none; font: 600 10.5px/1 'JetBrains Mono', monospace; font-style: normal; color: var(--mute); white-space: nowrap; }
+
+/* 장 앞 ‘쉽게 말하면’ — 라벨과 본문 간격 */
+.note .sn-easy { margin: 14px 0 18px; padding: 12px 16px; border: 1px solid var(--hair); border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0; background: var(--paper-alt); font-size: 15px; line-height: 1.72; color: var(--ink2); }
+.note .sn-easy b { display: inline-block; margin-right: 9px; padding: 1px 8px 2px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-text); font-size: 11.5px; font-weight: 700; vertical-align: 1px; white-space: nowrap; }
+@media (max-width: 560px) {
+  .note .sn-easy b { display: block; width: max-content; margin: 0 0 7px; }
+  .note .sn-easy { padding: 11px 13px; font-size: 13.8px; line-height: 1.68; margin: 12px 0 16px; }
+}
+@media (min-width: 561px) {
+  .note .sn-easy b { margin-right: 9px; }
+}
 </style>
 </head>
 <body>
@@ -1660,6 +1737,141 @@ var RECIPE = [
   try { var raw = JSON.parse(localStorage.getItem('sn-rail') || 'null'); if (raw && raw.g && raw.s && raw.p) ST = raw; } catch (e) {}
   function saveST() { try { localStorage.setItem('sn-rail', JSON.stringify(ST)); } catch (e) {} }
   function subjOpen(s) { return ST.s[s.key] !== undefined ? ST.s[s.key] : !!(cur && cur.key === s.key); }
+
+  /* ---------- 학습 진도: 완료 · 실습 · 복습 · 마지막 위치 ---------- */
+  var SECIDS = {}; SUBJ.forEach(function (s) { s.secs.forEach(function (x) { SECIDS[x[0]] = s.key; }); });
+  var DONE = lsGet('sn-done', []), PRAC = lsGet('sn-prac', []), REVW = lsGet('sn-rv', []);
+  var POS = lsGet('sn-pos', null);
+  var DSET = {}, PSET = {}, RSET = {};
+  function setOf(a) { var o = {}; a.forEach(function (x) { o[x] = 1; }); return o; }
+  function reindex() { DSET = setOf(DONE); PSET = setOf(PRAC); RSET = setOf(REVW); }
+  reindex();
+  function saveProg() { lsSet('sn-done', DONE); lsSet('sn-prac', PRAC); lsSet('sn-rv', REVW); reindex(); }
+  function tagList(tag) { return tag === 'done' ? DONE : tag === 'practice' ? PRAC : REVW; }
+  function toggleTag(tag, sid) {
+    if (!SECIDS[sid]) return;
+    var a = tagList(tag), i = a.indexOf(sid);
+    if (i >= 0) a.splice(i, 1); else a.push(sid);
+    saveProg();
+    reader.querySelectorAll('.sn-tg[data-tag="' + tag + '"]').forEach(function (b) {
+      if (b.getAttribute('data-sec') === sid) b.setAttribute('aria-pressed', a.indexOf(sid) >= 0 ? 'true' : 'false');
+    });
+    redraw();
+  }
+  function subjProg(s) {
+    var n = 0; s.secs.forEach(function (x) { if (DSET[x[0]]) n++; });
+    var p = s.secs.length && n ? Math.max(1, Math.round(n / s.secs.length * 100)) : 0;
+    return { n: n, t: s.secs.length, p: p };
+  }
+  function allProg() {
+    var n = 0, t = 0; SUBJ.forEach(function (s) { var g = subjProg(s); n += g.n; t += g.t; });
+    return { n: n, t: t, p: t && n ? Math.max(1, Math.round(n / t * 100)) : 0 };
+  }
+  function secNo(s, sid) { for (var i = 0; i < s.secs.length; i++) if (s.secs[i][0] === sid) return i + 1; return 0; }
+  function headTitle(id) { var el = document.getElementById(id); return el ? (el.getAttribute('data-t') || el.textContent).trim() : ''; }
+  function railMarks(sid) {
+    var h = '';
+    if (RSET[sid]) h += '<b class="sn-rv" title="복습 필요"></b>';
+    if (DSET[sid]) h += '<b class="sn-ck" title="완료">✓</b>';
+    return h;
+  }
+  /* ---------- 줄바꿈 다듬기 — ‘·’ 앞에서 끊겨 줄 맨 앞에 홀로 남지 않게 ---------- */
+  function glueDots(el) {
+    if (!el || !el.querySelectorAll) return;
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, list = [];
+    while ((n = w.nextNode())) {
+      if (n.parentElement && n.parentElement.closest('pre, code, script, style')) continue;
+      if (n.nodeValue.indexOf(' ·') >= 0) list.push(n);
+    }
+    list.forEach(function (t) { t.nodeValue = t.nodeValue.replace(/ ·/g, '\u00A0·'); });
+  }
+  /* ---------- 도식 카드 제목의 ① 같은 숫자에 내어쓰기 클래스 ---------- */
+  function markFlowNums(root) {
+    if (!root) return;
+    root.querySelectorAll('.dg-node h4').forEach(function (h) {
+      if (h.querySelector('.num')) h.classList.add('sn-num2');
+      else if (/^[\u2460-\u24FF]/.test((h.textContent || '').trim())) h.classList.add('sn-num');
+    });
+  }
+
+  var toolT = null;
+  addEventListener('resize', function () { clearTimeout(toolT); toolT = setTimeout(placeTools, 120); });
+
+  function paintProgress() {
+    secEls.forEach(function (sec) {
+      if (!sec) return;
+      var h2 = sec.querySelector('h2'); if (!h2 || h2.querySelector('.sn-sectools')) return;
+      var sid = sec.id;
+      var box = '<div class="sn-sectools">' +
+        '<button type="button" class="sn-tg" data-tag="done" data-sec="' + sid + '" aria-pressed="' + (DSET[sid] ? 'true' : 'false') + '">완료</button>' +
+        '<button type="button" class="sn-tg" data-tag="practice" data-sec="' + sid + '" aria-pressed="' + (PSET[sid] ? 'true' : 'false') + '">실습</button>' +
+        '<button type="button" class="sn-tg" data-tag="review" data-sec="' + sid + '" aria-pressed="' + (RSET[sid] ? 'true' : 'false') + '">복습</button></div>';
+      h2.insertAdjacentHTML('afterbegin', box);
+    });
+    placeTools();
+  }
+  /* 도구 칩 위치: 와이드에서는 제목 오른쪽(플로팅), 좁은 화면에서는 제목 아래 */
+  function placeTools() {
+    var narrow = matchMedia('(max-width: 760px)').matches;
+    reader.querySelectorAll('.sec h2 > .sn-sectools').forEach(function (box) {
+      var h2 = box.parentElement;
+      if (narrow) { if (h2.firstChild === box) h2.appendChild(box); }
+      else if (h2.firstChild !== box) h2.insertBefore(box, h2.firstChild);
+    });
+  }
+  function curHead(sec) {
+    if (!sec) return '';
+    var hs = sec.querySelectorAll('h3[id], h4[id]'), best = '';
+    for (var i = 0; i < hs.length; i++) {
+      if (hs[i].getBoundingClientRect().top <= innerHeight * 0.3) best = hs[i].id; else break;
+    }
+    return best;
+  }
+  function savePos(sid, hid) {
+    if (!cur || !sid) return;
+    var ht = hid ? headTitle(hid) : '';
+    if (POS && POS.k === cur.key && POS.s === sid && (POS.h || '') === (hid || '') && (POS.ht || '') === ht) return;
+    POS = { k: cur.key, s: sid, h: hid || '', ht: ht, t: Date.now() };
+    lsSet('sn-pos', POS);
+  }
+  function resumeLabel() {
+    if (!POS || !byKey[POS.k]) return '';
+    var s = byKey[POS.k], no = secNo(s, POS.s);
+    if (!no) return '';
+    var t = POS.ht || (POS.h ? headTitle(POS.h) : '') || s.secs[no - 1][1] || '';
+    return s.label + ' ' + no + '장' + (t ? ' · ' + t : '');
+  }
+  function exportProg() {
+    var g = allProg();
+    var data = { v: 1, at: new Date().toISOString(), done: DONE.slice(), practice: PRAC.slice(), review: REVW.slice(), pos: POS,
+                 summary: { done: g.n, total: g.t } };
+    var name = 'study-notes-progress-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.json';
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    return name;
+  }
+  function importProg(text) {
+    var o; try { o = JSON.parse(text); } catch (e) { return { ok: false, msg: 'JSON 파일을 읽지 못했어요.' }; }
+    if (!o || typeof o !== 'object') return { ok: false, msg: '진도 파일 형식이 아니에요.' };
+    var add = 0, maps = { done: DONE, practice: PRAC, review: REVW };
+    Object.keys(maps).forEach(function (k) {
+      var src = o[k]; if (!Array.isArray(src)) return;
+      src.forEach(function (id) {
+        if (typeof id === 'string' && SECIDS[id] && maps[k].indexOf(id) < 0) { maps[k].push(id); add++; }
+      });
+    });
+    if (o.pos && typeof o.pos === 'object' && byKey[o.pos.k] && SECIDS[o.pos.s]) {
+      POS = { k: o.pos.k, s: o.pos.s, h: typeof o.pos.h === 'string' ? o.pos.h : '',
+              ht: typeof o.pos.ht === 'string' ? o.pos.ht : '', t: Date.now() };
+      lsSet('sn-pos', POS);
+    }
+    if (!add && !(o.pos && typeof o.pos === 'object')) return { ok: false, msg: '새로 합칠 진도가 없어요.' };
+    saveProg();
+    return { ok: true, msg: '진도를 합쳤어요 — 완료 ' + DONE.length + '장 · 실습 ' + PRAC.length + '장 · 복습 ' + REVW.length + '장.' };
+  }
+
   /* ---------- 업데이트 기록 · NEW ---------- */
   var KIND = { subject: '새 과목', chapter: '새 장', block: '새 소제목', item: '항목 추가', cheat: '치트시트' };
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
@@ -1750,7 +1962,7 @@ var RECIPE = [
         cs.secs.forEach(function (x, i) {
           var isN = cni && cni.secs[x[0]];
           if (NW.only && !isN) return;
-          h += '<li><a href="#" data-go="' + x[0] + '"><i>' + (i + 1) + '</i><span>' + esc(x[1]) + (isN ? ' <em class="sn-nw">NEW</em>' : '') + '</span></a></li>';
+          h += '<li><a href="#" data-go="' + x[0] + '"><i>' + (i + 1) + '</i><span>' + esc(x[1]) + railMarks(x[0]) + (isN ? ' <em class="sn-nw">NEW</em>' : '') + '</span></a></li>';
         });
         h += '</ul>';
       }
@@ -1764,9 +1976,9 @@ var RECIPE = [
       if (!gopen) return;
       h += '<ul>';
       subs.forEach(function (s) {
-        var on = cur && cur.key === s.key, open = subjOpen(s), sn = ni[s.key];
+        var on = cur && cur.key === s.key, open = subjOpen(s), sn = ni[s.key], pg = subjProg(s);
         h += '<li><div class="sn-sr"><button type="button" class="sn-chev" data-tg="s:' + s.key + '" aria-expanded="' + open + '" aria-label="' + esc(s.label) + ' 목차 ' + (open ? '접기' : '펼치기') + '"></button>' +
-             '<button type="button" class="sn-subj' + (on ? ' on' : '') + '" data-subj="' + s.key + '"><span class="nm">' + esc(s.label) + (sn ? '<em class="sn-nb">' + sn.n + '</em>' : '') + '</span><span>' + s.secs.length + '장</span></button></div>';
+             '<button type="button" class="sn-subj' + (on ? ' on' : '') + '" data-subj="' + s.key + '"><span class="nm">' + esc(s.label) + (sn ? '<em class="sn-nb">' + sn.n + '</em>' : '') + '</span><span class="sn-sp' + (pg.n === 0 ? ' zero' : '') + (pg.t && pg.n >= pg.t ? ' all' : '') + '" title="완료 ' + pg.n + '장 / 전체 ' + pg.t + '장">' + pg.n + '/' + pg.t + ' · ' + pg.p + '%</span></button></div>';
         if (open) {
           h += '<ul class="sn-secs">';
           s.parts.forEach(function (pt, pi) {
@@ -1775,7 +1987,7 @@ var RECIPE = [
               if (x[2] !== pi + 1) return;
               var isN = sn && sn.secs[x[0]];
               if (NW.only && !isN) return;
-              items += '<li><a href="#" data-go="' + x[0] + '"><i>' + (i + 1) + '</i><span>' + esc(x[1]) + (isN ? ' <em class="sn-nw">NEW</em>' : '') + '</span></a></li>';
+              items += '<li><a href="#" data-go="' + x[0] + '"><i>' + (i + 1) + '</i><span>' + esc(x[1]) + railMarks(x[0]) + (isN ? ' <em class="sn-nw">NEW</em>' : '') + '</span></a></li>';
             });
             if (!items) return;
             var pid = s.key + '|' + (pi + 1), closed = !!ST.p[pid];
@@ -1787,7 +1999,7 @@ var RECIPE = [
       });
       h += '</ul>';
     });
-    rail.innerHTML = h;
+    rail.innerHTML = h; glueDots(rail);
   }
 
   /* ---------- 업데이트 기록 페이지 ---------- */
@@ -1822,11 +2034,22 @@ var RECIPE = [
       h += logRow(e, x[1]);
     });
     if (day) h += '</ul>';
-    reader.innerHTML = h + '</div>'; drawRail(); scrollTo(0, 0);
+    reader.innerHTML = h + '</div>'; glueDots(reader); drawRail(); scrollTo(0, 0);
   }
   rail.addEventListener('change', function (e) { if (e.target.id === 'onlyNew') { NW.only = e.target.checked; lsSet('sn-new-only', NW.only); rerender(); } });
   reader.addEventListener('change', function (e) {
     var t0 = e.target;
+    if (t0.id === 'impFile') {
+      var f = t0.files && t0.files[0]; if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        var r = importProg(String(fr.result));
+        if (r.ok) showHome();
+        var pm = $('progMsg'); if (pm) pm.textContent = r.msg;
+      };
+      fr.readAsText(f); t0.value = '';
+      return;
+    }
     if (t0.id === 'logWin') { NW.win = +t0.value; lsSet('sn-new-win', NW.win); updateNewBtn(); showLog(); }
     else if (t0.id === 'logSubj') { LF.subj = t0.value; showLog(); }
     else if (t0.id === 'logUnread') { LF.unread = t0.checked; showLog(); }
@@ -1854,7 +2077,16 @@ var RECIPE = [
     cur = null; curRcp = null; app.classList.add('is-home'); crumb.innerHTML = ''; out.innerHTML = '';
     var last = null; try { last = byKey[localStorage.getItem('sn-last')]; } catch (e) {}
     var h = '<div class="sn-home"><h1>IT 인프라 통합 학습노트</h1><p class="lead">운영체제부터 클라우드까지, 위로 갈수록 그 아래 층 위에서 동작합니다. 과목을 고르거나 위 검색창에서 바로 찾으세요.</p>';
-    if (last) h += '<div class="sn-resume"><button type="button" class="sn-btn" data-subj="' + last.key + '">이어서 보기: ' + esc(last.label) + '</button></div>';
+    var rl = resumeLabel();
+    if (rl) h += '<div class="sn-resume"><button type="button" class="sn-btn sn-resume-btn" data-resume="1"><span class="sn-resume-k">이어 보기</span><span class="sn-resume-v">' + esc(rl) + '</span><span class="sn-resume-go" aria-hidden="true">→</span></button></div>';
+    else if (last) h += '<div class="sn-resume"><button type="button" class="sn-btn sn-resume-btn" data-subj="' + last.key + '"><span class="sn-resume-k">이어서 보기</span><span class="sn-resume-v">' + esc(last.label) + '</span><span class="sn-resume-go" aria-hidden="true">→</span></button></div>';
+    var g = allProg();
+    h += '<section class="sn-prog"><div class="sn-prog-h"><b>학습 진도</b><span class="sn-prog-n">' + g.t + '장 중 ' + g.n + '장 완료 · ' + g.p + '%</span></div>' +
+      '<div class="sn-prog-act"><button type="button" class="sn-btn sn-btn-s" data-exp>내보내기</button>' +
+      '<button type="button" class="sn-btn sn-btn-s" data-imp>가져오기</button>' +
+      '<input type="file" id="impFile" accept="application/json,.json" hidden></div>' +
+      '<span class="sn-prog-bar"><span style="width:' + g.p + '%"></span></span>' +
+      '<p class="sn-prog-msg" id="progMsg"></p></section>';
     if (LOG.length) {
       var ne = newEntries().length;
       h += '<section class="sn-upd"><div class="sn-upd-h"><b>최근 업데이트</b><span>' + (ne ? 'NEW ' + ne + '건' : '확인 안 한 새 항목 없음') + '</span><button type="button" class="sn-btn" data-log>전체 기록</button></div><ul class="sn-loglist">' +
@@ -1865,7 +2097,9 @@ var RECIPE = [
       var lv = GROUPS.indexOf(g) + 1;
       h += '<section class="sn-layer"><div><p class="lv">L' + lv + '</p><h2>' + esc(g) + '</h2></div><div class="sn-tiles">';
       SUBJ.filter(function (s) { return s.group === g; }).forEach(function (s) {
-        h += '<button type="button" class="sn-tile" data-subj="' + s.key + '"><b>' + esc(s.label) + '<span>' + s.parts.length + '부 ' + s.secs.length + '장</span></b><small>' + esc(s.metrics.join(' / ')) + '</small></button>';
+        var pg = subjProg(s);
+        h += '<button type="button" class="sn-tile" data-subj="' + s.key + '"><b>' + esc(s.label) + '<span>' + s.parts.length + '부 ' + s.secs.length + '장</span></b><small>' + esc(s.metrics.join(' / ')) + '</small>' +
+          '<span class="sn-tprog"><span class="sn-tprog-bar"><span style="width:' + pg.p + '%"></span></span><em>' + pg.n + '/' + pg.t + ' · ' + pg.p + '%</em></span></button>';
       });
       h += '</div></section>';
     });
@@ -1873,7 +2107,7 @@ var RECIPE = [
     h += '</div><button type="button" class="sn-cheat-card sn-recipe-card" data-recipe=""><b>실전 암기 레시피</b><span>' + RECIPE.length + '과목 · ' + rcpTotal() + '단계</span><small>목표 하나를 처음부터 끝까지 — 설치 → 설정 → 확인 → 다음 단계</small></button><div>';
     if (SN_DL) h += '</div><a class="sn-cheat-card sn-dl-card" href="study-notes-offline.html" download="study-notes.html"><b>오프라인 저장</b><span>단일 HTML</span><small>전체 노트·검색을 파일 하나에 담기 — 인터넷 없이 열기</small></a><div>';
     h += '</div><p class="sn-stack-foot">각 과목 카드 아래 문구는 그 노트의 핵심 요약 제목입니다.</p></div>';
-    reader.innerHTML = h; drawRail(); secEls = []; scrollTo(0, 0);
+    reader.innerHTML = h; glueDots(reader); drawRail(); secEls = []; scrollTo(0, 0);
     document.title = 'IT 인프라 통합 학습노트';
   }
   /* ---------- 본문 지연 로딩 — tpl/{key}.html을 fetch해 메모리에 캐시 ---------- */
@@ -1914,7 +2148,7 @@ var RECIPE = [
     var wrap = document.createElement('article'); wrap.className = 'note';
     var k = document.createElement('p'); k.className = 'sn-kicker'; k.textContent = s.group + ' · ' + (s.i + 1) + ' / ' + SUBJ.length;
     wrap.appendChild(k); wrap.appendChild(frag);
-    reader.innerHTML = ''; reader.appendChild(wrap);
+    reader.innerHTML = ''; reader.appendChild(wrap); glueDots(wrap);
     var prev = SUBJ[s.i - 1], next = SUBJ[s.i + 1], pg = '<nav class="sn-pager">';
     if (prev) pg += '<button type="button" data-subj="' + prev.key + '"><small>이전 과목</small><b>' + esc(prev.label) + '</b></button>';
     if (next) pg += '<button type="button" class="next" data-subj="' + next.key + '"><small>다음 과목</small><b>' + esc(next.label) + '</b></button>';
@@ -1933,6 +2167,8 @@ var RECIPE = [
     crumb.innerHTML = esc(s.group) + ' / <b>' + esc(s.label) + '</b>';
     document.title = s.label + ' — IT 인프라 통합 학습노트';
     secEls = s.secs.map(function (x) { return document.getElementById(x[0]); });
+    paintProgress();
+    markFlowNums(reader);
     curSec = -1; drawRail(); if (!keepScroll) scrollTo(0, 0); spy();
     try { localStorage.setItem('sn-last', key); } catch (e) {}
     var a = rail.querySelector('.sn-subj.on'); if (a) a.scrollIntoView({ block: 'nearest' });
@@ -1969,7 +2205,9 @@ var RECIPE = [
   function go(key) { closeRail(); if (location.hash.slice(1) === key) route(); else location.hash = key; }
   function jump(id, flashIt) {
     var el = document.getElementById(id); if (!el) return;
-    el.scrollIntoView({ block: 'start' });
+    /* 가까운 곳은 부드럽게, 멀리(다른 과목·장 끝)는 바로 — 긴 문서에서 수십 초다 굴러가지 않게 */
+    var far = Math.abs(el.getBoundingClientRect().top) > innerHeight * 3;
+    el.scrollIntoView({ block: 'start', behavior: far ? 'instant' : 'smooth' });
   }
   function openAt(key, id) {
     var same = !!(cur && cur.key === key && TPL[key]);
@@ -2031,6 +2269,7 @@ var RECIPE = [
         '<a href="#" data-rcp-open="' + s.key + '">본문 열기</a></h2>' + body + '</section>';
     });
     list.innerHTML = h || '<p class="rcp-empty">맞는 단계가 없습니다. 명령어 일부나 경로로 다시 찾아보세요.</p>';
+    glueDots(list);
     markComments(list);
     var m = $('rcpMeta'); if (m) m.textContent = (nSubj ? nSubj + '과목 · ' + nStep + '단계' : '') + (RQ && nSubj ? ' (검색 결과)' : '') + (!autoOpen && nSubj ? ' — 목표를 눌러 흐름을 펼치세요' : '');
   }
@@ -2049,7 +2288,7 @@ var RECIPE = [
       }).join('') +
       '</div><div class="rcp-search"><input id="rq" type="search" placeholder="레시피 안 검색 — 명령·경로·주체" value="' + esc(RQ) + '" autocomplete="off" aria-label="레시피 검색"></div>' +
       '<p class="rcp-meta" id="rcpMeta"></p></div><div id="rcpList"></div></div>';
-    reader.innerHTML = h; drawRail(); drawRecipe(key); scrollTo(0, 0);
+    reader.innerHTML = h; glueDots(reader); drawRail(); drawRecipe(key); scrollTo(0, 0);
     var ri = $('rq');
     if (ri) ri.addEventListener('input', function () { RQ = ri.value.trim(); drawRecipe(key); });
   }
@@ -2086,6 +2325,7 @@ var RECIPE = [
     var hs2 = out.querySelectorAll('a'), hi = -1;
     hs2.forEach(function (a, i) { var t = document.getElementById(a.getAttribute('data-go')); if (t && t.getBoundingClientRect().top <= innerHeight * 0.25) hi = i; });
     hs2.forEach(function (a, i) { a.classList.toggle('on', i === hi); });
+    if (cur && cur.key !== 'cheat' && secEls[idx]) savePos(secEls[idx].id, curHead(secEls[idx]));
   }
   addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
 
@@ -2093,6 +2333,14 @@ var RECIPE = [
   document.addEventListener('click', function (e) {
     var tg = e.target.closest('[data-tg]'); if (tg) { e.preventDefault(); toggleRail(tg.getAttribute('data-tg')); return; }
     var rt = e.target.closest('[data-rt]'); if (rt) { e.preventDefault(); railLevel(rt.getAttribute('data-rt')); return; }
+    var tgb = e.target.closest('[data-tag]'); if (tgb) { e.preventDefault(); toggleTag(tgb.getAttribute('data-tag'), tgb.getAttribute('data-sec')); return; }
+    if (e.target.closest('[data-resume]')) { e.preventDefault(); if (POS && byKey[POS.k]) openAt(POS.k, POS.h || POS.s); return; }
+    if (e.target.closest('[data-exp]')) {
+      e.preventDefault(); var fn = exportProg(), pm = $('progMsg');
+      if (pm) pm.textContent = '내보냈어요 — ' + fn;
+      return;
+    }
+    if (e.target.closest('[data-imp]')) { e.preventDefault(); var fi = $('impFile'); if (fi) fi.click(); return; }
     if (e.target.closest('[data-log]')) { e.preventDefault(); go('log'); return; }
     var lj = e.target.closest('[data-logjump]'); if (lj) { e.preventDefault(); var le = LOG[+lj.getAttribute('data-logjump')]; if (le.s) openAt(le.k, le.h || le.s); else go(le.k); return; }
     var kd = e.target.closest('[data-kind]'); if (kd) { e.preventDefault(); LF.kind = kd.getAttribute('data-kind'); showLog(); return; }
