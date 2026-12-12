@@ -857,7 +857,7 @@ button.sn-chev:hover { background: var(--paper-alt); color: var(--ink); }
 .note .sn-onlybar .sn-btn { margin-left: auto; }
 .sn-upd { margin: 0 0 22px; border: 1px solid var(--hair); border-radius: 10px; background: var(--paper); overflow: hidden; }
 .sn-upd-h { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--hair-soft); }
-.sn-upd-h b { font-size: 15px; } .sn-upd-h span { font-size: 13px; color: var(--mute); } .sn-upd-h .sn-btn { margin-left: auto; }
+.sn-upd-h b { font-size: 15px; } .sn-upd-h .sn-btn { margin-left: auto; }
 .sn-upd .sn-loglist { border: 0; border-radius: 0; }
 .sn-loglist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--hair); border-radius: 10px; overflow: hidden; background: var(--paper); }
 .sn-loglist li { display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 14px; border-bottom: 1px solid var(--hair-soft); font-size: 14px; line-height: 1.5; color: var(--ink2); }
@@ -1865,8 +1865,8 @@ var RECIPE = [
   }
 
   /* ---------- 업데이트 기록 페이지 ---------- */
-  function logRow(e, i) {
-    var st = secTitle(e), s = byKey[e.k], nw = isNew(e);
+  function logRow(e, i, noNew) {
+    var st = secTitle(e), s = byKey[e.k], nw = isNew(e) && !noNew;
     var path = esc(s ? s.label : e.k) + (st ? ' › ' + st.no + '장' + (e.c === 'chapter' || e.c === 'subject' ? '' : ' ' + esc(st.t)) : '');
     var ttl = e.t ? esc(e.t) : (st ? esc(st.t) : '');
     return '<li class="' + (nw ? 'is-new' : '') + '"><button type="button" class="sn-logjump" data-logjump="' + i + '"><span class="sn-kind">' + (KIND[e.c] || e.c) + '</span>' +
@@ -1928,9 +1928,8 @@ var RECIPE = [
     cur = null; curRcp = null; app.classList.add('is-home'); crumb.innerHTML = ''; out.innerHTML = '';
     var h = '<div class="sn-home"><h1>IT 인프라 통합 학습노트</h1><p class="lead">운영체제부터 클라우드까지, 위로 갈수록 그 아래 층 위에서 동작합니다. 과목을 고르거나 위 검색창에서 바로 찾으세요.</p>';
     if (LOG.length) {
-      var ne = newEntries().length;
-      h += '<section class="sn-upd"><div class="sn-upd-h"><b>최근 업데이트</b><span>' + (ne ? 'NEW ' + ne + '건' : '확인 안 한 새 항목 없음') + '</span><button type="button" class="sn-btn" data-log>전체 기록</button></div><ul class="sn-loglist">' +
-        LOG.slice(0, 5).map(function (e, i) { return logRow(e, i); }).join('') + '</ul></section>';
+      h += '<section class="sn-upd"><div class="sn-upd-h"><b>최근 업데이트</b><button type="button" class="sn-btn" data-log>전체 기록</button></div><ul class="sn-loglist">' +
+        LOG.slice(0, 5).map(function (e, i) { return logRow(e, i, true); }).join('') + '</ul></section>';
     }
     h += '<div class="sn-stack">';
     GROUPS.filter(function (g) { return g !== '명령어 모음'; }).reverse().forEach(function (g) {
