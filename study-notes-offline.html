@@ -1918,7 +1918,7 @@ var RECIPE = [
   function railLevel(lv) {
     ST = { g: {}, s: {}, p: {} };
     if (lv === 'g') { GROUPS.forEach(function (g) { ST.g[g] = true; }); ST.g['__rcp'] = true; ST.g['__cheat'] = true; }
-    else if (lv === 's') SUBJ.forEach(function (s) { ST.s[s.key] = false; });
+    else if (lv === 's') { SUBJ.forEach(function (s) { ST.s[s.key] = false; }); ST.g['__rcp'] = true; ST.g['__cheat'] = true; }
     else SUBJ.forEach(function (s) { ST.s[s.key] = true; });
     saveST(); redraw();
   }
