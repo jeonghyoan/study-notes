@@ -10,7 +10,7 @@
 <nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-vectordb-part1"><b>1부</b> 벡터 개념</a><ol><li><a href="#" data-go="s-vectordb-vdb-vector-db-compare"><i>1</i>벡터 지원 DB 범위</a></li><li><a href="#" data-go="s-vectordb-vdb-vector-basics"><i>2</i>벡터 DB 기초 (저장 지표·거리 계산)</a></li><li><a href="#" data-go="s-vectordb-vdb-embedding"><i>3</i>벡터·임베딩·임베딩 모델</a></li><li><a href="#" data-go="s-vectordb-vdb-metrics"><i>4</i>거리 지표 3종·계산 검증</a></li><li><a href="#" data-go="s-vectordb-vdb-binary"><i>5</i>이미지·영상 바이트 저장·파일 형식</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-vectordb-part2"><b>2부</b> pgvector 설치</a><ol><li><a href="#" data-go="s-vectordb-vdb-vector-install"><i>6</i>pgvector 소스 설치 (make)</a></li><li><a href="#" data-go="s-vectordb-vdb-vector-apt"><i>7</i>컨테이너 Debian에 pgvector 설치</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-vectordb-part3"><b>3부</b> vector 확장·권한·테이블</a><ol><li><a href="#" data-go="s-vectordb-vdb-vector-db"><i>8</i>vector 확장·VectorDB (차원·유사도)</a></li><li><a href="#" data-go="s-vectordb-vdb-vector-grant"><i>9</i>vector 권한·접속</a></li><li><a href="#" data-go="s-vectordb-vdb-vector-order"><i>10</i>vector 적용 순서·인계</a></li><li><a href="#" data-go="s-vectordb-vdb-vector-similarity"><i>11</i>vector 테이블·유사도 정렬</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-vectordb-part4"><b>4부</b> 텍스트 유사도 검색</a><ol><li><a href="#" data-go="s-vectordb-vdb-vector-search"><i>12</i>유사도 검색 문법·연산자별 결과</a></li><li><a href="#" data-go="s-vectordb-vdb-embedding-insert"><i>13</i>설명 테이블·임베딩 자동 입력</a></li><li><a href="#" data-go="s-vectordb-vdb-vector-query"><i>14</i>검색어 임베딩·모델 교체</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-vectordb-part5"><b>5부</b> 이미지 유사도 검색 (CLIP)</a><ol><li><a href="#" data-go="s-vectordb-vdb-image-pipeline"><i>15</i>이미지 임베딩 파이프라인</a></li><li><a href="#" data-go="s-vectordb-vdb-clip-model"><i>16</i>CLIP 모델 선택·색상 체계</a></li><li><a href="#" data-go="s-vectordb-vdb-clip-arch"><i>17</i>CLIP 구조 (토크나이저·패치·차원)</a></li><li><a href="#" data-go="s-vectordb-vdb-image-insert"><i>18</i>이미지 벡터 테이블·반복 INSERT</a></li><li><a href="#" data-go="s-vectordb-vdb-double-select"><i>19</i>서브쿼리(더블 셀렉트)·ilike</a></li><li><a href="#" data-go="s-vectordb-vdb-image-similarity"><i>20</i>저장 이미지끼리 유사도 검색</a></li><li><a href="#" data-go="s-vectordb-vdb-user-image-search"><i>21</i>사용자 이미지 검색 (params·cast)</a></li></ol></li></ol></nav>
 <div class="sn-part" id="s-vectordb-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">벡터 개념</p></div>
 <section class="sec" id="s-vectordb-vdb-vector-db-compare">
-    <h2>벡터 저장·검색을 지원하는 DB 범위</h2>
+    <h2>벡터 DB 비교</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>PostgreSQL은 pgvector 확장으로 <=>, MySQL 9.0은 VECTOR 타입, Oracle은 배열 타입을 쓰므로 DB마다 벡터 검색 문법이 달라 그대로 옮겨지지 않음.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — PostgreSQL pgvector → MySQL 9.0 VECTOR → Oracle 배열 타입 → CAST 차이 → DB별 문법</p><div class="dg-flow">
       <div class="dg-node key"><h4>① PostgreSQL</h4><p class="sub">pgvector · &lt;=&gt;</p></div><div class="dg-arrow"></div>
@@ -38,7 +38,7 @@
     </ul>
   </section>
 <section class="sec" id="s-vectordb-vdb-vector-basics">
-    <h2>벡터 DB 기초 — 저장 지표와 거리 계산</h2>
+    <h2>벡터 DB 기초</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>내구성은 저장한 데이터가 안 사라질 확률(S3 11 nines), 가용성은 지금 꺼내 쓸 수 있는 시간 비율(99.99%)이고, 직선거리 계산엔 피타고라스 c=√(a²+b²)을 씀.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 저장 지표 → 좌표 → 피타고라스 → 제곱근 표기 → 유사도 검색</p><div class="dg-flow">
       <div class="dg-node"><h4>① 저장 지표</h4><p class="sub">내구성 · 가용성</p></div><div class="dg-arrow"></div>
@@ -92,7 +92,7 @@
     <div class="dg-bar warn">피타고라스 — a² + b² = c²(제곱)이고 빗변 c는 루트로 구함. 제곱근을 더하는 식(√a + √b = √c)으로 옮겨 쓰면 거리 계산 전체가 틀어짐</div>
   </section>
 <section class="sec" id="s-vectordb-vdb-embedding">
-    <h2>벡터·임베딩과 임베딩 모델</h2>
+    <h2>벡터·임베딩과 모델</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>컴퓨터는 '카레'라는 단어를 못 알아듣기 때문에 임베딩 모델이 고정 길이 숫자 배열(벡터)로 바꿔 DB에 넣고, NVIDIA GPU가 없으면 CPU용으로만 돌려야 함.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 검색어 → 임베딩 모델 → 1차원 배열 → 저장·비교 → 가까운 값</p><div class="dg-flow">
       <div class="dg-node"><h4>① 검색어</h4><p class="sub">카레 · 자연어</p></div><div class="dg-arrow"></div>
@@ -170,7 +170,7 @@
     <div class="dg-bar warn">설치 전 하드웨어 확인 — NVIDIA/CUDA가 있으면 CUDA용, 없으면 CPU용. NVIDIA가 있는데 CPU용으로 깔면 그래픽카드는 쓰이지 않고, CUDA 패키지까지 받으면 용량이 크게 늘어남</div>
   </section>
 <section class="sec" id="s-vectordb-vdb-metrics">
-    <h2>거리 지표 3종과 계산 검증</h2>
+    <h2>거리 지표 3종</h2>
 <div class="sn-easy"><b>쉽게 말하면</b><->(유클리드)는 직선거리, <=>(코사인)는 각도(방향), <#>(내적)는 크기+방향이며, pgvector의 <#>는 음의 내적을 돌려줘 셋 다 오름차순으로 정렬하면 가장 가까운 값이 맨 위.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="유클리드 코사인 내적 거리 지표 3종 비교">
   <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -307,7 +307,7 @@ select * from test order by emb &lt;=&gt; '[1,4]';</code></pre><button class="co
     <div class="dg-bar warn">같은 3건이라도 질의·연산자로 순서가 달라짐 — 그림·공식으로 계산한 순서와 DB 결과를 대조해야 연산자를 잘못 고르지 않음</div>
   </section>
 <section class="sec" id="s-vectordb-vdb-binary">
-    <h2>이미지·영상 바이트 저장과 파일 형식</h2>
+    <h2>바이트 저장·파일 형식</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>이미지를 FTP 폴더에 쌓아 두면 서버 이전·삭제 사고가 나므로 DB(bytea·BLOB)에 바이트로 넣고 API로 뿌려 백업을 일원화하는 방식 — 대신 속도는 파일시스템이 더 빠름.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 업로드 → byte 변환 → DB 저장 → API 출력</p><div class="dg-flow">
       <div class="dg-node"><h4>① 디자이너 업로드</h4><p class="sub">별도 서버 · 디자이너만 접속</p></div><div class="dg-arrow"></div>
@@ -386,7 +386,7 @@ select * from test order by emb &lt;=&gt; '[1,4]';</code></pre><button class="co
   </section>
 <div class="sn-part" id="s-vectordb-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">pgvector 설치</p></div>
 <section class="sec" id="s-vectordb-vdb-vector-install">
-    <h2>pgvector 소스 설치 (make · make install)</h2>
+    <h2>pgvector 소스 설치</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>PostgreSQL 서버에 C 소스 기반 pgvector를 직접 깔 땐 gcc·git·postgresql-server-devel·make 4종을 먼저 깔고 make(컴파일) → make install(복사) 순으로 진행.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 사전 패키지 → clone → make → make install</p><div class="dg-flow">
       <div class="dg-node"><h4>① 사전 패키지</h4><p class="sub">gcc · git · devel · make</p></div><div class="dg-arrow"></div>
@@ -472,7 +472,7 @@ make clean</code></pre><button class="copy" type="button" aria-label="코드 복
     <div class="dg-bar warn">소스 설치 3단계 — gcc·git·postgresql-server-devel·make 준비 → <code>make</code>(컴파일) → <code>make install</code>(복사). 에러가 있으면 <code>make clean</code> 후 다시 빌드하고, install 전에 에러를 남기지 않음</div>
   </section>
 <section class="sec" id="s-vectordb-vdb-vector-apt">
-    <h2>컨테이너 Debian에 pgvector 설치 (apt · 스키마 지정)</h2>
+    <h2>Debian에 pgvector 설치</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>컨테이너 안 Debian에선 소스 빌드 대신 apt-get install postgresql-14-pgvector로 깔고, CREATE EXTENSION vector WITH SCHEMA mg_schema로 내 스키마에 넣어야 개발자가 찾을 수 있음.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 컨테이너 진입 → OS 판별 → apt 갱신 → 패키지 설치 → 스키마 지정 등록</p><div class="dg-flow">
       <div class="dg-node"><h4>① 진입</h4><p class="sub">docker exec · rds_psql</p></div><div class="dg-arrow"></div>
@@ -636,7 +636,7 @@ select extname,extnamespace::regnamespace, extversion from pg_extension where ex
   </section>
 <div class="sn-part" id="s-vectordb-part3"><p class="sn-part-no">3부</p><p class="sn-part-t">vector 확장·권한·테이블</p></div>
 <section class="sec" id="s-vectordb-vdb-vector-db">
-    <h2>vector 확장과 VectorDB (차원·임베딩·유사도)</h2>
+    <h2>vector 확장·VectorDB</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>vector 확장은 DB 단위라 vector_db 안에서 CREATE EXTENSION vector를 실행해야 \dx에 뜨고, vector(3)의 3은 컬럼 수가 아니라 배열 속 실수 개수(차원).</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — DB 생성 → 확장 등록 → \dx 확인 → 벡터 테이블</p><div class="dg-flow">
       <div class="dg-node"><h4>① CREATE DATABASE</h4><p class="sub">vector_db</p></div><div class="dg-arrow"></div>
@@ -754,7 +754,7 @@ select * from members;</code></pre><button class="copy" type="button" aria-label
     <div class="dg-bar warn">vector 테이블 — <code>vector(3)</code> 타입 컬럼은 <code>CREATE EXTENSION vector</code>를 실행한 DB에서만 생성 가능. 데이터가 public에 들어간 것은 우선순위 미설정 때문이므로 실습 뒤 정리 필요</div>
   </section>
 <section class="sec" id="s-vectordb-vdb-vector-grant">
-    <h2>vector 권한과 접속 방식</h2>
+    <h2>vector 권한</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>VectorDB는 별도 데몬이 아니라 postgresql 서비스 안의 한 DB — 일반 사용자는 psql -U apink(자기 DB)가 아니라 -d vector_db로 들어가고 스키마 권한까지 받아야 쓸 수 있음.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 권한 부여 → 접속 DB 구분 → 권한 확인</p><div class="dg-flow">
       <div class="dg-node"><h4>① apink \dx</h4><p class="sub">vector 없음</p></div><div class="dg-arrow"></div>
@@ -816,7 +816,7 @@ psql -U apink -d vector_db</code></pre><button class="copy" type="button" aria-l
     <div class="dg-bar warn">vector는 PostgreSQL 확장 — 서비스는 postgresql 하나, 접속 DB는 둘(자기 DB·vector_db). <code>\dx</code>에 vector가 없으면 그 DB에 확장을 등록하지 않은 상태</div>
   </section>
 <section class="sec" id="s-vectordb-vdb-vector-order">
-    <h2>vector 적용 순서와 인계 (사용자 → 확장)</h2>
+    <h2>적용 순서와 인계</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>사용자→DB(owner)→권한→스키마·search_path→관리자 \c 확장 등록 뒤 일반 사용자는 꼭 재접속해야 새 설정이 먹혀 테이블이 public에 잘못 들어가는 사고를 막음.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 205" width="100%" role="img" aria-label="VectorDB 사용자 권한과 확장 적용 순서">
   <rect x="10" y="12" width="740" height="180" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -1002,7 +1002,7 @@ drop table 테이블명;</code></pre><button class="copy" type="button" aria-lab
     <div class="dg-bar warn">적용 순서 — 사용자 → DB·owner → 권한 → 스키마·search_path → 관리자 <code>\c</code> → <code>create extension</code> → 일반 사용자 재접속. 설정 변경 뒤 재접속을 빼면 테이블이 public에 만들어짐</div>
   </section>
 <section class="sec" id="s-vectordb-vdb-vector-similarity">
-    <h2>vector 테이블과 유사도 정렬 연산자</h2>
+    <h2>유사도 정렬 연산자</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>vector(2) 컬럼에 '[1,2]' 형태로 값을 넣고 ORDER BY emb <-> '[1,4]'로 정렬하면 가장 가까운 행이 맨 위에 뜸 — delete from test;는 조건 없이 전체 삭제라 운영에선 주의.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 스크립트 준비 → vector 테이블 → 3건 입력 → 연산자 정렬 → 영화 5건</p><div class="dg-flow">
       <div class="dg-node"><h4>① 편집기</h4><p class="sub">DBeaver new script</p></div><div class="dg-arrow"></div>
@@ -1106,7 +1106,7 @@ select * from movie;</code></pre><button class="copy" type="button" aria-label="
   </section>
 <div class="sn-part" id="s-vectordb-part4"><p class="sn-part-no">4부</p><p class="sn-part-t">텍스트 유사도 검색</p></div>
 <section class="sec" id="s-vectordb-vdb-vector-search">
-    <h2>유사도 검색 문법과 연산자별 결과</h2>
+    <h2>유사도 검색 문법</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>벡터 검색은 WHERE가 아니라 ORDER BY 정렬이고, <=>(코사인)는 방향만 보므로 [5,5]와 [1,1]을 똑같이 거리 0으로 취급 — 둘 다 큰 값을 찾으려면 <#>를 써야 함.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — select 문법 → 연산자 선택 → 질의 벡터 → 결과 순서 → 거리 값 확인</p><div class="dg-flow">
       <div class="dg-node"><h4>① 문법</h4><p class="sub">select … order by</p></div><div class="dg-arrow"></div>
@@ -1205,7 +1205,7 @@ order by cate_emd &lt;-&gt; '[9,9]';</code></pre><button class="copy" type="butt
     </ul>
   </section>
 <section class="sec" id="s-vectordb-vdb-embedding-insert">
-    <h2>영화 설명 테이블과 임베딩 자동 입력</h2>
+    <h2>임베딩 자동 입력</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>제목·설명을 넣으면 all-MiniLM-L6-v2가 384개 숫자(emb vector(384))로 바꿔 psycopg2로 INSERT하고, 마지막에 dbcon.commit()을 해야 롤백되지 않고 실제 저장됨.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 제목·설명 준비 → 모델 로드(384) → encode → INSERT → commit·확인</p><div class="dg-flow">
       <div class="dg-node"><h4>① 데이터</h4><p class="sub">제목 + 설명 5건</p></div><div class="dg-arrow"></div>
@@ -1367,7 +1367,7 @@ spark.stop()</code></pre><button class="copy" type="button" aria-label="코드 �
     </ul>
   </section>
 <section class="sec" id="s-vectordb-vdb-vector-query">
-    <h2>검색어 임베딩과 모델 교체</h2>
+    <h2>검색어 임베딩·모델 교체</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>검색 결과 한글이 엉뚱하게 나오면 쿼리가 아니라 모델 탓 — 입력(vb2)과 검색(vb3) 모델을 다국어(paraphrase-multilingual-MiniLM-L12-v2)로 맞추고 기존 데이터를 지워 재입력.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 210" width="100%" role="img" aria-label="임베딩 입력과 검색의 동일 모델 원칙">
   <rect x="10" y="12" width="740" height="186" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -1516,7 +1516,7 @@ query = f"select title,des from movie_data order by emb &lt;=&gt; '{vector_str}'
   </section>
 <div class="sn-part" id="s-vectordb-part5"><p class="sn-part-no">5부</p><p class="sn-part-t">이미지 유사도 검색 (CLIP)</p></div>
 <section class="sec" id="s-vectordb-vdb-image-pipeline">
-    <h2>이미지 임베딩 파이프라인 — 이미지 → 512차원 → 저장 → 검색</h2>
+    <h2>이미지 임베딩 파이프라인</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>원본 이미지 33장은 DB 밖 폴더에 두고 DB엔 경로(file_path)와 CLIP이 뽑은 512차원 숫자(emd)만 저장해 가볍게 유지한 뒤, 거리 정렬 결과는 실제 사진을 열어 확인.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 테이블 → 모델 → 벡터 INSERT → 거리 검색 → 이미지 확인</p><div class="dg-flow">
       <div class="dg-node"><h4>① 테이블</h4><p class="sub">travel_image · vector(512)</p></div><div class="dg-arrow"></div>
@@ -1577,7 +1577,7 @@ query = f"select title,des from movie_data order by emb &lt;=&gt; '{vector_str}'
     </ul>
   </section>
 <section class="sec" id="s-vectordb-vdb-clip-model">
-    <h2>CLIP 모델 선택과 이미지 색상 체계</h2>
+    <h2>CLIP 모델 선택</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>openai/clip-vit-base-patch32의 patch32는 색 비트가 아니라 32×32 픽셀 조각 크기이고, 모델이 RGB 기준이라 Image.open().convert('RGB')로 보정하고 파일명·JPG 형식을 통일.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 허깅페이스 검색 → base-patch32 → 색상 체계 확인 → convert("RGB") → 파일명·형식 통일</p><div class="dg-flow">
       <div class="dg-node"><h4>① 모델 찾기</h4><p class="sub">허깅페이스 clip 검색</p></div><div class="dg-arrow"></div>
@@ -1646,7 +1646,7 @@ query = f"select title,des from movie_data order by emb &lt;=&gt; '{vector_str}'
     </ul>
   </section>
 <section class="sec" id="s-vectordb-vdb-clip-arch">
-    <h2>CLIP 모델 구조 — 토크나이저·이미지 패치·차원</h2>
+    <h2>CLIP 모델 구조</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>CLIP은 텍스트를 토큰 ID로, 이미지를 224×224로 줄여 7×7 패치로 쪼개 읽은 뒤 모델이 정한 차원(base-patch32=512, large=768)의 숫자 배열로 뽑아냄.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 토큰 분리 → ID 매핑 → 224×224 입력 → 패치 분할 → 차원 확인</p><div class="dg-flow">
       <div class="dg-node"><h4>① 토큰화</h4><p class="sub">단어 → 배열</p></div><div class="dg-arrow"></div>
@@ -1707,7 +1707,7 @@ query = f"select title,des from movie_data order by emb &lt;=&gt; '{vector_str}'
     </ul>
   </section>
 <section class="sec" id="s-vectordb-vdb-image-insert">
-    <h2>이미지 벡터 테이블과 반복 INSERT (img1)</h2>
+    <h2>이미지 벡터 INSERT</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>img1은 Spark 없이 파이썬 단일 프로세스로 33장을 한 장씩 열어 CLIP→512 벡터→%s::vector로 INSERT하고, range(1,34)는 끝 번호 34를 포함하지 않아 1~33이 됨.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 테이블 생성 → 모델·프로세서 → 33장 반복 → RGB·텐서·벡터 → execute·commit</p><div class="dg-flow">
       <div class="dg-node"><h4>① 테이블</h4><p class="sub">travel_image · file_path·emd</p></div><div class="dg-arrow"></div>
@@ -1847,7 +1847,7 @@ dbcon.close()                                  <span class="c"># DB 접속 종�
     </ul>
   </section>
 <section class="sec" id="s-vectordb-vdb-double-select">
-    <h2>서브쿼리(더블 셀렉트)와 ilike</h2>
+    <h2>서브쿼리와 ilike</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>SELECT 안에 또 SELECT를 넣는 더블 셀렉트와 대소문자 무시 ilike '%travel_13.jpg%'를 조합해, 기준 이미지 한 장의 벡터를 모든 행 비교 자리에 끼워 넣음.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — img2 준비 → 컬럼 자리에 select → count 33 반복 → ilike 패턴 → 유사도 쿼리</p><div class="dg-flow">
       <div class="dg-node"><h4>① img2</h4><p class="sub">SELECT 단계 · Spark 사용</p></div><div class="dg-arrow"></div>
@@ -1899,7 +1899,7 @@ select (select count(*) from travel_image) as total from travel_image;</code></p
     </ul>
   </section>
 <section class="sec" id="s-vectordb-vdb-image-similarity">
-    <h2>저장된 이미지끼리 유사도 검색 (img2)</h2>
+    <h2>이미지끼리 유사도 검색</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>이미 DB에 저장된 512차원 벡터끼리 emd <=> (서브쿼리)로 비교하므로 AI 모델을 다시 돌리지 않고도 SQL만으로 유사한 사진 순위(자기 자신은 0.0)가 나옴.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 기준 이미지 선택 → 서브쿼리로 벡터 → 거리 계산 → 오름차순 정렬 → 이미지 확인</p><div class="dg-flow">
       <div class="dg-node"><h4>① 기준</h4><p class="sub">travel_13.jpg</p></div><div class="dg-arrow"></div>
@@ -1965,7 +1965,7 @@ as img from travel_image order by img asc</code></pre><button class="copy" type=
     </ul>
   </section>
 <section class="sec" id="s-vectordb-vdb-user-image-search">
-    <h2>사용자가 올린 이미지로 DB 이미지 검색 (img3)</h2>
+    <h2>업로드 이미지로 검색</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>실제 서비스(img3)는 새 user.jpg를 CLIP으로 512 숫자화한 뒤 params={'user_vec': vector_str}와 cast(:user_vec as vector)로 DB에 넘겨 가장 가까운 이미지를 찾음.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 210" width="100%" role="img" aria-label="사용자 업로드 이미지 검색 img3 파이프라인">
   <rect x="10" y="12" width="740" height="186" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>

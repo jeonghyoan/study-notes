@@ -10,7 +10,7 @@
 <nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-python-part1"><b>1부</b> 기초</a><ol><li><a href="#" data-go="s-python-py0-run"><i>1</i>파이썬 실행 환경과 첫 파일 (셔뱅·chmod·print·input)</a></li><li><a href="#" data-go="s-python-py0-func"><i>2</i>함수 (def·return·lambda)</a></li><li><a href="#" data-go="s-python-py0-cond"><i>3</i>자료형과 조건문 (문자·숫자·if·elif·else·중첩 if·and·or)</a></li><li><a href="#" data-go="s-python-py0-loop"><i>4</i>반복문과 배열 (for·range·while·리스트·sort)</a></li><li><a href="#" data-go="s-python-py0-env"><i>5</i>윈도우 개발환경 (Node.js·Python·VS Code·Claude Code·Remote SSH)</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-python-part2"><b>2부</b> 문법</a><ol><li><a href="#" data-go="s-python-py-syntax"><i>6</i>파이썬 문법 최소 세트 (import·from·as·파일 읽기)</a></li><li><a href="#" data-go="s-python-py-basics"><i>7</i>파이썬 기초로 동작 확인 (if·for·정렬)</a></li><li><a href="#" data-go="s-python-py-lambda"><i>8</i>lambda 표현식 (익명 함수)</a></li><li><a href="#" data-go="s-python-py-class"><i>9</i>파이썬 클래스 (인스턴스·정적·클래스 메서드)</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-python-part3"><b>3부</b> 활용: 웹 크롤링</a><ol><li><a href="#" data-go="s-python-py-crawling"><i>10</i>이미지 수집 (웹 크롤링)</a></li></ol></li></ol></nav>
 <div class="sn-part" id="s-python-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">기초</p></div>
 <section class="sec" id="s-python-py0-run">
-<h2>파이썬 실행 환경과 첫 파일 (셔뱅·chmod·print·input)</h2>
+<h2>파이썬 실행과 첫 파일</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>파일 맨 윗줄에 #!/usr/bin/env python(셔뱅)을 쓰고 chmod 700으로 실행 권한을 주면 python 명령 없이 ./파일.py만으로 바로 실행됨.</div>
 <div class="dg"><p class="dg-title">한눈에 보기 — nano로 쓰고, 셔뱅으로 바로 실행</p><div class="dg-flow"><div class="dg-node"><h4>① nano 파일.py</h4><p class="sub">편집 · Ctrl-O → 엔터 → Ctrl-X</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 셔뱅 1줄</h4><p class="sub">#!/usr/bin/env python</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ chmod 700</h4><p class="sub">파일마다 처음 한 번</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ ./파일.py</h4><p class="sub">결과가 안 나오면 에러</p></div></div><p class="dg-foot">서버에는 파이썬 3 하나뿐이라 <code>python3</code> 대신 <code>python</code>으로 써도 됨</p></div>
 <h3 id="s-python-py0-run-h1">실습 환경</h3>
@@ -58,7 +58,7 @@ print("password:", user_pw)            <span class="c"># 저장한 값 출력</s
 <div class="dg-bar warn">실행 3단계 — nano 저장(<code>Ctrl-O</code> 뒤 엔터까지) → <code>chmod 700</code> → <code>./파일.py</code>. 맨 윗줄 셔뱅이 있어야 <code>./</code> 로 실행되고, 결과가 안 나오면 에러</div>
 </section>
 <section class="sec" id="s-python-py0-func">
-<h2>함수 (def·return·lambda)</h2>
+<h2>함수와 lambda</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>def는 레시피(정의)만 적어 두는 것이고 불러야(호출) 실행됨 — return은 계산 결과를 호출한 쪽에 돌려주는 것, print는 화면에 찍기만 하는 것.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="return 함수와 print 함수의 차이">
   <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -113,7 +113,7 @@ print (sum)              <span class="c"># print 안에 바로 넣든 변수에 
 <div class="dg-bar warn">return vs print — <code>return</code> 은 값을 호출한 쪽에 돌려줄 뿐 출력하지 않음(받아서 <code>print</code> 해야 보임), 함수 안의 <code>print</code> 는 바로 출력. <code>def</code> 는 호출해야 실행되고, <code>lambda</code> 는 콜론 뒤 식의 결과가 자동 return</div>
 </section>
 <section class="sec" id="s-python-py0-cond">
-<h2>자료형과 조건문 (문자·숫자·if·elif·else·중첩 if·and·or)</h2>
+<h2>자료형과 조건문</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>따옴표가 붙으면 문자("20"+"25"="2025")고 떼야 숫자 — 조건문은 줄 끝 콜론(:)과 들여쓰기로 묶고, 둘 다 맞아야 통과할 땐 and를 씀.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="중첩 if와 and 조건 분기 비교">
   <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -197,7 +197,7 @@ else:
 <div class="dg-bar warn"><code>elif</code> 는 E-L-I-F(<code>else if</code> 는 에러), 조건 줄 끝 콜론 + 들여쓰기, <code>!=</code> 의 등호는 뒤. 따옴표 = 문자라 <code>"20"+"25"</code> = <code>2025</code>, 문자 <code>*</code> 문자는 TypeError. 서버 상태 검사는 <code>and</code>(둘 다 살아야 정상) — <code>or</code> 는 하나만 맞아도 통과</div>
 </section>
 <section class="sec" id="s-python-py0-loop">
-<h2>반복문과 배열 (for·range·while·리스트·sort)</h2>
+<h2>반복문과 리스트</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>range(5)는 0부터 4까지(끝값 미포함), 역순은 음수 step(-1) 필수 — 리스트는 0번부터 세고 sort()로 오름·내림차순 정렬.</div>
 <div class="dg"><p class="dg-title">한눈에 보기 — range(시작, 종료, 증가폭)</p><div class="dg-flow"><div class="dg-node"><h4>① start</h4><p class="sub">시작값 · 생략하면 0</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② stop</h4><p class="sub">종료값 · 포함 안 됨</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>③ step</h4><p class="sub">증가폭 · 생략 가능, 역순은 -1</p></div></div><p class="dg-foot"><code>range(5)</code> = 0~4 · <code>range(1,10,2)</code> = 1 3 5 7 9 · <code>range(10,4,-1)</code> = 10~5</p></div>
 <h3 id="s-python-py0-loop-h1">for + range — py4.py</h3>
@@ -268,7 +268,7 @@ print (data)                   <span class="c"># → [9, 8, 7, 5, 3, 1]</span>
 <div class="dg-bar warn"><code>range</code> 종료값은 포함 안 됨(<code>range(5)</code> = 0~4), 시작 생략 시 0, 역순은 음수 step 필수. <code>while</code> 는 <code>aa += 1</code>(<code>++</code> 없음)로 조건이 거짓이 될 때까지 반복. 배열 인덱스는 0부터(<code>arr[2]</code> = 3번째), <code>sort()</code> 오름차순·<code>sort(reverse=True)</code> 내림차순</div>
 </section>
 <section class="sec" id="s-python-py0-env">
-<h2>윈도우 개발환경 (Node.js·Python·VS Code·Claude Code·Remote SSH)</h2>
+<h2>윈도우 개발환경</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>윈도우에 Python을 깔 땐 Add python.exe to PATH 체크가 필수고, VS Code의 Claude Code는 신뢰한 특정 폴더에서 manual 모드로 쓰는 게 안전함.</div>
 <div class="dg"><p class="dg-title">한눈에 보기 — 한 VS Code에서 코드 작성·AI·서버 접속</p><div class="dg-flow"><div class="dg-node"><h4>① Node.js</h4><p class="sub">npm 설치용</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② Python</h4><p class="sub">Add python.exe to PATH</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ VS Code</h4><p class="sub">Python 확장</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>④ Claude Code</h4><p class="sub">Trust → 로그인 → manual</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ Remote SSH</h4><p class="sub">계정@IP</p></div></div><p class="dg-foot">이미 설치돼 있으면 건너뜀 — 환경 정보는 <a href="#" class="xref" data-go="s-python-py0-run">1장</a></p></div>
 <h3 id="s-python-py0-env-h1">Node.js 설치</h3>
@@ -371,7 +371,7 @@ ntsysv                       <span class="c"># 서비스 설정 화면 — 이 �
 </section>
 <div class="sn-part" id="s-python-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">문법</p></div>
 <section class="sec" id="s-python-py-syntax">
-    <h2>파이썬 문법 최소 세트 — import·from·as와 파일 읽기</h2>
+    <h2>import·파일 읽기</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>from 모듈 import 이름 은 다른 도구상자에서 필요한 도구 하나만 내 책상으로 가져오는 문법 — Spark 코드는 from pyspark.sql import SparkSession으로 시작.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 모듈을 가져오고, 별칭을 붙이고, 파일을 읽는다</p><div class="dg-flow"><div class="dg-node"><h4>① import</h4><p class="sub">모듈 로드</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② from … import</h4><p class="sub">첫 줄 문법</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ as</h4><p class="sub">별칭 pd·np</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ pd.read_</h4><p class="sub">csv·json…</p></div></div><p class="dg-foot">Spark 코드는 거의 <code>from</code>으로 시작 — <code>from pyspark.sql import SparkSession</code> 한 줄이 Spark 실행의 출발점이고, 이 줄이 없으면 일반 파이썬 코드로만 돎</p></div>
 
@@ -435,7 +435,7 @@ print(aa['total'])</code></pre><button class="copy" type="button" aria-label="�
     <ul class="facts"><li><strong>라이브러리 역할</strong><div>pandas·numpy·pyarrow: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-python-libs">PySpark 2장</a></div></li><li><strong>세션 만들기</strong><div><code>SparkSession.builder</code> 전체 구조: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-template">PySpark 11장</a></div></li><li><strong>파일 읽기 다른 방식</strong><div><code>spark.read.csv</code>: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-csv-shell">PySpark 9장</a></div></li><li><strong>클래스·메서드</strong><div>인스턴스·정적·클래스 메서드 구분: 이 파일 <a href="#" class="xref" data-go="s-python-py-class">9장</a></div></li></ul>
   </section>
 <section class="sec" id="s-python-py-basics">
-    <h2>파이썬 기초로 동작 확인</h2>
+    <h2>기초 문법 동작 확인</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>sort(key=lambda b: b[1])는 튜플 리스트를 두 번째 칸(숫자 등) 기준으로 정렬하는 한 줄 트릭 — key=는 고정 키워드라 바꾸면 에러.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 함수 안에 쓰면 콘솔 로그로 확인</p><div class="dg-flow"><div class="dg-node"><h4>① handler 안에 작성</h4><p class="sub">if · for · lambda</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② VS Code 저장</h4><p class="sub">= Lambda 업로드</p></div><div class="dg-arrow">새로고침</div><div class="dg-node"><h4>③ 콘솔 Accept</h4><p class="sub">최신 배포 받기</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 콘솔 Test</h4><p class="sub">Function Logs에서 확인</p></div></div><p class="dg-foot">출력은 콘솔 Test 결과의 <strong>Function Logs</strong>에서 확인 — 파이썬 문법 확인도 이 순서로 반복</p></div>
 
@@ -483,7 +483,7 @@ print(aa['total'])</code></pre><button class="copy" type="button" aria-label="�
     <div class="dg-bar warn">sort(key=lambda ...) — <code>key</code>는 <b>고정 키워드</b>라 다른 이름으로 바꾸면 <code>TypeError: sort() got an unexpected keyword argument</code>. <code>lambda b: b[1]</code>은 튜플의 1번 값을 정렬 기준으로 뽑아 주는 것이라 결과는 <b>오름차순</b>(21 → 30 → 55)이고 셔플이 아님. 리스트 변수명과 <code>sort</code>를 부르는 변수명도 일치</div>
   </section>
 <section class="sec" id="s-python-py-lambda">
-    <h2>lambda 표현식 — 익명 함수</h2>
+    <h2>lambda 표현식</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>lambda 매개변수: 식 은 def 없이 한 줄로 만드는 이름 없는 함수(식 결과가 바로 return) — AWS Lambda 서비스와는 이름만 같고 별개.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 이름 붙인 함수 vs 이름 없는 함수</p><div class="dg-flow"><div class="dg-node"><h4>def 함수</h4><p class="sub">이름 있는 함수</p><ul><li>여러 줄 본문</li><li>이름으로 호출</li></ul></div><div class="dg-arrow">대비</div><div class="dg-node key"><h4>lambda 식</h4><p class="sub">이름 없는 함수</p><ul><li>한 줄 표현식</li><li>변수·인자로 전달</li></ul></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>형식</h4><p class="sub">lambda 매개변수: 반환식</p></div></div><p class="dg-foot">파이썬의 <strong>lambda 표현식</strong>은 키워드로 만드는 익명 함수 — 서비스 이름 Lambda와는 이름만 같고 별개</p></div>
 
@@ -505,7 +505,7 @@ print(aa['total'])</code></pre><button class="copy" type="button" aria-label="�
     <div class="dg-bar warn">lambda 표현식 — <code>lambda 매개변수: 반환식</code> 형태의 <b>익명 함수</b>이고 식의 결과가 곧 반환값. <code>def</code>로 만든 이름 있는 함수와 구분하고, AWS 서비스 Lambda와 파이썬 lambda 식은 이름만 같은 <b>별개 개념</b></div>
   </section>
 <section class="sec" id="s-python-py-class">
-    <h2>파이썬 클래스 — 인스턴스·정적·클래스 메서드</h2>
+    <h2>클래스와 메서드 3종</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>클래스는 관련 함수 묶음 — 첫 인자로 구분: self(객체)면 인스턴스 메서드, 아무것도 없으면 @staticmethod, cls(클래스 자체)면 @classmethod.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="파이썬 클래스 3가지 메서드 비교">
   <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -707,7 +707,7 @@ print(test3.get_data())  <span class="c"># 4 출력</span></code></pre><button c
   </section>
 <div class="sn-part" id="s-python-part3"><p class="sn-part-no">3부</p><p class="sn-part-t">활용: 웹 크롤링</p></div>
 <section class="sec" id="s-python-py-crawling">
-    <h2>이미지 수집 — 웹 크롤링</h2>
+    <h2>웹 크롤링 이미지 수집</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>웹 크롤링(selenium)은 서버에서 돌리면 부하와 IP 차단 위험이 있으니 내 윈도우 PC에서 긁어온 뒤 Jupyter 업로드로 서버에 올림.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 필요한 이미지 100장을 자동으로 모으기</p><div class="dg-flow"><div class="dg-node key"><h4>① 로컬 실행</h4><p class="sub">D:\py</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② img.py</h4><p class="sub">자동 스크롤</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ travel_images</h4><p class="sub">travel_1.jpg</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>④ 주피터 업로드</h4><p class="sub">data 폴더</p></div></div><p class="dg-foot">이미지 처리 실습에 쓸 사진을 모으는 단계 — 브라우저를 자동으로 움직여 이미지를 내려받는 크롤링이며, <b>반드시 로컬 윈도우에서 실행</b>하고 서버에서는 실행하지 않음</p></div>
 

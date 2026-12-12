@@ -10,7 +10,7 @@
 <nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-was-part1"><b>1부</b> 개요</a><ol><li><a href="#" data-go="s-was-was-procedure"><i>1</i>WAS 세팅 절차 정리 (서비스 3단계 · 포트 3개)</a></li><li><a href="#" data-go="s-was-tomcat-spring"><i>2</i>Tomcat 버전과 Spring · Spring Boot 관계</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-was-part2"><b>2부</b> 실습 환경 — 컨테이너 구성</a><ol><li><a href="#" data-go="s-was-was-setup"><i>3</i>WAS 컨테이너 구성과 Java·Tomcat 버전 조합</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-was-part3"><b>3부</b> Java 설치와 버전 관리</a><ol><li><a href="#" data-go="s-was-wx-java"><i>4</i>Java 설치와 버전 추가·전환 (JAVA_HOME·update-alternatives)</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-was-part4"><b>4부</b> Tomcat 설치와 설정</a><ol><li><a href="#" data-go="s-was-wx-tomcat"><i>5</i>Tomcat 설치 — 설치 주체·내려받기·디렉터리 구조</a></li><li><a href="#" data-go="s-was-wx-conf"><i>6</i>Tomcat 설정 — server.xml 포트 3개와 web.xml 첫 화면</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-was-part5"><b>5부</b> 가동·정지</a><ol><li><a href="#" data-go="s-was-wx-run"><i>7</i>Tomcat 가동·정지·포트 확인과 실행 소유자</a></li></ol></li></ol></nav>
 <div class="sn-part" id="s-was-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">개요</p></div>
 <section class="sec" id="s-was-was-procedure">
-    <h2>WAS 세팅 절차 정리 (서비스 3단계 · 포트 3개)</h2>
+    <h2>WAS 세팅 절차</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>Tomcat(WAS) 설치·압축 해제·포트 설정은 일반 사용자(apink)가 맡고, Java(JDK) 설치만 root가 맡는 분업 구조 — 한 서버에 여러 WAS를 띄울 땐 8005·8080·8443 세 포트가 겹치지 않게.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — Service 3단계 + Java 1단계</p><div class="dg-flow"><div class="dg-node"><h4>[WAS Service]</h4><p class="sub">일반 사용자</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>wget → mv → conf</h4><p class="sub">server.xml · web.xml</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>[WAS Java]</h4><p class="sub">root만</p></div></div><p class="dg-foot">포트 8005 · 8080 · 8443을 함께 확인</p></div>
     <p>Java 다운로드를 기다리며 Tomcat·Java 설치 내용을 메모장으로 정리한 구성: <code>[WAS Service]</code>(Tomcat 설치·설정)와 <code>[WAS Java]</code>(root가 하는 Java 설치) 두 덩어리. 아래는 그 순서를 항목별로 확인하는 체크리스트 — 상세 설명·명령은 오른쪽 장</p>
@@ -31,7 +31,7 @@
     <ul class="facts"><li><strong>자세한 실습</strong><div><code>server.xml</code> 포트 배정: <a href="#" class="xref" data-go="s-was-was-ports">6장</a> / <code>web.xml</code> 첫 화면: <a href="#" class="xref" data-go="s-was-was-webfile">6장</a> / Java 설치와 <code>JAVA_HOME</code> 오류: <a href="#" class="xref" data-go="s-was-was-java">4장</a> / 가동·정지·포트 확인: <a href="#" class="xref" data-go="s-was-was-run">7장</a> / nginx 프록시로 80 연결: <a href="#" class="xref" data-open="nginx|s-nginx-nginx-proxy">Nginx 7장</a></div></li></ul>
   </section>
 <section class="sec" id="s-was-tomcat-spring">
-    <h2>Tomcat 버전과 Spring · Spring Boot 관계</h2>
+    <h2>Tomcat·Spring 관계</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>Tomcat 8.5·10.1 모두 아파치 재단이 만들고, Spring Boot 3가 그중 Tomcat 10.1을 안에 품고 있는 관계 — 10.1은 jakarta.*, 8.5는 javax.*라 서로 코드가 섞이지 않음.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — Tomcat은 ASF, Spring Boot가 10.1을 내장</p><div class="dg-flow"><div class="dg-node"><h4>① Tomcat 8.5</h4><p class="sub">ASF · javax.* · Java 7+</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② Tomcat 10.1</h4><p class="sub">ASF · Jakarta EE 10 · jakarta.*</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>③ Spring Boot 3</h4><p class="sub">Tomcat 10.1 내장 · Java 17+</p></div></div><p class="dg-foot">Spring ≠ Spring Boot — 설정 방식이 다름</p></div>
 
@@ -49,7 +49,7 @@
   </section>
 <div class="sn-part" id="s-was-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">실습 환경 — 컨테이너 구성</p></div>
 <section class="sec" id="s-was-was-setup">
-    <h2>WAS 컨테이너 구성과 Java·Tomcat 버전 조합</h2>
+    <h2>WAS 컨테이너 버전 조합</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>Java 11(Tomcat 8.5)과 Java 17(Tomcat 10.1)을 동시에 서비스하려면 한 컨테이너에 섞지 말고 was11·was17로 컨테이너를 나누고 호스트 포트만 9800·9801로 다르게 열면 됨.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 245" width="100%" role="img" aria-label="was11과 was17 컨테이너 분리 및 포트 매핑">
   <rect x="10" y="14" width="740" height="220" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -214,7 +214,7 @@ docker compose -f hosting.yaml ps</code></pre><button class="copy" type="button"
   <ul class="facts"><li><strong>자세한 실습</strong><div>웹/WAS/Node 구분 기준(패키지명·.war/.jar), 호스팅 vs 클라우드: <a href="#" class="xref" data-open="httpd|s-httpd-sec-concept">Apache 1장</a> / 컨테이너별 자바·Tomcat 설치와 기동: <a href="#" class="xref" data-go="s-was-tomcat-install">4장</a> / 자바 버전 추가·전환: <a href="#" class="xref" data-go="s-was-java-switch">4장</a> / Tomcat과 Spring 관계: <a href="#" class="xref" data-go="s-was-tomcat-spring">2장</a></div></li></ul></section>
 <div class="sn-part" id="s-was-part3"><p class="sn-part-no">3부</p><p class="sn-part-t">Java 설치와 버전 관리</p></div>
 <section class="sec" id="s-was-wx-java">
-    <h2>Java 설치와 버전 추가·전환 (JAVA_HOME·update-alternatives)</h2>
+    <h2>Java 설치·버전 전환</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>Tomcat을 켜려는데 JAVA_HOME 오류가 나면 Java가 아직 없는 것 — root가 dnf install java-17*로 깔아 줘야 하며, 여러 버전이 필요할 땐 update-alternatives --config java로 스위치 전환.</div>
 <span id="s-was-was-java"></span><h3 id="s-was-wx-java-h1">Java 설치 — JAVA_HOME 오류와 java-17* <span class="sn-env">VM</span></h3>
 
@@ -388,7 +388,7 @@ java -version</code></pre><button class="copy" type="button" aria-label="코드 
   </section>
 <div class="sn-part" id="s-was-part4"><p class="sn-part-no">4부</p><p class="sn-part-t">Tomcat 설치와 설정</p></div>
 <section class="sec" id="s-was-wx-tomcat">
-    <h2>Tomcat 설치 — 설치 주체·내려받기·디렉터리 구조</h2>
+    <h2>Tomcat 설치와 구조</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>Tomcat은 dnf로 까는 게 아니라 공홈 Core tar.gz를 일반 사용자(apink·mz) 홈에 풀고 mv로 tomcat 폴더로 줄여 씀 — server.xml·web.xml은 서버 담당자 구역이라 개발자 수정 금지.</div>
 <span id="s-was-was-install"></span><h3 id="s-was-wx-tomcat-h1">Tomcat(WAS) 설치 — 일반 사용자 설치·디렉터리 구조 <span class="sn-env">VM</span></h3>
 
@@ -489,7 +489,7 @@ wget https://archive.apache.org/dist/tomcat/tomcat-10/v10.1.60/bin/apache-tomcat
 
     </section>
 <section class="sec" id="s-was-wx-conf">
-    <h2>Tomcat 설정 — server.xml 포트 3개와 web.xml 첫 화면</h2>
+    <h2>server.xml·web.xml 설정</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>server.xml에는 8005(정지)·8080(웹 접속)·8443(HTTPS) 세 문이 있고, web.xml의 welcome-file-list는 도메인만 쳤을 때 위에서부터 차례로 찾는 대문(랜딩 페이지) 목록.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 225" width="100%" role="img" aria-label="Tomcat server.xml 핵심 포트 3개와 사용자별 배정">
   <rect x="10" y="14" width="740" height="200" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -588,7 +588,7 @@ vi /home/apink/tomcat/conf/server.xml</code></pre><button class="copy" type="but
   </section>
 <div class="sn-part" id="s-was-part5"><p class="sn-part-no">5부</p><p class="sn-part-t">가동·정지</p></div>
 <section class="sec" id="s-was-wx-run">
-    <h2>Tomcat 가동·정지·포트 확인과 실행 소유자</h2>
+    <h2>Tomcat 가동·정지</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>tomcat/bin에서 일반 사용자가 ./startup.sh로 켜고 ./shutdown.sh로 끔 — 8080·8005가 LISTEN이면 정상이고, 8080이 죽어도 앞단 웹(nginx)은 멀쩡히 살아 있음.</div>
 <span id="s-was-was-run"></span><h3 id="s-was-wx-run-h1">Tomcat 가동·정지·포트 확인과 실행 소유자 <span class="sn-env">VM</span></h3>
 

@@ -7,7 +7,7 @@
 <nav class="sn-map" aria-label="이 과목의 구성"><p class="sn-map-h">이 과목의 구성</p><ol><li><a href="#" class="sn-map-p" data-go="s-mysql-part1"><b>1부</b> DB 개념과 설치</a><ol><li><a href="#" data-go="s-mysql-mx-overview"><i>1</i>DB와 SQL 개요 — 분류·범위·구조·도구</a></li><li><a href="#" data-go="s-mysql-mx-install"><i>2</i>VM에 MySQL 설치와 포트 개방</a></li><li><a href="#" data-go="s-mysql-mx-container"><i>3</i>컨테이너 MySQL — RDS형 구성과 실행</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-mysql-part2"><b>2부</b> 접속·설정·문자셋·포트</a><ol><li><a href="#" data-go="s-mysql-mx-connect"><i>4</i>접속·상태 확인·데몬 관리 (재시작·고스트 프로세스)</a></li><li><a href="#" data-go="s-mysql-mx-mycnf"><i>5</i>설정 파일 my.cnf — 작성 규칙·경량화·컨테이너 전달·연결 수</a></li><li><a href="#" data-go="s-mysql-mx-charset"><i>6</i>문자셋·콜레이션과 설정 오류 복구</a></li><li><a href="#" data-go="s-mysql-mx-port"><i>7</i>포트 변경 — my.cnf·포트포워딩·클라이언트 3종 세트</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-mysql-part3"><b>3부</b> SQL 기본부터 응용까지</a><ol><li><a href="#" data-go="s-mysql-mx-ddl"><i>8</i>DB·테이블 만들기·기본 조회·삭제</a></li><li><a href="#" data-go="s-mysql-mx-select"><i>9</i>조회 조건 — LIMIT·WHERE·ORDER BY·집계·LIKE</a></li><li><a href="#" data-go="s-mysql-analysis-tables"><i>10</i>분석용 테이블 구성과 ERD</a></li><li><a href="#" data-go="s-mysql-mirroring"><i>11</i>미러링 — 시트 데이터를 INSERT 문으로 복제</a></li><li><a href="#" data-go="s-mysql-join-view"><i>12</i>JOIN과 VIEW 테이블</a></li><li><a href="#" data-go="s-mysql-sql-travel-payment"><i>13</i>응용 실습 — travel_payment 문제 풀이</a></li><li><a href="#" data-go="s-mysql-sql-review"><i>14</i>SQL 복습 — 조건 조합과 집계로 답 검증</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-mysql-part4"><b>4부</b> 계정·권한·보안</a><ol><li><a href="#" data-go="s-mysql-mx-account"><i>15</i>계정 — 사용자와 접속 위치의 한 쌍</a></li><li><a href="#" data-go="s-mysql-mx-grant"><i>16</i>권한 — GRANT와 권한 테이블</a></li><li><a href="#" data-go="s-mysql-mx-dbeaver"><i>17</i>DBeaver 원격 접속</a></li><li><a href="#" data-go="s-mysql-mx-userdel"><i>18</i>사용자 삭제·재생성 사고와 레플리카 위험</a></li><li><a href="#" data-go="s-mysql-mx-imgsec"><i>19</i>이미지 배포 보안과 받은 이미지 계정 점검</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-mysql-part5"><b>5부</b> 백업·복구·복제</a><ol><li><a href="#" data-go="s-mysql-mx-backup"><i>20</i>백업과 복구 — 필요성·mysqldump·사고 재현</a></li><li><a href="#" data-go="s-mysql-replica"><i>21</i>마스터 · 워커 복제(Replica)와 동기화 점검</a></li></ol></li><li><a href="#" class="sn-map-p" data-go="s-mysql-part6"><b>6부</b> 클라우드와 다른 DB</a><ol><li><a href="#" data-go="s-mysql-gcp-cloudsql"><i>22</i>GCP VM과 Cloud SQL — 관리형 DB의 사용자·DB·접속</a></li><li><a href="#" data-go="s-mysql-gcp-mariadb"><i>23</i>GCP VM에 MariaDB 직접 구축 — 설치·방화벽·문자셋·계정</a></li><li><a href="#" data-go="s-mysql-sqlite-file-db"><i>24</i>SQLite — 서버·포트 없는 파일 DB</a></li></ol></li></ol></nav>
 <div class="sn-part" id="s-mysql-part1"><p class="sn-part-no">1부</p><p class="sn-part-t">DB 개념과 설치</p></div>
 <section class="sec" id="s-mysql-mx-overview">
-    <h2>DB와 SQL 개요 — 분류·범위·구조·도구</h2>
+    <h2>DB·SQL 개요</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>엑셀이 혼자 보는 수첩이라면 DBMS(MySQL·PostgreSQL)는 여러 프로그램이 동시에 읽고 써도 안 꼬이게 교통정리해 주는 창고 관리자, SQL은 그 창고에 내리는 주문서 언어.</div>
 <h3 id="s-mysql-mx-overview-h1">DB 분류</h3>
 
@@ -77,7 +77,7 @@
 
 </section>
 <section class="sec" id="s-mysql-mx-install">
-    <h2>VM에 MySQL 설치와 포트 개방</h2>
+    <h2>VM에 MySQL 설치</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>VM에 MySQL을 깔 땐 클라이언트(mysql)와 서버(mysql-server)를 둘 다 깔아야 돌아가고, 외부 DBeaver가 들어오려면 3306 방화벽과 포트포워딩을 열어야 함.</div>
 <span id="s-mysql-sec-install"></span><h3 id="s-mysql-mx-install-h1">DB 개요 · DBeaver · MySQL 패키지 설치와 포트 개방</h3>
 
@@ -244,7 +244,7 @@ netstat -lnp   <span class="c"># 기동 후 3306·33060 포트, mysql.sock 확�
 </ul>
 </section>
 <section class="sec" id="s-mysql-mx-container">
-    <h2>컨테이너 MySQL — RDS형 구성과 실행</h2>
+    <h2>컨테이너 MySQL 구성</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>컨테이너로 MySQL을 띄우면 호스트 포트(예 7306)와 컨테이너 3306을 -p로 잇고, 데이터를 살리려면 반드시 볼륨(-v)을 꽂아야 컨테이너를 지워도 DB가 안 날아감.</div>
 <span id="s-mysql-rds-model"></span><h3 id="s-mysql-mx-container-h1">RDS형 구성과 실습 기준</h3>
 
@@ -342,7 +342,7 @@ SELECT VERSION();</code></pre><button class="copy" type="button" aria-label="코
   </section>
 <div class="sn-part" id="s-mysql-part2"><p class="sn-part-no">2부</p><p class="sn-part-t">접속·설정·문자셋·포트</p></div>
 <section class="sec" id="s-mysql-mx-connect">
-    <h2>접속·상태 확인·데몬 관리 (재시작·고스트 프로세스)</h2>
+    <h2>접속·데몬 관리</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>mysql -u 계정 -p로 들어가며, my.cnf를 고친 뒤엔 반드시 systemctl restart mysqld — 가끔 죽은 줄 알았는데 프로세스(고스트)가 살아 있으면 kill로 정리 후 재시작.</div>
 <h3 id="s-mysql-mx-connect-h1">DB 접속과 root 계정</h3>
     <div class="code"><pre><code><span class="c"># [호스트 리눅스 · root]</span>
@@ -490,7 +490,7 @@ pkill -9 mysqld</code></pre><button class="copy" type="button" aria-label="코�
 
     </section>
 <section class="sec" id="s-mysql-mx-mycnf">
-    <h2>설정 파일 my.cnf — 작성 규칙·경량화·컨테이너 전달·연결 수</h2>
+    <h2>my.cnf 설정</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>my.cnf는 MySQL의 규칙 책자(포트·문자셋·동시 접속 max_connections) — 컨테이너에선 호스트에서 고쳐 docker cp로 넣고 restart해야 반영됨.</div>
 <span id="s-mysql-sec-basics"></span><h3 id="s-mysql-mx-mycnf-h1">설정 파일 · 접속 · 문자셋 · 기본 조회 <span class="sn-env">VM</span></h3>
 
@@ -733,7 +733,7 @@ select @@sort_buffer_size, @@join_buffer_size, @@read_buffer_size, @@thread_stac
 
   </section>
 <section class="sec" id="s-mysql-mx-charset">
-    <h2>문자셋·콜레이션과 설정 오류 복구</h2>
+    <h2>문자셋·콜레이션</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>한글·이모지(😀)가 깨지지 않으려면 utf8mb4(4바이트)로 통일해야 하며, my.cnf 오타 한 줄만 들어가도 mysqld가 아예 켜지지 않으니 수정 전 백업이 필수.</div>
 <h3 id="s-mysql-mx-charset-h1">문자셋 4파트와 my.cnf 섹션 <span class="sn-env">VM</span></h3>
     <div class="table-wrap"><table>
@@ -1014,7 +1014,7 @@ docker logs --tail 50 mysql8</code></pre><button class="copy" type="button" aria
 
   </section>
 <section class="sec" id="s-mysql-mx-port">
-    <h2>포트 변경 — my.cnf·포트포워딩·클라이언트 3종 세트</h2>
+    <h2>MySQL 포트 변경</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>DB 기본 포트 3306을 다른 번호(예 3309·7306)로 바꿨다면 my.cnf(서버) · VirtualBox(포트포워딩) · DBeaver(클라이언트) 세 곳을 모두 같은 번호로 맞춰야 접속됨.</div>
 <h3 id="s-mysql-mx-port-h1">포트 변경 (3306 → 10000)</h3>
 <div class="code"><pre><code><span class="c"># [호스트 리눅스 · /etc/my.cnf 파일 안 · root]</span>
@@ -1143,7 +1143,7 @@ netstat -lnptu                     <span class="c"># 3306 LISTEN 확인</span></
   </section>
 <div class="sn-part" id="s-mysql-part3"><p class="sn-part-no">3부</p><p class="sn-part-t">SQL 기본부터 응용까지</p></div>
 <section class="sec" id="s-mysql-mx-ddl">
-    <h2>DB·테이블 만들기·기본 조회·삭제</h2>
+    <h2>DB·테이블 생성과 삭제</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>CREATE로 DB(폴더)·테이블(엑셀 시트) 틀을 짜고, INSERT로 한 줄씩 채우며, DROP은 틀까지 통째로 날리는 위험한 명령이라 실무에선 특히 조심.</div>
 <h3 id="s-mysql-mx-ddl-h1">기본 조회 명령</h3>
     <div class="code"><pre><code><span class="c">-- [호스트 리눅스 · MySQL 프롬프트 · root]</span>
@@ -1306,7 +1306,7 @@ drop database mall;    <span class="c">-- DB 삭제 (DB면 database, 테이블�
 
     </section>
 <section class="sec" id="s-mysql-mx-select">
-    <h2>조회 조건 — LIMIT·WHERE·ORDER BY·집계·LIKE</h2>
+    <h2>WHERE·ORDER BY·집계</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>SELECT는 표에서 원하는 열만 골라 보고(WHERE 조건), 정렬하고(ORDER BY), 개수(LIMIT)나 합계·개수(SUM·COUNT)로 요약해 뽑아내는 조회 도구.</div>
 <span id="s-mysql-sql-limit"></span><h3 id="s-mysql-mx-select-h1">SQL LIMIT — 구간 조회와 WHERE·ORDER BY 조합</h3>
 
@@ -1436,7 +1436,7 @@ alldata = pd.read_sql(
     <ul class="facts"><li><strong>결과 받기</strong><div><code>read_sql</code> · <code>show</code> · close 순서: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-pymysql-read">PySpark 22장</a></div></li><li><strong>개수·합계</strong><div>COUNT·SUM 과 LIMIT 주의: 이 파일 <a href="#" class="xref" data-go="s-mysql-sql-limit">9장</a></div></li><li><strong>SQL 기본기</strong><div><code>select</code>·<code>where</code> 문법: 이 파일 <a href="#" class="xref" data-go="s-mysql-sec-basics">5장</a></div></li></ul>
   </section>
 <section class="sec" id="s-mysql-analysis-tables">
-    <h2>분석용 테이블 구성과 ERD</h2>
+    <h2>분석용 테이블과 ERD</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>하나의 큰 표에 다 우겨넣지 않고 회원·상품·결제 테이블로 쪼갠 뒤 ID(기본키·외래키)로 연결해 두면 중복 없이 깔끔한 분석용 ERD가 됨.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 220" width="100%" role="img" aria-label="분석용 테이블 ERD 관계 (PK와 FK 연결)">
   <rect x="10" y="12" width="740" height="196" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -1520,7 +1520,7 @@ docker start mariadb11   <span class="c"># MariaDB 컨테이너만 가동 — Po
     <ul class="facts"><li><strong>테이블 생성·삭제</strong><div><code>create table</code>·<code>drop table</code> 문법: 이 파일 <a href="#" class="xref" data-go="s-mysql-sec-table-practice">8장</a></div></li><li><strong>DBeaver 접속</strong><div>Host·Port·User와 접속 실패 점검: 이 파일 <a href="#" class="xref" data-go="s-mysql-accounts-client">15장</a></div></li><li><strong>데이터 채우기</strong><div>시트 → INSERT 문 미러링: 이 파일 <a href="#" class="xref" data-go="s-mysql-mirroring">11장</a></div></li><li><strong>조인·뷰</strong><div>부모·자식 조인과 <code>create view</code>: 이 파일 <a href="#" class="xref" data-go="s-mysql-join-view">12장</a></div></li></ul>
   </section>
 <section class="sec" id="s-mysql-mirroring">
-    <h2>미러링 — 시트 데이터를 INSERT 문으로 복제</h2>
+    <h2>시트 데이터 INSERT 복제</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>구글 시트나 CSV에 모인 데이터를 SQL INSERT 문으로 변환해 실제 DB 테이블에 그대로 옮겨 심는 작업.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 시트 원본 → 문장 완성 → 메모장 정리 → DB 입력 → Query OK</p><div class="dg-flow"><div class="dg-node"><h4>① 시트</h4><p class="sub">shop 탭 원본</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 열 삽입</h4><p class="sub">values ('0','</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 메모장</h4><p class="sub">탭 제거</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 입력</h4><p class="sub">Shift+Insert</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 확인</h4><p class="sub">Query OK</p></div></div><p class="dg-foot">값 사이에 SQL 조각을 끼워 넣어 문장을 만들고, 눈에 보이지 않는 탭을 지우는 것이 성패를 가름</p></div>
 
@@ -1579,7 +1579,7 @@ use mg                           <span class="c"># DB 선택</span></code></pre>
     <ul class="facts"><li><strong>테이블 구조</strong><div>4개 테이블 컬럼과 ERD: 이 파일 <a href="#" class="xref" data-go="s-mysql-analysis-tables">10장</a></div></li><li><strong>조인·뷰</strong><div>입력한 데이터로 조인·뷰 만들기: 이 파일 <a href="#" class="xref" data-go="s-mysql-join-view">12장</a></div></li><li><strong>INSERT 문법</strong><div>컬럼 지정·여러 행 입력: 이 파일 <a href="#" class="xref" data-go="s-mysql-sec-table-practice">8장</a></div></li><li><strong>다른 DB 적재</strong><div>API 데이터를 INSERT 문으로 만들어 넣는 실습: <a href="#" class="xref" data-open="spark|s-spark-spark-api-mysql">Spark 10장</a></div></li></ul>
   </section>
 <section class="sec" id="s-mysql-join-view">
-    <h2>JOIN과 VIEW 테이블</h2>
+    <h2>JOIN과 VIEW</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>JOIN은 쪼개 둔 두 테이블을 공통 키(ID)로 옆으로 나란히 붙여서 한 번에 보는 것, VIEW는 자주 쓰는 JOIN 결과를 이름 붙인 '가상 창문'으로 저장해 둔 것.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="JOIN으로 테이블 합치기와 VIEW 저장">
   <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -1703,7 +1703,7 @@ order by b.pay_money desc;              <span class="c">-- 결제금액 큰 순<
     <ul class="facts"><li><strong>테이블·ERD</strong><div>4개 테이블 구조와 조인 키: 이 파일 <a href="#" class="xref" data-go="s-mysql-analysis-tables">10장</a></div></li><li><strong>데이터 입력</strong><div>시트 미러링으로 채운 기준 데이터: 이 파일 <a href="#" class="xref" data-go="s-mysql-mirroring">11장</a></div></li><li><strong>조건·집계</strong><div><code>where</code>·<code>order by</code>·<code>count</code> 기본: 이 파일 <a href="#" class="xref" data-go="s-mysql-sec-basics">5·8장</a></div></li><li><strong>스파크 분석</strong><div>뷰 결과를 pandas 경유 Spark로: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-sqlalchemy">PySpark 25·26장</a></div></li><li><strong>조인 결과 노출</strong><div>DB 조회를 FastAPI로: <a href="#" class="xref" data-open="fastapi|s-fastapi-mysql-link">FastAPI 14장</a></div></li></ul>
   </section>
 <section class="sec" id="s-mysql-sql-travel-payment">
-    <h2>응용 실습 — travel_payment 문제 풀이</h2>
+    <h2>travel_payment 문제 풀이</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>지금까지 배운 WHERE·GROUP BY·JOIN을 총동원해 여행 결제 데이터에서 '누가, 어디서, 얼마나 썼는지' 실제 비즈니스 질문을 SQL로 답해 보는 실전 문제.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — CSV를 테이블로, 조건을 읽어 집계까지</p><div class="dg-flow"><div class="dg-node"><h4>① CSV</h4><p class="sub">약 1000건 · 11컬럼</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 테이블</h4><p class="sub">travel_payment · 영문 컬럼</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ db_config.py</h4><p class="sub">get_con()</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 문제 1</h4><p class="sub">paystate='결제완료' → 129</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 문제 2</h4><p class="sub">spot like '%오사카%' → 47</p></div></div><p class="dg-foot">접속 코드를 파일로 빼 두고 쿼리만 갈아 끼우는 방식 — 문제 문구의 조건어(결제한·선택한)와 컬럼 위치가 답을 가름</p></div>
 
@@ -1828,7 +1828,7 @@ select count(*) from travel_payment where spot like '%오사카%';</code></pre><
     <ul class="facts"><li><strong>다음 단계</strong><div>같은 표로 조건 조합·집계를 복습하고 DBeaver 쿼리를 Spark로 이식: 이 파일 <a href="#" class="xref" data-go="s-mysql-sql-review">14장</a></div></li><li><strong>접속·읽기</strong><div><code>pymysql.connect</code>·<code>read_sql</code>: <a href="#" class="xref" data-open="pyspark|s-pyspark-pyspark-pymysql-read">PySpark 22장</a></div></li><li><strong>조건 조회</strong><div>LIMIT·WHERE·ORDER BY: 이 파일 <a href="#" class="xref" data-go="s-mysql-sql-limit">9장</a>, LIKE: 이 파일 <a href="#" class="xref" data-go="s-mysql-sql-like">9장</a></div></li><li><strong>테이블 적재</strong><div>CSV를 테이블로 만드는 절차: 이 파일 <a href="#" class="xref" data-go="s-mysql-sec-table-practice">8장</a></div></li><li><strong>계정 보안</strong><div>접속이 막혔을 때 <code>%</code>·root 확인: 이 파일 <a href="#" class="xref" data-go="s-mysql-image-account-audit">19장</a></div></li></ul>
   </section>
 <section class="sec" id="s-mysql-sql-review">
-    <h2>SQL 복습 — 조건 조합과 집계로 답 검증</h2>
+    <h2>조건·집계 SQL 복습</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>조건 여러 개(AND·OR)와 집계(GROUP BY·HAVING)를 조합해 내가 짠 쿼리가 정말 맞는지 다른 각도에서 교차 검증하는 복습.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 조건을 쌓아 올린 뒤 합계로 확인</p><div class="dg-flow"><div class="dg-node"><h4>① 전체 확인</h4><p class="sub">select *</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>② 조건 쌓기</h4><p class="sub">and · or 괄호</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>③ 집계로 교체</h4><p class="sub">sum(money) as total</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ Spark로 이식</h4><p class="sub">spark.sql(""" """)</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 숫자 대조</h4><p class="sub">8,032,000 · 338,582,700</p></div></div><p class="dg-foot">같은 표를 두 도구로 번갈아 조회 — DBeaver에서 맞춘 쿼리를 Spark에 붙여 같은 숫자가 나오는지 보는 것이 이 실습의 검증 방법</p></div>
 
@@ -1940,7 +1940,7 @@ select * from travel_payment order by money desc limit 0,6;   <span class="c">--
   </section>
 <div class="sn-part" id="s-mysql-part4"><p class="sn-part-no">4부</p><p class="sn-part-t">계정·권한·보안</p></div>
 <section class="sec" id="s-mysql-mx-account">
-    <h2>계정 — 사용자와 접속 위치의 한 쌍</h2>
+    <h2>계정과 접속 위치</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>MySQL 계정은 이름 하나가 아니라 '아이디'@'접속위치' 한 쌍 — 'mega'@'localhost'는 서버 안에서만, 'mega'@'%'는 외부 PC(DBeaver)에서도 접속 가능.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 215" width="100%" role="img" aria-label="MySQL 계정의 사용자명과 접속 위치 한 쌍">
   <rect x="10" y="12" width="740" height="192" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -2156,7 +2156,7 @@ flush privileges;</code></pre><button class="copy" type="button" aria-label="코
 
     </section>
 <section class="sec" id="s-mysql-mx-grant">
-    <h2>권한 — GRANT와 권한 테이블</h2>
+    <h2>GRANT 권한 관리</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>계정만 만든다고 DB를 볼 수 있는 게 아니라 GRANT로 '어느 DB의 어떤 권한(SELECT만 줄지, ALL 줄지)'을 열쇠처럼 쥐여 줘야 비로소 사용 가능.</div>
 <span id="s-mysql-least-privilege"></span><h3 id="s-mysql-mx-grant-h1">접속 위치별 최소 권한과 사용자 관리</h3>
 
@@ -2446,7 +2446,7 @@ create user 'red'@'10.2.2.73' identified by 'red01';          <span class="c">--
 
   </section>
 <section class="sec" id="s-mysql-mx-userdel">
-    <h2>사용자 삭제·재생성 사고와 레플리카 위험</h2>
+    <h2>사용자 삭제 사고·복제 위험</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>운영 중인 DB에서 사용자 계정을 함부로 지우거나 다시 만들면 서비스가 끊길 뿐 아니라 Master-Replica 복제 환경에선 동기화가 깨지는 대형 사고로 이어짐.</div>
 <h3 id="s-mysql-mx-userdel-h1">사용자 삭제와 FLUSH — 사고 순서</h3>
 <div class="code"><pre><code><span class="c">-- [호스트 리눅스 · MySQL 프롬프트 · root]</span>
@@ -2510,7 +2510,7 @@ create user 'ollama'@'localhost' identified by 'b1234';</code></pre><button clas
 
     </section>
 <section class="sec" id="s-mysql-mx-imgsec">
-    <h2>이미지 배포 보안과 받은 이미지 계정 점검</h2>
+    <h2>DB 이미지 보안 점검</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>Docker Hub 등에서 남이 만든 DB 이미지를 받아왔을 땐 백도어 계정이나 빈 비밀번호 계정이 숨어 있지 않은지 mysql.user 테이블부터 전수 점검해야 함.</div>
 <span id="s-mysql-image-security"></span><h3 id="s-mysql-mx-imgsec-h1">이미지 배포와 데이터 보안</h3>
 
@@ -2631,7 +2631,7 @@ select host,user from user where user='mg';</code></pre><button class="copy" typ
   </section>
 <div class="sn-part" id="s-mysql-part5"><p class="sn-part-no">5부</p><p class="sn-part-t">백업·복구·복제</p></div>
 <section class="sec" id="s-mysql-mx-backup">
-    <h2>백업과 복구 — 필요성·mysqldump·사고 재현</h2>
+    <h2>mysqldump 백업·복구</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>실수로 DROP TABLE을 날려도 살릴 수 있는 유일한 보험이 mysqldump — 정기 백업 파일을 떠 두고, 복구할 땐 mysql < backup.sql로 되돌림.</div>
 <h3 id="s-mysql-mx-backup-h1">백업 <span class="sn-env">VM</span></h3>
     <div class="table-wrap"><table>
@@ -2901,7 +2901,7 @@ SELECT COUNT(*) FROM members;</code></pre><button class="copy" type="button" ari
 
   </section>
 <section class="sec" id="s-mysql-replica">
-    <h2>마스터 · 워커 복제(Replica)와 동기화 점검</h2>
+    <h2>복제(Replica) 구성</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>원본 DB(Master)에 쓰기 작업이 들어오면 복제본 DB(Worker/Replica)가 그 변경 로그(binlog)를 실시간으로 따라 적어 읽기를 분산하고 장애에 대비하는 이중화 구조.</div>
 <figure class="sn-svg-wrap"><svg viewBox="0 0 760 225" width="100%" role="img" aria-label="MySQL Master와 Worker 복제 구조">
   <rect x="10" y="12" width="740" height="200" rx="12" fill="var(--paper-alt)" stroke="var(--hair)" stroke-width="1.5"/>
@@ -3312,7 +3312,7 @@ flush privileges;</code></pre><button class="copy" type="button" aria-label="코
   </section>
 <div class="sn-part" id="s-mysql-part6"><p class="sn-part-no">6부</p><p class="sn-part-t">클라우드와 다른 DB</p></div>
 <section class="sec" id="s-mysql-gcp-cloudsql">
-    <h2>GCP VM과 Cloud SQL — 관리형 DB의 사용자·DB·접속</h2>
+    <h2>GCP Cloud SQL 관리형 DB</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>VM에 직접 DB를 깔고 백업·패치까지 챙기는 대신, GCP가 관리해 주는 Cloud SQL을 쓰면 콘솔에서 DB·사용자·승인 네트워크만 열어 바로 붙을 수 있음.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — VM → Cloud SQL → 사용자·DB → 승인된 네트워크 → DBeaver</p><div class="dg-flow"><div class="dg-node"><h4>① VM</h4><p class="sub">Rocky Linux 9 · e2-standard-4 · 외부 IP</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② Cloud SQL</h4><p class="sub">MySQL 8.4 · free-trial-first-project</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 사용자·DB</h4><p class="sub"><code>megazone</code> · <code>utf8mb4</code></p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 승인된 네트워크</h4><p class="sub">내 IP 등록 · <code>0.0.0.0/0</code> 주의</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ DBeaver</h4><p class="sub">공개 IP · <code>allowPublicKeyRetrieval</code></p></div></div><p class="dg-foot">관리형 DB는 서버를 빌려 쓰는 구조 — 사용자·DB·백업을 콘솔에서 만들고 접속 허용은 승인된 네트워크가 결정</p></div>
 
@@ -3421,7 +3421,7 @@ flush privileges;</code></pre><button class="copy" type="button" aria-label="코
     <ul class="facts"><li><strong>직접 구축</strong><div>같은 VM에 MariaDB를 설치하는 절차: 이 파일 <a href="#" class="xref" data-go="s-mysql-gcp-mariadb">23장</a></div></li><li><strong>파일 DB</strong><div>서버·포트 없이 쓰는 SQLite: 이 파일 <a href="#" class="xref" data-go="s-mysql-sqlite-file-db">24장</a></div></li><li><strong>웹 서비스</strong><div>같은 VM에 nginx 설치·80 개방: <a href="#" class="xref" data-open="nginx|s-nginx-nginx-cloud">Nginx 8장</a></div></li><li><strong>사용자·권한 원리</strong><div>호스트별 계정과 <code>GRANT</code>: 이 파일 <a href="#" class="xref" data-go="s-mysql-sec-user-grant">15·16장</a></div></li></ul>
   </section>
 <section class="sec" id="s-mysql-gcp-mariadb">
-    <h2>GCP VM에 MariaDB 직접 구축 — 설치·방화벽·문자셋·계정</h2>
+    <h2>GCP VM에 MariaDB 구축</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>클라우드 VM(리눅스)에 MariaDB를 직접 깔 땐 dnf 설치 후 utf8mb4 문자셋, 외부 접속 계정('%'), 그리고 GCP 방화벽 TCP 3306 개방까지 3박자를 챙겨야 함.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 설치 → 3306 개방 → 문자셋 → 계정 → DBeaver</p><div class="dg-flow"><div class="dg-node"><h4>① 설치</h4><p class="sub">module enable 10.11 · <code>mariadb-server</code></p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 3306 개방</h4><p class="sub">GCP 방화벽 규칙 <code>mariadb</code></p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 문자셋</h4><p class="sub"><code>\s</code> → <code>my.cnf</code> 3구역</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ 계정</h4><p class="sub">root 암호 · <code>localhost</code>/<code>%</code> · GRANT</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ DBeaver</h4><p class="sub"><code>jdbc:mariadb</code> · 외부 IP</p></div></div><p class="dg-foot">VirtualBox가 아니라 진짜 클라우드 VM 안에 설치 — 3306을 열어야 밖에서 붙을 수 있음</p></div>
 
@@ -3553,7 +3553,7 @@ flush privileges;</code></pre><button class="copy" type="button" aria-label="코
     <ul class="facts"><li><strong>결과</strong><div>연결됨 (테이블은 없음)</div></li><li><strong>자세한 실습</strong><div>DBeaver 공개키 설정·원격 접속: 이 파일 <a href="#" class="xref" data-go="s-mysql-sec-user-grant">15장</a></div></li><li><strong>웹 서비스</strong><div>같은 VM에 nginx 설치·80 개방: <a href="#" class="xref" data-open="nginx|s-nginx-nginx-cloud">Nginx 8장</a></div></li></ul>
   </section>
 <section class="sec" id="s-mysql-sqlite-file-db">
-    <h2>SQLite — 서버·포트 없는 파일 DB</h2>
+    <h2>SQLite 파일 DB</h2>
 <div class="sn-easy"><b>쉽게 말하면</b>SQLite는 서버 프로그램이나 포트(3306)를 띄우지 않고 파일 하나(.db) 자체가 곧 데이터베이스인 초경량 DB — 앱 내장·로컬 테스트용으로 딱.</div>
     <div class="dg"><p class="dg-title">한눈에 보기 — 모듈 없음 → 설치 → 파일 열기 → 앱에서 연결</p><div class="dg-flow"><div class="dg-node"><h4>① <code>dnf module list</code></h4><p class="sub">sqlite 모듈 없음</p></div><div class="dg-arrow"></div><div class="dg-node key"><h4>② 설치</h4><p class="sub"><code>dnf install sqlite</code> · 3.34.1</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>③ 실행</h4><p class="sub"><code>sqlite></code> · 임시 인메모리</p></div><div class="dg-arrow"></div><div class="dg-node"><h4>④ <code>.open</code></h4><p class="sub">파일 경로 = DB</p></div><div class="dg-arrow"></div><div class="dg-node accent"><h4>⑤ 앱 연결</h4><p class="sub">DBeaver Path · <code>jdbc:sqlite:</code></p></div></div><p class="dg-foot">포트와 데몬이 없는 DB — 파일 하나가 곧 데이터베이스</p></div>
 
